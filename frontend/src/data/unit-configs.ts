@@ -41,6 +41,14 @@ export const SHARED_AREAS: Record<number, UnitArea[]> = {
     { id: 5, name: "Sociabilidad", img: "/images/progresion/clan/area_sociabilidad.png", color: "#a55eea", desc: "Compromiso social y convivencia en comunidad." },
     { id: 6, name: "Espiritualidad", img: "/images/progresion/clan/area_espiritualidad.png", color: "#8e44ad", desc: "Búsqueda del sentido trascendente y la fe." },
   ],
+  6: [ // Bandada
+    { id: 1, name: "Corporalidad", img: "/images/progresion/bandada/area_corporalidad.png", color: "#1e90ff", desc: "Desarrollo del cuerpo y cuidado de la salud." },
+    { id: 2, name: "Creatividad", img: "/images/progresion/bandada/area_creatividad.png", color: "#ff8c00", desc: "Estimular el pensamiento, innovar y adquirir habilidades." },
+    { id: 3, name: "Carácter", img: "/images/progresion/bandada/area_caracter.png", color: "#2ed573", desc: "Conocerse a sí mismo, madurez y escala de valores." },
+    { id: 4, name: "Afectividad", img: "/images/progresion/bandada/area_afectividad.png", color: "#ff4757", desc: "Lograr y mantener la madurez y equilibrio emocional." },
+    { id: 5, name: "Sociabilidad", img: "/images/progresion/bandada/area_sociabilidad.png", color: "#a55eea", desc: "Compromiso social y convivencia en comunidad." },
+    { id: 6, name: "Espiritualidad", img: "/images/progresion/bandada/area_espiritualidad.png", color: "#8e44ad", desc: "Búsqueda del sentido trascendente y la fe." },
+  ],
 };
 
 export const EGRESO_PILARES = [

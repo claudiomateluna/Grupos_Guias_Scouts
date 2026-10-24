@@ -80,7 +80,7 @@ describe('isDirectivo', () => {
 })
 
 describe('isNNJ', () => {
-  it.each([9, 10, 11, 12, 13])('rol %i is NNJ', (rol) => {
+  it.each([9, 10, 11, 12, 13, 15])('rol %i is NNJ', (rol) => {
     expect(isNNJ(perfil(rol))).toBe(true)
   })
 
@@ -250,8 +250,8 @@ describe('getRoleIds', () => {
     expect(getRoleIds('directivos')).toEqual([1, 2, 3])
   })
 
-  it('nnj returns [9, 10, 11, 12, 13]', () => {
-    expect(getRoleIds('nnj')).toEqual([9, 10, 11, 12, 13])
+  it('nnj returns [9, 10, 11, 12, 13, 15]', () => {
+    expect(getRoleIds('nnj')).toEqual([9, 10, 11, 12, 13, 15])
   })
 
   it('directivaPadres returns [4, 5, 6, 7]', () => {

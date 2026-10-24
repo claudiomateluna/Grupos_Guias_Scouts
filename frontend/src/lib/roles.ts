@@ -28,6 +28,8 @@ export enum Rol {
   NNJ4 = 12,
   NNJ5 = 13,
   Restringido = 14,
+  NNJ6 = 15,
+  Golondrina = 15,
 }
 
 // ── Helpers de verificación de rol ──────────────────────────────────────────
@@ -58,8 +60,13 @@ export function isDirectivo(perfil: { rol_id: number | null }): boolean {
  */
 export function isNNJ(perfil: { rol_id: number | null }): boolean {
   return hasAnyRole(perfil, [
-    Rol.NNJ1, Rol.NNJ2, Rol.NNJ3, Rol.NNJ4, Rol.NNJ5,
+    Rol.NNJ1, Rol.NNJ2, Rol.NNJ3, Rol.NNJ4, Rol.NNJ5, Rol.NNJ6,
   ])
+}
+
+/** Es Golondrina (rol 15). */
+export function isGolondrina(perfil: { rol_id: number | null }): boolean {
+  return perfil.rol_id === Rol.Golondrina
 }
 
 /** Dirigente o Guiadora (roles 2-3). */
@@ -206,7 +213,7 @@ export function getRoleIds(group: 'directivos' | 'nnj' | 'directivaPadres' | 'ad
     case 'directivos':
       return [Rol.Admin, Rol.Dirigente, Rol.Guiadora]
     case 'nnj':
-      return [Rol.NNJ1, Rol.NNJ2, Rol.NNJ3, Rol.NNJ4, Rol.NNJ5]
+      return [Rol.NNJ1, Rol.NNJ2, Rol.NNJ3, Rol.NNJ4, Rol.NNJ5, Rol.NNJ6]
     case 'directivaPadres':
       return [Rol.DirectivaPadres4, Rol.DirectivaPadres5, Rol.DirectivaPadres6, Rol.DirectivaPadres7]
     case 'adultos':

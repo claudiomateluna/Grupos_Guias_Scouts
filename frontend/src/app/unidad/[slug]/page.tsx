@@ -8,6 +8,7 @@ import ManadaCustomContent from '@/components/unidades/manada'
 import CompaniaCustomContent from '@/components/unidades/compania'
 import TropaCustomContent from '@/components/unidades/tropa'
 import AvanzadaCustomContent from '@/components/unidades/avanzada'
+import BandadaCustomContent from '@/components/unidades/bandada'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -19,6 +20,7 @@ export const revalidate = 0
 // Generar parámetros estáticos para SSG (Static Site Generation)
 export async function generateStaticParams() {
   return [
+    { slug: 'bandada' },
     { slug: 'manada' },
     { slug: 'compania' },
     { slug: 'tropa' },
@@ -30,18 +32,12 @@ export async function generateStaticParams() {
 // Generar metadatos dinámicos para SEO
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const unitId = getUnitIdBySlug(slug)
-  if (!unitId) return {}
-
-  const { data: unit } = await supabase
-    .from('unidades')
-    .select('*')
-    .eq('id', unitId)
-    .single()
+  const unit = await getUnitBySlugOrId(slug)
 
   if (!unit) return {}
 
   const unitIcons: Record<string, string> = {
+    bandada: '/images/logos/iconos_golondrinas.svg',
     manada: '/images/logos/iconos_lobatos.webp',
     compania: '/images/logos/iconos_guias.webp',
     tropa: '/images/logos/iconos_scouts.webp',
@@ -61,15 +57,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 }
 
-function getUnitIdBySlug(slug: string): number | null {
-  const map: { [key: string]: number } = {
-    manada: 1,
-    compania: 2,
-    tropa: 3,
-    avanzada: 4,
-    clan: 5
+async function getUnitBySlugOrId(slug: string) {
+  const cleanSlug = slug.toLowerCase().trim();
+  let { data: unit } = await supabase
+    .from('unidades')
+    .select('*')
+    .eq('slug', cleanSlug)
+    .maybeSingle();
+
+  if (!unit) {
+    const map: { [key: string]: number } = {
+      manada: 1,
+      compania: 2,
+      tropa: 3,
+      avanzada: 4,
+      clan: 5,
+      bandada: 6,
+    };
+    const id = map[cleanSlug] || (Number.isInteger(Number(cleanSlug)) ? Number(cleanSlug) : null);
+    if (id) {
+      const res = await supabase.from('unidades').select('*').eq('id', id).maybeSingle();
+      unit = res.data;
+    }
   }
-  return map[slug.toLowerCase()] || null
+
+  return unit;
 }
 
 const detailedDescriptions: { [key: number]: string } = {
@@ -77,20 +89,13 @@ const detailedDescriptions: { [key: number]: string } = {
   2: "La Compañía de Guías reúne a jóvenes de 11 a 15 años que se organizan en Patrullas para vivir grandes aventuras al aire libre. Guiadas por el espíritu del Escultismo, desarrollan su autonomía, liderazgo y trabajo en equipo, preparándose para ser ciudadanas activas bajo el lema 'Siempre Listas'. El sistema de patrulla les permite asumir responsabilidades reales, tomar decisiones democráticas y planificar sus propias excursiones y proyectos.",
   3: "La Tropa de Scouts es el espacio para jóvenes de 11 a 15 años donde la vida en patrulla cobra todo su sentido. A través de campamentos, excursiones, técnicas de supervivencia y especialidades, cada scout descubre su potencial y se compromete a dejar el mundo en mejores condiciones de cómo lo encontró, bajo el lema 'Siempre Listos'. La vida al aire libre es su principal aula, donde aprenden civismo, cabuyería, orientación y primeros auxilios.",
   4: "La Avanzada de Pioneros reúne a jóvenes de 15 a 17 años en la Comunidad de Pioneros. Es una etapa de grandes desafíos, proyectos colectivos ('Aventuras') y exploración de competencias. Los pioneros definen su propio rumbo, debaten ideas y construyen su identidad bajo el lema 'Siempre Adelante'. En esta unidad, las especialidades tradicionales se transforman en Competencias en 7 rumbos clave, impulsando el liderazgo juvenil y la participación comunitaria.",
-  5: "El Clan de Caminantes (o Rovers) es la etapa terminal para jóvenes de 17 a 20 años. Los caminantes se preparan para la vida adulta remando su propia canoa. A través de proyectos de servicio comunitario, metas personales y un profundo compromiso social, emprenden el viaje hacia 'La Partida' bajo el lema 'Servir'. Su progresión se basa en proyectos individuales de 12 pasos y una agenda personal de objetivos a 6 meses para forjar ciudadanos conscientes y comprometidos."
+  5: "El Clan de Caminantes (o Rovers) es la etapa terminal para jóvenes de 17 a 20 años. Los caminantes se preparan para la vida adulta remando su propia canoa. A través de proyectos de servicio comunitario, metas personales y un profundo compromiso social, emprenden el viaje hacia 'La Partida' bajo el lema 'Servir'. Su progresión se basa en proyectos individuales de 12 pasos y una agenda personal de objetivos a 6 meses para forjar ciudadanos conscientes y comprometidos.",
+  6: "La Bandada de Golondrinas reúne a niñas de 7 a 11 años que despliegan sus alas viviendo el marco simbólico de Antú y Solsiré. En nidos y seisenas, aprenden jugando y descubriendo el mundo con alegría y servicio, bajo el lema 'Siempre Mejor'."
 }
 
 export default async function UnidadPage({ params }: PageProps) {
   const { slug } = await params
-  const unitId = getUnitIdBySlug(slug)
-  if (!unitId) return notFound()
-
-  // 1. Obtener datos de la unidad
-  const { data: unit } = await supabase
-    .from('unidades')
-    .select('*')
-    .eq('id', unitId)
-    .single()
+  const unit = await getUnitBySlugOrId(slug)
 
   if (!unit) return notFound()
 
@@ -166,7 +171,7 @@ export default async function UnidadPage({ params }: PageProps) {
     const { data: objs } = await supabase
       .from('progresion_objetivos')
       .select('id, area_id, texto_infantil, texto_terminal')
-      .eq('unidad_id', unitId)
+      .eq('unidad_id', unit.id)
       .order('area_id')
     
     unitObjectives = objs || []
@@ -326,33 +331,39 @@ export default async function UnidadPage({ params }: PageProps) {
               </p>
             )}
 
-            {slug === 'clan' ? (
+            {unit.rama === 'bandada' || slug === 'bandada' ? (
+              <BandadaCustomContent
+                objectives={unitObjectives}
+                cicloData={unit.ciclo_data}
+                simbolosData={unit.simbolos_data}
+              />
+            ) : unit.rama === 'clan' || slug === 'clan' ? (
               <ClanCustomContent
                 objectives={unitObjectives}
                 nombreUnidad={unit.nombre_unidad}
                 cicloData={unit.ciclo_data}
                 simbolosData={unit.simbolos_data}
               />
-            ) : slug === 'manada' ? (
+            ) : unit.rama === 'manada' || slug === 'manada' ? (
               <ManadaCustomContent
                 objectives={unitObjectives}
                 cicloData={unit.ciclo_data}
                 simbolosData={unit.simbolos_data}
               />
-            ) : slug === 'compania' ? (
+            ) : unit.rama === 'compania' || slug === 'compania' ? (
               <CompaniaCustomContent
                 objectives={unitObjectives}
                 cicloData={unit.ciclo_data}
                 simbolosData={unit.simbolos_data}
               />
-            ) : slug === 'tropa' ? (
+            ) : unit.rama === 'tropa' || slug === 'tropa' ? (
               <TropaCustomContent
                 objectives={unitObjectives}
                 nombreUnidad={unit.nombre_unidad}
                 cicloData={unit.ciclo_data}
                 simbolosData={unit.simbolos_data}
               />
-            ) : slug === 'avanzada' ? (
+            ) : unit.rama === 'avanzada' || slug === 'avanzada' ? (
               <AvanzadaCustomContent
                 objectives={unitObjectives}
                 cicloData={unit.ciclo_data}
@@ -360,7 +371,7 @@ export default async function UnidadPage({ params }: PageProps) {
               />
             ) : (
               <p className="text-[1.15em] text-clr2 dark:text-dclr2 leading-relaxed whitespace-pre-line font-medium">
-                {detailedDescriptions[unit.id]}
+                {unit.descripcion_larga || detailedDescriptions[unit.id] || unit.descripcion}
               </p>
             )}
           </div>

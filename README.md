@@ -1,22 +1,43 @@
 # Plataforma Web (PWA) para Grupos de Guías y Scouts ⚜️
 
 > **Guía paso a paso para personas sin conocimientos de informática.**  
-> Esta guía te enseñará cómo tener tu propia aplicación web para tu Grupo Scout, 100% gratis y en internet, sin necesidad de saber programar.
+> Esta guía te enseñará cómo tener tu propia aplicación web para tu Grupo Guía y Scout en internet, sin necesidad de saber programar.
+
+[Basada en la PWA del Grupo Guías y Scouts Nua Mana](nuamana.cl)
 
 ---
 
 ## 🧭 ¿Qué es esta aplicación y para qué le sirve a mi Grupo?
 
-Esta aplicación es una **PWA (Progressive Web App)**: una página web moderna que los dirigentes, guiadoras y apoderados pueden instalar en sus celulares como si fuera una aplicación de Android o iPhone, pero sin pagar nada ni pasar por tiendas de aplicaciones.
+Esta aplicación es una **PWA (Progressive Web App)**: una página web moderna que los dirigentes, guiadoras y apoderados pueden instalar en sus celulares como si fuera una aplicación de Android o iPhone, pero sin pagar nada ni pasar por tiendas de aplicaciones, lo que permite mantener información guardada en los telefonos para esos momentos de campamento en los que no tenemos señal, la información igual seguira estando disponible en tu telefono.
 
 ### ¿Qué puede hacer tu grupo con ella?
+- 📋 **Fichas Personales Digitales:** Permite tener a la mano la información de apoderados, guiadoras, dirigentes, niños, niñas y jóvenes, así cómo sus contactos de emergencia al toque de un botón para llamarlos.
 - 📋 **Fichas Médicas Digitales:** Cada apoderado llena la ficha médica de su hijo/a desde su teléfono una sola vez. Al ir de excursión o campamento, la jefatura tiene todas las fichas en el bolsillo, con teléfonos de emergencia y tipos de sangre.
-- ✍️ **Autorizaciones Legales de Salida:** Generación automática de autorizaciones oficiales en formato PDF con firma digital para presentar a apoderados y autoridades.
-- ⚜️ **Progresión Educativa Scout:** Seguimiento pedagógico para Manada, Compañía, Tropa, Avanzada y Clan en las 6 áreas de desarrollo (Corporalidad, Creatividad, Carácter, Afectividad, Sociabilidad y Espiritualidad).
-- 💰 **Tesorería Transparente:** Cobro de cuotas, subida de comprobantes de transferencia por los apoderados y rendición de cuentas al instante para el Consejo de Grupo.
+- ✍️ **Autorizaciones de Salida:** Generación automática de autorizaciones oficiales en formato PDF con firma digital para presentar a apoderados y autoridades, mantiene a la mano y rapidamente verificable la información de quienes faltan por firmar para cada actividad fuera del local regular.
+- **Simplificar el Proceso** de llenado y firma de autorizaciones porque la aplicación almacena respuestas anteriores y se las muestra al apoderado o NNJ al momento de volver a completar sólo debe validar que la información siga vigente y luego firmar la autorización.
+- **📖 Sistema de Actas:** Tiene un sistema para registrar todas las reuniones del grupo, desde las unidades, sus consejos de unidad, los apoderados las reuniones de apoderados, los consejos de grupo, las reuniones de equipos de unidad, etc, todo validado por firmar que confirman la lectura de las actas, los acuerdos alcanzados, los responsables de cada actividad y las fechas de cumplimiento de las mismas, para tener los recordatorios de forma fácil y al alcance de todo el equipo.
+- 💰 **Tesorería Transparente:** Cobro de cuotas, seguimiento de recaudaciones para actividades financieras o Campamentos, subida de comprobantes de transferencia por los apoderados y rendición de cuentas al instante para el Consejo de Grupo, al mismo tiempo que mantiene un sistema de vales, libro financiero y rendiciones de acuerdo a los documentos de la Asociación de Guías y Scouts de Chile.
+- **Ciclo de Programa:** La aplicación permite hacer seguimiento completo del Ciclo de programa, en cada una de sus etapas y la correspondiente evaluación del mismo ciclo y de la progresión de niñas, niños y jóvenes, permite estar informado del ciclo de las demás unidades en el grupo, de la historia de ciclos de su unidad, de la asistencia de niños, niñas y jóvenes para poder hacer seguimiento de la progresión.
+- **Articulos, Actividades y Técnicas:** La aplicación permite publicar articulos, noticias, información en general, así como documentos técnicos y fichas de actividad en un mismo lugar, cuando un articulo es guardado, por ejemplo, como una actividad permite detallar toda su clasificación, descripción, objetivos, materiales, áreas de desarrollo, objetivos educativos, variaciones y recomendaciones para la actividad, cuando esa actividad es seleccionada dentro del ciclo de programa, enlaza automaticamente a los asistentes de ese día en que se programo e hizo la actividad con el cumplimiento de los objetivos educativos, de la misma manera el objetivo educativo tienen una bajada para simplificar el cómo se cumple ese objetivo educativo dentro de esa actividad para cada niña, niño y jóven facilitando así su posterior evaluación y autoevaluación.
+- **Libro de Mowha, Tally Bitacora:** La aplicación permite a niñas, niños, jóvenes y adultos escribir digitalmente en su propio diario de unidad, guardando fotografías y descripciones de lo que se hizo para la memoria a largo plazo de cada unidad, tambien permite a niños, niñas y jóvenes excluir de visualizar el registro a los dirigentes para darles privacidad cuando lo estimen necesario (aunque es visible para el usuario con rol administrador)
+- ⚜️ **Seguimiento de la Progresión:** Seguimiento pedagógico para Bandada, Manada, Compañía, Tropa, Avanzada y Clan en las 6 áreas de desarrollo (Corporalidad, Creatividad, Carácter, Afectividad, Sociabilidad y Espiritualidad), permite enlazar actividades, evaluación de dirigentes y guiadoras, evaluación de apoderados y autoevaluación de niñas, niños y jóvenes durante las actividades, así mismo permite medir lo objetivos educativos trabajados en cada actividad, mantiene todo en un mismo lugar para ayudar a la memoria sin con ello reemplazar el trabajo realizado por toda la comunidad educativa.
+- **Soporte Multi-Unidad:** Si tu grupo tiene 6 ramas (incluyendo Bandada de Golondrinas) o si cuenta con más de una Tropa, más de una Manada o más de una de cualquiera de las ramas, la plataforma permite tener múltiples unidades independientes cada una con su propio nombre, logo, bandera, pañolín y ciclo, compartiendo la metodología de su rama.
+- **Especialidades y Proyectos:** La aplicación tambien permmite el seguimiento y verificación de especialidades y proyectos en sus respectivas unidades, así bandada, manada, compañía y tropa tendran un espacio para ver, trabajar, observar y entregar sus tareas de espcialidades, mientras que avanzada y clan lo manejaran desde sus proyectos colectivos y personales.
+- **Hitos y Celebraciones:** La aplicación permite guardar información sobre la entrega de etapas, pasos, promesas de cada niña, niño o jóven con una foto y detalles de donde fue entregada, y automaticamente marcar al niño, niña o jóven con su respectivo avance para el seguimiento de la siguiente etapa.
+- **Inventario de Grupo:** Tiene funciones para tener actualizado y detallado el inventario de grupo, indicando la ubicación de las cosas, el estado, y las bajas de inventario.
 - 🏕️ **Campamentos y Menús Culinarios:** Calcula cuántos kilos de comida comprar según la cantidad de niños y dirigentes que asistan, con lista de compras ordenada por pasillos de supermercado y cotización de buses.
-- 📖 **Biblioteca y Blog de Técnicas:** Más de 20 categorías scouts listas para usar (Cabuyería, Pionerismo, Primeros Auxilios, Juegos, Dinámicas, Biografías de Baden-Powell, etc.).
 - 📶 **Funciona sin internet:** Si están en la montaña o en la selva sin señal, la app sigue abriendo las fichas médicas y datos importantes gracias a su memoria interna.
+
+### Objetivos de la aplicación
+
+El objetivo central de esta aplicación es facilitar la gestión de su grupo Guía y Scout, pero también apoyarnos entre los grupos con la acumulación de conocimientos, sobre lugares, actividades, técnicas, recetas y colaborando dentro de nuestras diferencias para facilitar el trabajo de todos utilizando los mismos estándares y bases generales de conocimiento.
+
+Así las cosas, cuando publicas una actividad para tu unidad y estableces los objetivos generales y educativos de dicha actividad para tu propio programa, también apoyas a otros grupos que al revisar tu sitio pueden encontrar la información disponible y utilizar esa actividad en sus propios programas, facilitando que puedan incorporarla rápidamente a su ciclo y evaluarla basándose en el progreso de sus propios niños, niñas y jóvenes. Cuando estableces una receta para tu campamento también simplificas que se pueda incorporar esa receta en otros campamentos facilitando el calculo y el proceso de compra de ingredientes calculados de acuerdo a la realidad de cada grupo.
+
+#### Disclaimer
+
+Esta aplicación es amigable con la búsqueda de la IA, motores de búsqueda y crawlers lo que potencia la ubicación de tu sitio en los motores de búsqueda y al mismo tiempo le facilita a otros grupos que puedan usar crawlers para recuperar la actividad e incorporarla en sus sitios, debes por lo tanto, tener claro que al publicar una actividad para tu sitio guía y scout también estas aceptando que otros grupos puedan incorporarlas en los de ellos, esto es colaboración mediante la acumulación de conocimientos y experiencias pero respetando nuestra diversidad como grupos.
 
 ---
 
@@ -27,7 +48,7 @@ Solo necesitas 3 cosas:
 3. Tu correo electrónico habitual.
 
 > [!NOTE]
-> Todo el proceso toma entre **15 y 20 minutos**. No tienes que pagar nada: utilizaremos planes gratuitos de plataformas líderes en el mundo (GitHub, Supabase y Vercel).
+> Todo el proceso toma entre **15 y 20 minutos**. No tienes que pagar nada: utilizaremos planes gratuitos de plataformas líderes en el mundo (GitHub, Supabase y Vercel), Con esto puede probar y hacer funcionar toda la aplicación, sin embargo, es posible que te quedes sin espacio para almacenar información en el futuro, sobre todo debido a las fotografías, en ese caso te recoemndamos que contrates una VPS que es la opción más economica para el largo plazo, puedes encontrar una VPS por valores desde los $6000.- pesos chilenos mensuales, te recomendamos una VPS que proporcione al menos 100 Gb de almacenamiento en discos NVMe y 4 Gb de Ram, otras alternativas gratuitas tambien puede ser almacenar el sitio en un computador viejo con una distribución de linux liviana que tenga al menos 4Gb de memoria ram, pero eso es posible sólo si tu proveedor de internet lo permite y de todas maneras genera un gasto debido al consumo electrico y de internet. 
 
 ---
 
@@ -70,7 +91,7 @@ Ahora vamos a crear un "repositorio" vacío (una carpeta en tu cuenta de GitHub 
 1. Inicia sesión en [github.com](https://github.com/) con el usuario y contraseña que creaste recién.
 2. Arriba a la derecha verás tu foto o un ícono con el signo más (`+`). Haz clic en el signo **`+`** y luego en **New repository** (o entra directo a [github.com/new](https://github.com/new)).
 3. Configura las siguientes opciones:
-   - **Repository name:** Escribe un nombre para la aplicación de tu grupo (por ejemplo: `pwa-grupo-scout-san-jorge`). Escríbelo todo junto o con guiones, sin tildes ni espacios.
+   - **Repository name:** Escribe un nombre para la aplicación de tu grupo (por ejemplo: `pwa-grupo-scout-nua-mana`). Escríbelo todo junto o con guiones, sin tildes ni espacios.
    - **Description (opcional):** Puedes escribir: `PWA para la gestión de nuestro Grupo Scout`.
    - **Public o Private:** Elige **Private** (Privado) para que solo las personas que tú invites puedan ver la estructura interna de tu grupo.
    - ⚠️ **MUY IMPORTANTE:** **NO** marques ninguna casilla que diga *"Add a README file"*, *"Add .gitignore"* ni *"Choose a license"*. Déjalas todas desmarcadas para que la carpeta se cree completamente limpia.
@@ -108,7 +129,7 @@ git push -u origin main
    > [!TIP]
    > Como ya tienes tu cuenta de GitHub abierta, Supabase te pedirá autorización para conectarse. Presiona el botón verde **Authorize supabase**. ¡No necesitas inventar otra contraseña!
 4. Te pedirá crear una "Organización":
-   - **Name:** Escribe el nombre de tu grupo (ej: `Grupo Scout San Jorge`).
+   - **Name:** Escribe el nombre de tu grupo (ej: `Grupo Guía y Scout Nua Mana`).
    - **Plan:** Deja seleccionado el plan **Free** ($0 / mes).
    - Haz clic en **Create organization**.
 5. Ahora presiona el botón verde **New project** (Nuevo proyecto):
@@ -173,7 +194,7 @@ Para cada una:
 1. Abre una nueva pestaña en tu navegador y ve a: **[https://vercel.com/signup](https://vercel.com/signup)**
 2. Haz clic en el botón **Continue with GitHub**. Te pedirá autorización; presiona **Authorize Vercel**.
 3. Llegarás a la pantalla principal (*Dashboard*) de Vercel. Haz clic en el botón azul **Add New...** arriba a la derecha y selecciona **Project** (o presiona **Import Project**).
-4. Verás una lista con tus repositorios de GitHub. Busca el que creaste en el Paso 1 (ej: `pwa-grupo-scout-san-jorge`) y haz clic en el botón **Import** al lado de él.
+4. Verás una lista con tus repositorios de GitHub. Busca el que creaste en el Paso 1 (ej: `pwa-grupo-scout-nua-mana`) y haz clic en el botón **Import** al lado de él.
 5. Ahora verás la pantalla de configuración del proyecto:
    - **Project Name:** Puedes dejar el que viene o cambiarlo si prefieres.
    - **Framework Preset:** Debe decir **Next.js** de forma automática.
