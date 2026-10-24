@@ -3693,8 +3693,8 @@ CREATE POLICY "Lectura pública de objetivos educativos de artículos" ON "publi
 
 CREATE POLICY "Escritura para dirigentes autorizados" ON "public"."articulo_objetivos_educativos"
     FOR ALL TO authenticated
-    USING ((( SELECT perfiles.rol_id FROM perfiles WHERE perfiles.id = auth.uid()) = ANY (ARRAY[1, 2, 3])))
-    WITH CHECK ((( SELECT perfiles.rol_id FROM perfiles WHERE perfiles.id = auth.uid()) = ANY (ARRAY[1, 2, 3])));
+    USING ((( SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) = ANY (ARRAY[1, 2, 3])))
+    WITH CHECK ((( SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) = ANY (ARRAY[1, 2, 3])));
 
 -- 2. Actas: Vinculación con fichas de artículos/actividades
 CREATE TABLE IF NOT EXISTS public.acta_acuerdo_fichas (
@@ -3803,35 +3803,38 @@ CREATE POLICY "Permitir suscripciones push" ON public.suscripciones_push
   WITH CHECK (true);
 
 -- 5. Función de Verificación de Administrador del Sitio
-CREATE OR REPLACE FUNCTION es_admin_sitio()
-RETURNS BOOLEAN AS $$
+CREATE OR REPLACE FUNCTION public.es_admin_sitio()
+RETURNS BOOLEAN
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path TO 'public'
+AS $
 DECLARE
     user_rol_id INTEGER;
 BEGIN
     SELECT p.rol_id INTO user_rol_id
-    FROM perfiles p
+    FROM public.perfiles p
     WHERE p.id = auth.uid()
     LIMIT 1;
     RETURN user_rol_id = 1;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$;
 
 -- Política de edición administrativa para Unidades
 DO $$
 BEGIN
   IF NOT EXISTS (
-    SELECT 1 FROM pg_policy WHERE polname = 'unidades_admin_write' AND polrelid = 'unidades'::regclass
+    SELECT 1 FROM pg_policy WHERE polname = 'unidades_admin_write' AND polrelid = 'public.unidades'::regclass
   ) THEN
     CREATE POLICY "unidades_admin_write" ON "public"."unidades"
       FOR ALL
       TO authenticated
-      USING (es_admin_sitio())
-      WITH CHECK (es_admin_sitio());
+      USING (public.es_admin_sitio())
+      WITH CHECK (public.es_admin_sitio());
   END IF;
 END $$;
 
 -- 6. Configuración de Sitio y CMS Administrable
-CREATE TABLE IF NOT EXISTS configuracion_sitio (
+CREATE TABLE IF NOT EXISTS public.configuracion_sitio (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     categoria TEXT NOT NULL,
     clave TEXT NOT NULL,
@@ -3842,16 +3845,16 @@ CREATE TABLE IF NOT EXISTS configuracion_sitio (
     UNIQUE(categoria, clave)
 );
 
-CREATE INDEX IF NOT EXISTS idx_configuracion_sitio_categoria ON configuracion_sitio(categoria);
-ALTER TABLE configuracion_sitio ENABLE ROW LEVEL SECURITY;
+CREATE INDEX IF NOT EXISTS idx_configuracion_sitio_categoria ON public.configuracion_sitio(categoria);
+ALTER TABLE public.configuracion_sitio ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "configuracion_sitio_public_read" ON configuracion_sitio FOR SELECT USING (true);
-CREATE POLICY "configuracion_sitio_admin_write" ON configuracion_sitio FOR ALL USING (es_admin_sitio()) WITH CHECK (es_admin_sitio());
+CREATE POLICY "configuracion_sitio_public_read" ON public.configuracion_sitio FOR SELECT USING (true);
+CREATE POLICY "configuracion_sitio_admin_write" ON public.configuracion_sitio FOR ALL USING (public.es_admin_sitio()) WITH CHECK (public.es_admin_sitio());
 
 -- 7. Menú de Navegación Administrable
-CREATE TABLE IF NOT EXISTS menu_items (
+CREATE TABLE IF NOT EXISTS public.menu_items (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    parent_id UUID REFERENCES menu_items(id) ON DELETE CASCADE,
+    parent_id UUID REFERENCES public.menu_items(id) ON DELETE CASCADE,
     titulo TEXT NOT NULL,
     href TEXT,
     icono TEXT,
@@ -3861,15 +3864,15 @@ CREATE TABLE IF NOT EXISTS menu_items (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_menu_items_parent ON menu_items(parent_id);
-CREATE INDEX IF NOT EXISTS idx_menu_items_orden ON menu_items(orden);
-ALTER TABLE menu_items ENABLE ROW LEVEL SECURITY;
+CREATE INDEX IF NOT EXISTS idx_menu_items_parent ON public.menu_items(parent_id);
+CREATE INDEX IF NOT EXISTS idx_menu_items_orden ON public.menu_items(orden);
+ALTER TABLE public.menu_items ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "menu_items_public_read" ON menu_items FOR SELECT USING (true);
-CREATE POLICY "menu_items_admin_write" ON menu_items FOR ALL USING (es_admin_sitio()) WITH CHECK (es_admin_sitio());
+CREATE POLICY "menu_items_public_read" ON public.menu_items FOR SELECT USING (true);
+CREATE POLICY "menu_items_admin_write" ON public.menu_items FOR ALL USING (public.es_admin_sitio()) WITH CHECK (public.es_admin_sitio());
 
 -- 8. Páginas de Contenido CMS
-CREATE TABLE IF NOT EXISTS paginas_contenido (
+CREATE TABLE IF NOT EXISTS public.paginas_contenido (
     id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
     categoria TEXT NOT NULL CHECK (categoria IN ('acerca-de', 'lo-que-hacemos')),
     slug TEXT NOT NULL,
@@ -3881,18 +3884,18 @@ CREATE TABLE IF NOT EXISTS paginas_contenido (
     orden INTEGER NOT NULL DEFAULT 0,
     visible BOOLEAN NOT NULL DEFAULT true,
     es_padre BOOLEAN NOT NULL DEFAULT false,
-    menu_item_id UUID REFERENCES menu_items(id) ON DELETE SET NULL,
+    menu_item_id UUID REFERENCES public.menu_items(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(categoria, slug)
 );
 
-CREATE INDEX IF NOT EXISTS idx_paginas_contenido_categoria ON paginas_contenido(categoria);
-CREATE INDEX IF NOT EXISTS idx_paginas_contenido_slug ON paginas_contenido(slug);
-ALTER TABLE paginas_contenido ENABLE ROW LEVEL SECURITY;
+CREATE INDEX IF NOT EXISTS idx_paginas_contenido_categoria ON public.paginas_contenido(categoria);
+CREATE INDEX IF NOT EXISTS idx_paginas_contenido_slug ON public.paginas_contenido(slug);
+ALTER TABLE public.paginas_contenido ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "paginas_contenido_public_read" ON paginas_contenido FOR SELECT USING (true);
-CREATE POLICY "paginas_contenido_admin_write" ON paginas_contenido FOR ALL USING (es_admin_sitio()) WITH CHECK (es_admin_sitio());
+CREATE POLICY "paginas_contenido_public_read" ON public.paginas_contenido FOR SELECT USING (true);
+CREATE POLICY "paginas_contenido_admin_write" ON public.paginas_contenido FOR ALL USING (public.es_admin_sitio()) WITH CHECK (public.es_admin_sitio());
 
 
 
