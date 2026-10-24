@@ -1316,7 +1316,7 @@ ALTER TABLE "public"."tesoreria_rendiciones" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."unidades" (
-    "id" integer NOT NULL DEFAULT nextval('public.unidades_id_seq'),
+    "id" integer NOT NULL,
     "nombre" character varying(50) NOT NULL,
     "nombre_unidad" "text",
     "rama" character varying(20) NOT NULL DEFAULT 'tropa' CHECK (rama IN ('bandada', 'manada', 'compania', 'tropa', 'avanzada', 'clan')),
