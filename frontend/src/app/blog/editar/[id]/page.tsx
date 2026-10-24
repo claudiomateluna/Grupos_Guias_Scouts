@@ -1,0 +1,756 @@
+'use client'
+
+import { useState, useEffect, use, useRef } from 'react'
+import { useForm } from 'react-hook-form'
+import { supabase } from '@/lib/supabase'
+import dynamic from 'next/dynamic'
+import 'suneditor/dist/css/suneditor.min.css'
+import SecondaryHeader from '@/components/SecondaryHeader'
+import { uploadToStorage } from '@/lib/storage-utils'
+import { isDirectivo } from '@/lib/roles'
+import { processArticleImage } from '@/lib/image-utils'
+import type { Categoria, ArticuloCategoriaJoin, ArticuloMetadata } from '@/types'
+import { toast } from 'sonner';
+
+const SunEditor = dynamic(() => import('suneditor-react'), { ssr: false })
+
+const DURACIONES = [
+  '05 minutos', '10 minutos', '15 minutos', '20 minutos', '25 minutos', '30 minutos', 
+  '35 minutos', '40 minutos', '45 minutos', '50 minutos', '55 minutos', '60 minutos', 
+  '90 minutos', '120 minutos', '180 minutos', 'todo el día'
+]
+
+const PARTICIPANTES = [
+  'individual', '02 participantes', '04 participantes', '06 participantes', '08 participantes', 
+  '10 participantes', '12 participantes', '16 participantes', '24 participantes', '32 participantes'
+]
+
+const LUGARES_TREE = [
+  { name: 'Exterior', children: [{ name: 'Campo Abierto', children: ['Bosque', 'Cerro', 'Río', 'Montaña'] }, { name: 'Campo Delimitado', children: ['Cancha', 'Piscina'] }] },
+  { name: 'Interior', children: ['Bus', 'Gimnacio', 'Sala', 'Salón'] }
+]
+
+const UNIT_MAP: Record<string, number> = { 'manada': 1, 'compañía': 2, 'tropa': 3, 'avanzada': 4, 'clan': 5 }
+const AREA_MAP: Record<string, number> = { 'corporalidad': 1, 'creatividad': 2, 'carácter': 3, 'afectividad': 4, 'sociabilidad': 5, 'espiritualidad': 6 }
+
+interface LugarNode {
+  name: string
+  children: (string | { name: string; children: string[] })[]
+}
+
+interface ObjetivoDisponible {
+  id: string
+  texto_infantil: string
+  texto_terminal?: string | null
+  rango_edad?: string | null
+  area: { nombre: string } | null
+  unidad: { nombre: string; colores: { primario?: string | null } | string | null } | null
+}
+
+interface ObjEdSeleccionado extends ObjetivoDisponible {
+  como_se_cumple: string
+}
+
+interface ArticuloForm {
+  titulo: string
+  contenido: string
+  extracto: string
+  imagen_destacada: string
+  categorias_ids: string[]
+  etiquetas_input: string
+  unidades: string[]
+  areas: string[]
+  lugares: string[]
+  justificacion_areas: string
+  materiales: string
+  objetivos_input: string
+  participantes: string
+  duracion: string
+  cantidad: string
+  variaciones: string
+  recomendaciones: string
+  lugar_nacimiento: string
+  pais_nacimiento: string
+  fecha_nacimiento: string
+  fecha_defuncion: string
+  lugar_hecho: string
+  pais_hecho: string
+  ano_hecho: string
+  [key: string]: unknown
+}
+
+export default function EditarArticuloPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [sugerencias, setSugerencias] = useState({ objetivos: [] as string[], materiales: [] as string[], lugares: [] as string[], paises: [] as string[], etiquetas: [] as string[] })
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [imageMode, setImageMode] = useState<'url' | 'upload'>('url')
+  const [mounted, setMounted] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  // Estados para Objetivos Educativos
+  const [objsDisponibles, setObjsDisponibles] = useState<ObjetivoDisponible[]>([])
+  const [selectedObjsEd, setSelectedObjsEd] = useState<ObjEdSeleccionado[]>([])
+  const [searchObj, setSearchObj] = useState('')
+  const [fetchingObjs, setFetchingObjs] = useState(false)
+  const [descargas, setDescargas] = useState<{ nombre: string; url: string }[]>([])
+
+  const addDescarga = () => setDescargas([...descargas, { nombre: '', url: '' }])
+  const removeDescarga = (index: number) => setDescargas(descargas.filter((_, i) => i !== index))
+  const handleDescargaChange = (index: number, field: 'nombre' | 'url', value: string) => {
+    setDescargas(descargas.map((d, i) => i === index ? { ...d, [field]: value } : d))
+  }
+  
+  const { register, handleSubmit, watch, setValue, getValues, reset } = useForm({
+    defaultValues: {
+      titulo: '', contenido: '', extracto: '', imagen_destacada: '',
+      categorias_ids: [] as string[], etiquetas_input: '',
+      unidades: [] as string[], areas: [] as string[], lugares: [] as string[],
+      justificacion_areas: '',
+      materiales: '', objetivos_input: '', participantes: '', duracion: '',
+      cantidad: '', variaciones: '', recomendaciones: '',
+      lugar_nacimiento: '', pais_nacimiento: '', fecha_nacimiento: '', fecha_defuncion: '',
+      lugar_hecho: '', pais_hecho: '', ano_hecho: ''
+    }
+  })
+  
+  const selectedCatIds = watch('categorias_ids') || []
+  const selectedUnits = watch('unidades') || []
+  const selectedAreas = watch('areas') || []
+  const contenido = watch('contenido')
+  const currentImage = watch('imagen_destacada')
+
+  // Efecto para cargar objetivos educativos dinámicamente
+  useEffect(() => {
+    const fetchObjs = async () => {
+      if (selectedUnits.length === 0 || selectedAreas.length === 0) {
+        setObjsDisponibles([]);
+        return;
+      }
+
+      setFetchingObjs(true)
+      const unitIds = selectedUnits.map(u => UNIT_MAP[u.toLowerCase()]).filter(id => id)
+      const areaIds = selectedAreas.map(a => AREA_MAP[a.toLowerCase()]).filter(id => id)
+
+      try {
+        const { data, error } = await supabase
+          .from('progresion_objetivos')
+          .select('*, area:progresion_areas(nombre), unidad:unidades(nombre, colores)')
+          .in('unidad_id', unitIds)
+          .in('area_id', areaIds)
+          .order('unidad_id', { ascending: true })
+          .order('area_id', { ascending: true })
+        
+        if (error) throw error
+        setObjsDisponibles(data || [])
+      } catch (err) {
+        console.error('Error fetching objectives:', err)
+      } finally {
+        setFetchingObjs(false)
+      }
+    }
+    fetchObjs()
+  }, [selectedUnits, selectedAreas])
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setUploading(true)
+    try {
+      const title = getValues('titulo') || 'Artículo'
+      const selectedCatIds = getValues('categorias_ids') || []
+
+      const getPrimaryCategoryName = (selectedIds: string[], allCats: Categoria[]): string => {
+        const ids = selectedIds.map(id => parseInt(id))
+        const filteredCats = allCats.filter(c => {
+          if (!ids.includes(c.id)) return false
+          
+          let current = c
+          while (current?.parent_id) {
+            const parent = allCats.find(p => p.id === current.parent_id)
+            if (!parent) break
+            current = parent
+          }
+          const rootName = current?.nombre?.toLowerCase() || ''
+          return !['áreas de desarrollo', 'unidades', 'lugar de la actividad', 'duración de la actividad', 'cantidad de participantes'].includes(rootName)
+        })
+
+        const subCats = filteredCats.filter(c => c.parent_id !== null)
+        if (subCats.length > 0) return subCats[0].nombre
+        if (filteredCats.length > 0) return filteredCats[0].nombre
+        return 'Scout'
+      }
+
+      const categoryName = getPrimaryCategoryName(selectedCatIds, categorias)
+
+      const processedFile = await processArticleImage(file, title, categoryName)
+
+      const publicUrl = await uploadToStorage(processedFile, 'articulos', 'blog')
+      setValue('imagen_destacada', publicUrl)
+    } catch (err: unknown) {
+      toast.error('Error al subir imagen: ' + (err instanceof Error ? err.message : String(err)))
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  useEffect(() => {
+    setMounted(true)
+    const fetchData = async () => {
+      setLoading(true)
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) { window.location.href = '/login'; return; }
+
+      const { data: cats } = await supabase.from('categorias').select('*').order('nombre')
+      setCategorias(cats || [])
+
+      const { data: art } = await supabase.from('articulos').select('*, articulo_categorias(categoria_id)').eq('id', id).single()
+
+      const { data: allArts } = await supabase.from('articulos').select('metadata, etiquetas')
+      const s = { objetivos: new Set<string>(), materiales: new Set<string>(), lugares: new Set<string>(), paises: new Set<string>(), etiquetas: new Set<string>() }
+      
+      allArts?.forEach(a => {
+        const m = a.metadata || {}
+        const rawObjs = m.objetivos;
+        if (rawObjs) {
+          if (Array.isArray(rawObjs)) rawObjs.forEach((o: string) => { if(o) s.objetivos.add(o.trim()) })
+          else if (typeof rawObjs === 'string') rawObjs.split(',').forEach((o: string) => { if(o) s.objetivos.add(o.trim()) })
+        }
+        a.etiquetas?.forEach((t: string) => { if(t) s.etiquetas.add(t.trim()) })
+        const rawMaterials = m.materiales;
+        if (rawMaterials) {
+          if (Array.isArray(rawMaterials)) { rawMaterials.forEach((m: string) => { if(m) s.materiales.add(m.trim()) }) } 
+          else if (typeof rawMaterials === 'string') { rawMaterials.split(',').forEach((m: string) => { if(m) s.materiales.add(m.trim()) }) }
+        }
+        if (m.lugar_nacimiento) s.lugares.add(String(m.lugar_nacimiento))
+        if (m.lugar_hecho) s.lugares.add(String(m.lugar_hecho))
+        if (m.pais_nacimiento) s.paises.add(String(m.pais_nacimiento))
+        if (m.pais_hecho) s.paises.add(String(m.pais_hecho))
+      })
+
+      setSugerencias({
+        objetivos: Array.from(s.objetivos).sort(),
+        materiales: Array.from(s.materiales).sort(),
+        lugares: Array.from(s.lugares).sort(),
+        paises: Array.from(s.paises).sort(),
+        etiquetas: Array.from(s.etiquetas).sort()
+      })
+
+      if (art) {
+        const meta = art.metadata || {};
+        setDescargas(meta.descargas || [])
+        reset({
+          titulo: art.titulo,
+          contenido: (art.contenido || '').replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' '),
+          extracto: art.extracto,
+          imagen_destacada: art.imagen_destacada || '',
+          categorias_ids: art.articulo_categorias?.map((c: ArticuloCategoriaJoin) => c.categoria_id.toString()) || [],
+          etiquetas_input: art.etiquetas?.join(', ') || '',
+          ...meta,
+          unidades: Array.isArray(meta.unidades)
+            ? meta.unidades.map((u: string) => {
+                const lower = String(u).toLowerCase().trim()
+                if (lower === 'compania') return 'compañía'
+                return lower
+              })
+            : [],
+          areas: Array.isArray(meta.areas || meta.areas_desarrollo)
+            ? (meta.areas || meta.areas_desarrollo).map((a: string) => {
+                const lower = String(a).toLowerCase().trim()
+                if (lower === 'caracter') return 'carácter'
+                return lower
+              })
+            : [],
+          lugares: meta.lugares || meta.lugar || [],
+          duracion: (meta.duracion || '').toLowerCase(),
+          cantidad: (meta.cantidad || '').toLowerCase(),
+          objetivos_input: Array.isArray(meta.objetivos) ? meta.objetivos.join(', ') : (meta.objetivos || ''),
+          materiales: Array.isArray(meta.materiales) ? meta.materiales.join(', ') : (meta.materiales || ''),
+        })
+
+        // Cargar objetivos y el campo como_se_cumple desde la tabla relacional
+        const { data: relObjs } = await supabase
+          .from('articulo_objetivos_educativos')
+          .select('objetivo_id, como_se_cumple, objetivo:progresion_objetivos(*, area:progresion_areas(nombre), unidad:unidades(nombre, colores))')
+          .eq('articulo_id', art.id)
+
+        if (relObjs && relObjs.length > 0) {
+          setSelectedObjsEd((relObjs as unknown as Array<{ objetivo?: ObjetivoDisponible | null; objective?: ObjetivoDisponible | null; como_se_cumple?: string | null }>).map((r) => ({
+            ...r.objective || r.objetivo,
+            como_se_cumple: r.como_se_cumple || ''
+          })) as ObjEdSeleccionado[])
+        } else if (meta.objetivos_educativos) {
+          // Fallback para artículos que solo tienen datos en el JSONB
+          const { data: fullObjs } = await supabase
+            .from('progresion_objetivos')
+            .select('*, area:progresion_areas(nombre), unidad:unidades(nombre, colores)')
+            .in('id', meta.objetivos_educativos.map((o: { id: string }) => o.id))
+          
+          if (fullObjs) {
+            setSelectedObjsEd(fullObjs.map((f: ObjetivoDisponible) => {
+              const metaObj = meta.objetivos_educativos?.find((o: { id: string; como_se_cumple?: string | null }) => o.id === f.id)
+              return {
+                ...f,
+                como_se_cumple: metaObj?.como_se_cumple || ''
+              }
+            }))
+          }
+        }
+      }
+      setLoading(false)
+    }
+    fetchData()
+  }, [id, reset])
+
+  const handleCatChange = (catId: number, isChecked: boolean) => {
+    let currentIds = [...getValues('categorias_ids')]
+    if (isChecked) {
+      const addWithParents = (id: number) => {
+        if (!currentIds.includes(id.toString())) {
+          currentIds.push(id.toString())
+          const cat = categorias.find(c => c.id === id)
+          if (cat?.parent_id) addWithParents(cat.parent_id)
+        }
+      }
+      addWithParents(catId)
+    } else {
+      currentIds = currentIds.filter(id => id !== catId.toString())
+    }
+    setValue('categorias_ids', currentIds)
+  }
+
+  const toggleObjEd = (obj: ObjetivoDisponible) => {
+    if (selectedObjsEd.find(o => o.id === obj.id)) {
+      setSelectedObjsEd(selectedObjsEd.filter(o => o.id !== obj.id))
+    } else {
+      setSelectedObjsEd([...selectedObjsEd, { ...obj, como_se_cumple: '' }])
+    }
+  }
+
+  const handleComoSeCumpleChange = (id: string, text: string) => {
+    setSelectedObjsEd(prev => prev.map(o => o.id === id ? { ...o, como_se_cumple: text } : o))
+  }
+
+  const onSubmit = async (data: ArticuloForm) => {
+    setSaving(true)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error("Sesión expirada")
+      const { data: perfil } = await supabase.from('perfiles').select('rol_id').eq('id', user.id).single()
+      const puedePublicarDirecto = perfil ? isDirectivo(perfil) : false
+      const estadoFinal = puedePublicarDirecto ? 'publicado' : 'borrador'
+
+      const { titulo, contenido, extracto, categorias_ids, etiquetas_input, objetivos_input, materiales, imagen_destacada, ...metas } = data
+      const contenidoFinal = (contenido || '').replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' ').trim();
+      const textoLimpio = contenidoFinal.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+      const extractoAuto = extracto || (textoLimpio.substring(0, 160).trim() + (textoLimpio.length > 160 ? '...' : ''))
+      
+      const tags = etiquetas_input ? etiquetas_input.split(',').map((s: string) => s.trim()).filter((s: string) => s) : []
+      const finalObjetivos = objetivos_input ? objetivos_input.split(',').map((s: string) => s.trim()).filter((s: string) => s) : []
+      const finalMateriales = materiales ? materiales.split(',').map((s: string) => s.trim()).filter((s: string) => s) : []
+
+      const metadataFinal = { 
+        ...metas, 
+        objetivos: finalObjetivos, 
+        materiales: finalMateriales,
+        descargas: descargas.filter(d => d.nombre.trim() && d.url.trim()),
+        objetivos_educativos: selectedObjsEd.map(o => ({ 
+          id: o.id, 
+          texto: o.texto_infantil, 
+          unidad: o.unidad?.nombre ?? '', 
+          area: o.area?.nombre ?? '',
+          como_se_cumple: o.como_se_cumple || null
+        }))
+      }
+
+      const { error: updateError } = await supabase.from('articulos').update({
+        titulo, contenido: contenidoFinal, extracto: extractoAuto, 
+        metadata: metadataFinal, etiquetas: tags, imagen_destacada, 
+        estado: estadoFinal,
+        updated_at: new Date().toISOString()
+      }).eq('id', id)
+
+      if (updateError) throw updateError
+
+      await supabase.from('articulo_categorias').delete().eq('articulo_id', id)
+      if (categorias_ids.length > 0) {
+        const relations = categorias_ids.map((cId: string) => ({ articulo_id: id, categoria_id: parseInt(cId) }))
+        await supabase.from('articulo_categorias').insert(relations)
+      }
+
+      // Actualizar objetivos educativos en la tabla relacional
+      await supabase.from('articulo_objetivos_educativos').delete().eq('articulo_id', id)
+      if (selectedObjsEd.length > 0) {
+        const objRelations = selectedObjsEd.map(o => ({
+          articulo_id: id,
+          objetivo_id: o.id,
+          como_se_cumple: o.como_se_cumple || null
+        }))
+        const { error: relErr } = await supabase.from('articulo_objetivos_educativos').insert(objRelations)
+        if (relErr) {
+          console.error("Error al actualizar objetivos educativos en tabla relacional:", relErr)
+        }
+      }
+
+      if (puedePublicarDirecto) toast.success('¡Artículo actualizado!');
+      else toast.success('¡Cambios guardados! Tu edición será revisada por la directiva.');
+      window.location.reload(); 
+    } catch (e: unknown) { toast.error('Error: ' + (e instanceof Error ? e.message : String(e))) } finally { setSaving(false) }
+  }
+
+  if (!mounted || loading) return <div className="p-20 text-center font-body text-blclr6 dark:text-bldclr6 italic tracking-widest text-[0.8em] uppercase">Abriendo bitácora...</div>
+
+  const hasAncestor = (catId: number, slug: string): boolean => {
+    const cat = categorias.find(c => c.id === catId)
+    if (!cat) return false
+    if (cat.slug === slug) return true
+    if (cat.parent_id) return hasAncestor(cat.parent_id, slug)
+    return false
+  }
+
+  const isActividad = selectedCatIds.some(id => hasAncestor(parseInt(id), 'actividades'))
+  const isBiografia = selectedCatIds.some(id => hasAncestor(parseInt(id), 'biografias'))
+  const isHistoriaScout = selectedCatIds.some(id => hasAncestor(parseInt(id), 'historia-scout') || hasAncestor(parseInt(id), 'historias-scouts'))
+
+  return (
+    <div className="min-h-screen bg-blclr13 dark:bg-bldclr13 font-body transition-colors">
+      <SecondaryHeader />
+      <main className="max-w-[1080px] mx-auto px-4 py-32 flex justify-center">
+        <div className="w-full bg-blclr1 dark:bg-bldclr1 rounded-[1rem] p-4 shadow-2xl border border-blclr13 dark:border-bldclr13 animate-in fade-in zoom-in duration-700">
+          <div className="flex justify-between items-center mb-8 border-b border-blclr13 dark:border-bldclr13 pb-4">
+            <h1 className="text-3xl font-black text-blclr10 dark:text-bldclr10 uppercase tracking-tighter font-display">Editar Entrada</h1>
+            <button onClick={() => window.history.back()} className="text-xs font-bold text-blclr6 dark:text-bldclr6 hover:text-blclr4 uppercase tracking-widest font-display">Volver</button>
+          </div>
+          
+          <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+            <div className="lg:col-span-3 space-y-4">
+              <input {...register('titulo')} className="w-full text-3xl font-bold border-b border-blclr13 dark:border-bldclr13 focus:border-blclr10 outline-none py-2 font-display bg-transparent" />
+
+              {isActividad && (
+                <div className="p-4 bg-blclr1 dark:bg-bldclr1 rounded-3xl border border-blclr1 dark:border-bldclr1 space-y-2">
+                  <h2 className="text-blclr10 dark:text-bldclr10 font-black text-[1em] uppercase tracking-widest font-display">Ficha de Actividad</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <div className="space-y-2">
+                      <label className="text-[1em] uppercase opacity-60 tracking-widest">Unidades</label>
+                      <div className="space-y-1">
+                        {['manada', 'compañía', 'tropa', 'avanzada', 'clan'].map(u => (
+                          <label key={u} className="flex items-center gap-2 text-[1em] cursor-pointer capitalize font-bold"><input type="checkbox" value={u} {...register('unidades')} className="w-4 h-4 rounded text-blclr7" /> {u}</label>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[1em] uppercase opacity-60 tracking-widest">Áreas de Desarrollo</label>
+                      <div className="space-y-1">
+                        {['afectividad', 'carácter', 'corporalidad', 'creatividad', 'espiritualidad', 'sociabilidad'].map(a => (
+                          <label key={a} className="flex items-center gap-2 text-[1em] cursor-pointer capitalize font-bold"><input type="checkbox" value={a} {...register('areas')} className="w-4 h-4 rounded text-blclr7" /> {a}</label>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-[1em] uppercase opacity-60 tracking-widest">Lugar</label>
+                      <div className="h-[250px] overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+                        {(LUGARES_TREE as LugarNode[]).map(p => (
+                          <div key={p.name} className="space-y-2">
+                            <label className="flex items-center gap-2 text-[1em] font-black text-blclr10 dark:text-bldclr10 uppercase cursor-pointer"><input type="checkbox" value={p.name} {...register('lugares')} className="w-4 h-4 rounded" /> {p.name}</label>
+                            <div className="ml-2 space-y-2 border-l-2 border-blclr10 dark:border-bldclr10 pl-3">
+                              {p.children.map((c: string | { name: string; children: string[] }) => typeof c === 'string' ? (
+                                <label key={c} className="flex items-center gap-2 text-[0.9em] cursor-pointer font-bold"><input type="checkbox" value={c} {...register('lugares')} className="w-3.5 h-3.5 rounded" /> {c}</label>
+                              ) : (
+                                <div key={c.name} className="space-y-1">
+                                  <label className="flex items-center gap-2 text-[0.9em] font-bold text-blclr7 uppercase cursor-pointer"><input type="checkbox" value={c.name} {...register('lugares')} className="w-3.5 h-3.5 rounded" /> {c.name}</label>
+                                  <div className="ml-4 grid grid-cols-1 gap-1">
+                                    {c.children.map((s: string) => (<label key={s} className="flex items-center gap-2 text-[1em] cursor-pointer"><input type="checkbox" value={s} {...register('lugares')} className="w-3.5 h-3.5 rounded" /> {s}</label>))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="col-span-1 md:col-span-3 space-y-1 pt-2">
+                      <label className="text-[0.9em] uppercase opacity-60 block font-bold tracking-wider">Justificación de Selección de Áreas (Opcional)</label>
+                      <textarea {...register('justificacion_areas')} placeholder="Explica por qué esta actividad aporta a las áreas de desarrollo seleccionadas..." className="w-full p-4 rounded-2xl border h-20 text-sm bg-blclr1 dark:bg-bldclr1 font-bold focus:border-blclr10 outline-none" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 border-t border-blclr10 dark:border-bldclr10">
+                    <div className="col-span-2">
+                      <label className="text-[1em] uppercase opacity-60 block mb-1">Objetivos (separados por coma)</label>
+                      <input {...register('objetivos_input')} list="objs-list" placeholder="Liderazgo, Trabajo en equipo..." className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-sm font-bold" />
+                    </div>
+                    <div className="col-span-2">
+                      <label className="text-[1em] uppercase opacity-60 block mb-1">Materiales necesarios (separados por coma)</label>
+                      <input {...register('materiales')} list="mats-list" placeholder="Cuerdas, Pañolines..." className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-sm font-bold" />
+                    </div>
+                    <div><label className="text-[1em] uppercase opacity-60 block mb-1">Duración</label><select {...register('duracion')} className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-sm font-bold">{DURACIONES.map(d => <option key={d} value={d}>{d}</option>)}</select></div>
+                    <div><label className="text-[1em] uppercase opacity-60 block mb-1">Participantes</label><select {...register('cantidad')} className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-sm font-bold">{PARTICIPANTES.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+                    <div className="col-span-2 space-y-1">
+                      <label className="text-[0.9em] font-black uppercase opacity-60 block tracking-wider font-display">Variaciones (Usa saltos de línea para separar párrafos)</label>
+                      <textarea {...register('variaciones')} placeholder="Escribe las variaciones de la actividad. Usa saltos de línea para separar cada párrafo..." className="w-full p-4 rounded-2xl border h-36 text-sm bg-blclr1 dark:bg-bldclr1 font-bold focus:border-blclr10 outline-none" />
+                    </div>
+                    <div className="col-span-2 space-y-1">
+                      <label className="text-[0.9em] font-black uppercase opacity-60 block tracking-wider font-display">Recomendaciones (Usa saltos de línea para separar párrafos)</label>
+                      <textarea {...register('recomendaciones')} placeholder="Escribe las recomendaciones de seguridad, animación y facilitación..." className="w-full p-4 rounded-2xl border h-36 text-sm bg-blclr1 dark:bg-bldclr1 font-bold focus:border-blclr10 outline-none" />
+                    </div>
+                  </div>
+
+                  <div className="mt-4 pt-4 border-t border-blclr10 dark:border-bldclr10 space-y-6">
+                    <div className="flex justify-between items-end">
+                      <div className="space-y-1">
+                        <h2 className="text-blclr10 dark:text-bldclr10 font-black text-[1em] uppercase tracking-widest font-display">Objetivos Educativos del Programa</h2>
+                        <p className="text-[0.9em] text-blclr6 dark:text-bldclr6 uppercase font-bold italic">Selecciona los objetivos que se trabajan en esta actividad</p>
+                      </div>
+                      {selectedObjsEd.length > 0 && <span className="px-3 py-1 bg-blclr10 text-blclr1 text-[0.9em] font-black rounded-full shadow-md animate-bounce">{selectedObjsEd.length} SELECCIONADOS</span>}
+                    </div>
+                    <div className="relative"><input type="text" value={searchObj} onChange={e => setSearchObj(e.target.value)} placeholder="🔍 Buscar objetivos..." className="w-full p-4 pl-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[1em] font-bold focus:ring-2 ring-blclr10 transition-all outline-none" /></div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                      {fetchingObjs ? (
+                        <div className="col-span-2 py-10 text-center animate-pulse text-xs font-black uppercase opacity-40">Consultando manuales...</div>
+                      ) : objsDisponibles.length > 0 ? (
+                        Object.entries(
+                          objsDisponibles
+                            .filter(o => o.texto_infantil.toLowerCase().includes(searchObj.toLowerCase()) || o.area?.nombre.toLowerCase().includes(searchObj.toLowerCase()))
+                            .reduce<Record<string, ObjetivoDisponible[]>>((acc, obj) => {
+                              const term = obj.texto_terminal || 'Objetivos Específicos'
+                              if (!acc[term]) acc[term] = []
+                              acc[term].push(obj)
+                              return acc
+                            }, {})
+                        ).map(([terminal, objs], idx) => (
+                          <div key={idx} className="col-span-1 md:col-span-2 flex flex-col gap-3 mt-4 first:mt-0">
+                            <h4 className="font-bold text-[0.9em] text-blclr10 dark:text-bldclr10 leading-relaxed border-b border-blclr13 dark:border-bldclr13 pb-2 uppercase tracking-widest">
+                              🎯 {terminal}
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {objs.map((obj) => {
+                                const isSelected = selectedObjsEd.find((s) => s.id === obj.id)
+                                const unitColor = typeof obj.unidad?.colores === 'object' && obj.unidad?.colores ? obj.unidad.colores.primario || '#ccc' : '#ccc'
+                                return (
+                                  <div
+                                    key={obj.id}
+                                    onClick={() => toggleObjEd(obj)}
+                                    style={{ borderLeftColor: unitColor }}
+                                    className={`p-4 rounded-2xl border-2 border-l-4 cursor-pointer transition-all hover:scale-[1.02] active:scale-95 flex flex-col gap-2 ${isSelected ? 'bg-blclr13 dark:bg-bldclr13 border-blclr10' : 'bg-blclr1 dark:bg-bldclr1 border-blclr13 dark:border-bldclr13 opacity-80 hover:opacity-100'}`}
+                                  >
+                                    <div className="flex justify-between items-center relative">
+                                      <span className="text-[0.9em] font-black uppercase px-2 py-0.5 rounded-md text-blclr1 shadow-sm" style={{ backgroundColor: unitColor }}>{obj.unidad?.nombre}</span>
+                                      <div className="flex items-center gap-2">
+                                        {obj.texto_terminal && (
+                                          <div className="relative group/tooltip flex items-center justify-center" onClick={(e) => { e.stopPropagation(); toast.info('🎯 OBJETIVO TERMINAL:\n\n' + obj.texto_terminal); }}>
+                                            <span className="text-xl cursor-help opacity-50 hover:opacity-100 transition-opacity" title="Ver Objetivo Terminal (Clic en móvil)">🎯</span>
+                                            <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 hidden md:group-hover/tooltip:block w-80 max-w-[90vw] p-2 bg-blclr13 text-blclr1 text-[0.9em] font-bold rounded-[1rem] shadow-[0_0_50px_rgba(0,0,0,0.5)] z-[9999] animate-in fade-in zoom-in duration-200 pointer-events-none text-center border border-blclr13 flex flex-col items-center gap-3">
+                                              <div className="flex flex-col items-center gap-1">
+                                                <span className="text-blclr7 uppercase tracking-widest block text-[0.9em] font-black">🎯 Objetivo Terminal</span>
+                                              </div>
+                                              <p className="leading-relaxed">{obj.texto_terminal}</p>
+                                            </div>
+                                          </div>
+                                        )}
+                                        <span className="text-[0.9em] font-black uppercase text-blclr6 dark:text-bldclr6">{obj.area?.nombre}</span>
+                                      </div>
+                                    </div>
+                                    <div className="text-center space-y-2 mt-2">
+                                      <p className="text-[1em] leading-relaxed font-bold dark:text-bldclr4 italic">"{obj.texto_infantil}"</p>
+                                      {obj.rango_edad && (
+                                        <span className="inline-block px-3 py-1 rounded-full text-[0.8em] font-black uppercase tracking-widest bg-blclr13 dark:bg-bldclr13 text-blclr6 dark:text-bldclr6 border border-blclr13 dark:border-bldclr13">
+                                          {obj.rango_edad}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        ))
+                      ) : <div className="col-span-2 py-10 text-center border-2 border-dashed rounded-3xl opacity-30 text-[0.8em] font-black uppercase">Selecciona Unidad y Área.</div>}
+                    </div>
+                    {selectedObjsEd.length > 0 && (
+                      <div className="flex flex-col gap-4 pt-4 border-t border-blclr10 dark:border-bldclr10">
+                        <h4 className="font-bold text-[0.9em] text-blclr10 dark:text-bldclr10 uppercase tracking-widest">
+                          ✍️ Detalles de Objetivos Seleccionados
+                        </h4>
+                        <div className="grid grid-cols-1 gap-4">
+                          {selectedObjsEd.map(o => (
+                            <div key={o.id} className="p-4 bg-blclr13 dark:bg-bldclr13 rounded-2xl border border-blclr13 dark:border-bldclr13 flex flex-col gap-3 relative">
+                              <button 
+                                type="button" 
+                                onClick={() => toggleObjEd(o)} 
+                                className="absolute right-4 top-4 text-blclr7 hover:text-blclr7 text-lg font-bold"
+                                title="Quitar Objetivo"
+                              >
+                                ✕
+                              </button>
+                              <div className="flex items-center gap-2">
+                                <span className="text-[0.8em] font-black uppercase px-2 py-0.5 rounded text-blclr1" style={{ backgroundColor: typeof o.unidad?.colores === 'object' && o.unidad?.colores ? o.unidad.colores.primario || '#ccc' : '#ccc' }}>
+                                  {o.unidad?.nombre ?? ''}
+                                </span>
+                                <span className="text-[0.8em] font-black text-blclr6 dark:text-bldclr6 uppercase">
+                                  {o.area?.nombre ?? ''}
+                                </span>
+                              </div>
+                              <p className="font-bold text-[1em] italic leading-relaxed text-blclr4 dark:text-bldclr4">
+                                "{o.texto_infantil}"
+                              </p>
+                              <div className="space-y-1">
+                                <label className="text-[0.8em] font-black uppercase opacity-60 block">¿Cómo se cumple en esta actividad? (Opcional)</label>
+                                <textarea 
+                                  value={o.como_se_cumple || ''}
+                                  onChange={e => handleComoSeCumpleChange(o.id, e.target.value)}
+                                  placeholder="Describe de qué forma esta dinámica ayuda a cumplir este objetivo educativo..." 
+                                  className="w-full p-3 rounded-xl border text-sm bg-blclr1 dark:bg-bldclr1 outline-none focus:border-blclr10 font-bold h-16"
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {(isBiografia || isHistoriaScout) && (
+                <div className="p-4 bg-blclr1 dark:bg-bldclr1 rounded-3xl border border-blclr1 dark:border-bldclr1 space-y-2">
+                  <h2 className="text-blclr10 dark:text-bldclr10 font-black text-xs uppercase tracking-widest font-display">{isBiografia ? 'Ficha Biográfica' : 'Ficha Histórica'}</h2>
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-6">
+                    {isBiografia ? (
+                      <>
+                        <div className="space-y-1"><label className="text-[0.9em] font-black uppercase opacity-40">Lugar de Nacimiento</label><input {...register('lugar_nacimiento')} list="places-list" className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 font-bold" /></div>
+                        <div className="space-y-1"><label className="text-[0.9em] font-black uppercase opacity-40">País de Nacimiento</label><input {...register('pais_nacimiento')} list="paises-list" className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 font-bold" /></div>
+                        <div className="space-y-1"><label className="text-[0.9em] font-black uppercase opacity-40">Fecha Nacimiento</label><input type="date" {...register('fecha_nacimiento')} className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 font-bold" /></div>
+                        <div className="space-y-1"><label className="text-[0.9em] font-black uppercase opacity-40">Fecha Defunción</label><input type="date" {...register('fecha_defuncion')} className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 font-bold" /></div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="space-y-1"><label className="text-[0.9em] font-black uppercase opacity-40">Lugar del hecho</label><input {...register('lugar_hecho')} list="places-list" className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 font-bold" /></div>
+                        <div className="space-y-1"><label className="text-[0.9em] font-black uppercase opacity-40">País del hecho</label><input {...register('pais_hecho')} list="paises-list" className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 font-bold" /></div>
+                        <div className="space-y-1"><label className="text-[0.9em] font-black uppercase opacity-40">Año del hecho</label><input type="number" {...register('ano_hecho')} placeholder="YYYY" className="w-full p-4 rounded-2xl border bg-blclr1 dark:bg-bldclr1 font-bold" /></div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <SunEditor setContents={contenido} onChange={(val) => setValue('contenido', val, { shouldDirty: true })} setOptions={{ height: '600', buttonList: [['undo', 'redo'], ['formatBlock', 'font', 'fontSize'], ['bold', 'underline', 'italic', 'strike'], ['fontColor', 'hiliteColor'], ['outdent', 'indent'], ['align', 'list', 'lineHeight'], ['table', 'link', 'image'], ['fullScreen', 'codeView'], ['preview']], defaultStyle: "font-family: var(--font-body); font-size: 1.1rem; line-height: 2;" }} />
+
+              <div className="p-6 bg-blclr13 dark:bg-bldclr13 rounded-[1.5rem] border border-blclr13 dark:border-bldclr13 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="text-lg font-display font-bold text-blclr10 dark:text-bldclr10 uppercase my-0 flex items-center gap-2">📥 Documentos Adjuntos / Descargas</h3>
+                  <button
+                    type="button"
+                    onClick={addDescarga}
+                    className="px-4 py-2 bg-blclr7 hover:bg-blclr7 text-blclr1 font-bold text-[0.8em] rounded-xl shadow-md transition-all uppercase"
+                  >
+                    + Agregar Descarga
+                  </button>
+                </div>
+                {descargas.length === 0 ? (
+                  <p className="text-[0.9em] text-blclr6 dark:text-bldclr6 font-bold italic uppercase">No hay archivos adjuntos para descargar en este artículo.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {descargas.map((d, idx) => (
+                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 bg-blclr1 dark:bg-bldclr1 rounded-2xl border border-blclr13 dark:border-bldclr13 relative">
+                        <button
+                          type="button"
+                          onClick={() => removeDescarga(idx)}
+                          className="absolute right-3 top-3 text-blclr7 hover:text-blclr7 font-bold text-sm"
+                          title="Quitar descarga"
+                        >
+                          ✕
+                        </button>
+                        <div className="space-y-1">
+                          <label className="text-[0.8em] font-black uppercase opacity-60 block font-bold">Nombre del Documento</label>
+                          <input
+                            type="text"
+                            value={d.nombre}
+                            onChange={(e) => handleDescargaChange(idx, 'nombre', e.target.value)}
+                            placeholder="Ej: Reglamento del juego, Póliza de seguro..."
+                            className="w-full p-3 rounded-xl border text-sm bg-blclr13 dark:bg-bldclr13 font-bold"
+                            required
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[0.8em] font-black uppercase opacity-60 block font-bold">URL del Archivo / Documento</label>
+                          <input
+                            type="text"
+                            value={d.url}
+                            onChange={(e) => handleDescargaChange(idx, 'url', e.target.value)}
+                            placeholder="Ej: https://raw.githubusercontent.com/...pdf"
+                            className="w-full p-3 rounded-xl border text-sm bg-blclr13 dark:bg-bldclr13 font-bold"
+                            required
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-2 bg-blclr13 dark:bg-bldclr13 rounded-2xl border border-blclr13 dark:border-bldclr13">
+                <h3 className="text-[0.9em] font-black text-blclr6 dark:text-bldclr6 uppercase mb-4 tracking-widest font-display">Imagen Destacada</h3>
+                <div className="flex bg-blclr1 dark:bg-bldclr1 p-1 rounded-xl mb-4 border dark:border-bldclr13">
+                  <button type="button" onClick={() => setImageMode('url')} className={`flex-1 py-2 text-[1em] font-black uppercase rounded-lg transition-all ${imageMode === 'url' ? 'bg-blclr10 text-blclr1 shadow-md' : 'opacity-40'}`}>🔗 URL</button>
+                  <button type="button" onClick={() => setImageMode('upload')} className={`flex-1 py-2 text-[1em] font-black uppercase rounded-lg transition-all ${imageMode === 'upload' ? 'bg-blclr10 text-blclr1 shadow-md' : 'opacity-40'}`}>📸 Subir</button>
+                </div>
+                {imageMode === 'url' ? (
+                  <input {...register('imagen_destacada')} className="w-full p-3 rounded-xl border text-sm mb-4 bg-blclr1 dark:bg-bldclr1" placeholder="https://..." />
+                ) : (
+                  <div className="space-y-4 mb-4">
+                    <button type="button" disabled={uploading} onClick={() => fileInputRef.current?.click()} className={`w-full py-4 border-2 border-dashed border-blclr13 rounded-2xl flex flex-col items-center justify-center gap-2 hover:bg-blclr1 transition-all ${uploading ? 'animate-pulse opacity-50' : ''}`}><span className="text-3xl">{uploading ? '⏳' : '📤'}</span><span className="text-[0.9em] font-black uppercase text-blclr6 dark:text-bldclr6">{uploading ? 'Subiendo...' : 'Seleccionar Archivo'}</span></button>
+                    <input type="file" ref={fileInputRef} onChange={handleFileUpload} accept="image/*" className="hidden" />
+                    {currentImage && <button type="button" onClick={() => setValue('imagen_destacada', '')} className="text-[0.8em] font-black text-blclr7 uppercase tracking-widest hover:underline block mx-auto">✕ Eliminar foto</button>}
+                  </div>
+                )}
+                {currentImage && <div className="relative rounded-xl overflow-hidden shadow-lg border-2 border-blclr1 dark:border-bldclr1"><img src={currentImage} className="w-full h-auto object-cover max-h-48" alt="Preview" /></div>}
+              </div>
+
+              <div className="p-2 bg-blclr13 dark:bg-bldclr13 rounded-2xl border border-blclr13 dark:border-bldclr13">
+                <h3 className="text-[1em] font-black text-blclr6 dark:text-bldclr6 uppercase mb-6 tracking-widest font-display">Categorías del Blog</h3>
+                <div className="space-y-4">
+                  {categorias.filter(c => !c.parent_id && !['áreas de desarrollo', 'unidades', 'lugar de la actividad', 'duración de la actividad', 'cantidad de participantes'].includes(c.nombre.toLowerCase())).map(parent => (
+                    <div key={parent.id} className="space-y-2">
+                      <label className="flex items-center gap-2 cursor-pointer font-bold text-[0.9em] dark:text-bldclr4"><input type="checkbox" checked={selectedCatIds.includes(parent.id.toString())} onChange={(e) => handleCatChange(parent.id, e.target.checked)} className="w-4 h-4 rounded text-blclr7" /> {parent.nombre}</label>
+                      <div className="ml-2 space-y-2 border-l-2 border-blclr13 dark:border-bldclr13 pl-4">
+                        {categorias.filter(c => c.parent_id === parent.id).map(child => (
+                          <div key={child.id} className="space-y-2">
+                            <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-blclr4 dark:text-bldclr4 hover:text-blclr4 dark:hover:text-blclr1 font-bold transition-colors"><input type="checkbox" checked={selectedCatIds.includes(child.id.toString())} onChange={(e) => handleCatChange(child.id, e.target.checked)} className="w-3.5 h-3.5 rounded text-blclr7" /> {child.nombre}</label>
+                            <div className="ml-2 space-y-1 border-l border-blclr13 dark:border-bldclr13 pl-3">
+                              {categorias.filter(c => c.parent_id === child.id).map(grandChild => (
+                                <label key={grandChild.id} className="flex items-center gap-2 cursor-pointer text-[0.9em] text-blclr6 dark:text-bldclr6 hover:text-blclr4 transition-colors italic"><input type="checkbox" checked={selectedCatIds.includes(grandChild.id.toString())} onChange={(e) => handleCatChange(grandChild.id, e.target.checked)} className="w-3.5 h-3.5 rounded text-blclr7" /> {grandChild.nombre}</label>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-2 bg-blclr13 dark:bg-bldclr13 rounded-2xl border border-blclr13 dark:border-bldclr13">
+                <h3 className="text-[1em] font-black text-blclr6 dark:text-bldclr6 uppercase mb-4 tracking-widest font-display">Etiquetas</h3>
+                <input {...register('etiquetas_input')} list="tags-list" className="w-full p-3 rounded-xl border text-sm bg-blclr1 dark:bg-bldclr1" />
+              </div>
+
+              <button type="submit" disabled={saving} className="btn-save w-full py-6 bg-blclr10 text-blclr1 font-black uppercase rounded-2xl shadow-2xl hover:brightness-110 active:scale-95 transition-all tracking-widest font-display text-sm">
+                {saving ? '⌛ Guardando...' : '💾 Guardar Cambios'}
+              </button>
+            </div>
+          </form>
+
+          <datalist id="tags-list">{sugerencias.etiquetas.map(t => <option key={t} value={t} />)}</datalist>
+          <datalist id="objs-list">{sugerencias.objetivos.map(o => <option key={o} value={o} />)}</datalist>
+          <datalist id="mats-list">{sugerencias.materiales.map(m => <option key={m} value={m} />)}</datalist>
+          <datalist id="places-list">{sugerencias.lugares.map(l => <option key={l} value={l} />)}</datalist>
+          <datalist id="paises-list">{sugerencias.paises.map(p => <option key={p} value={p} />)}</datalist>
+        </div>
+      </main>
+    </div>
+  )
+}
