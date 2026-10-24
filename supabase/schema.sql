@@ -3904,7 +3904,7 @@ CREATE POLICY "paginas_contenido_admin_write" ON public.paginas_contenido FOR AL
 -- ==============================================================================
 
 -- 1. ROLES DE USUARIO CANÓNICOS (1 al 14)
-INSERT INTO public.roles (id, nombre) VALUES
+INSERT INTO public.roles (id, name) VALUES
 (1, 'admin'),
 (2, 'dirigente'),
 (3, 'guiadora'),
@@ -3920,7 +3920,7 @@ INSERT INTO public.roles (id, nombre) VALUES
 (13, 'caminante'),
 (14, 'Sin Rol'),
 (15, 'golondrina')
-ON CONFLICT (id) DO UPDATE SET nombre = EXCLUDED.nombre;
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
 
 -- 2. ÁREAS DE DESARROLLO EDUCATIVO (6 áreas del Movimiento Guía y Scout)
 INSERT INTO public.progresion_areas (id, nombre, color, icono) VALUES
