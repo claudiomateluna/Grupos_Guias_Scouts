@@ -3807,7 +3807,7 @@ CREATE OR REPLACE FUNCTION public.es_admin_sitio()
 RETURNS BOOLEAN
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path TO 'public'
-AS $
+AS $$
 DECLARE
     user_rol_id INTEGER;
 BEGIN
@@ -3817,7 +3817,7 @@ BEGIN
     LIMIT 1;
     RETURN user_rol_id = 1;
 END;
-$;
+$$;
 
 -- Política de edición administrativa para Unidades
 DO $$
