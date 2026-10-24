@@ -5373,7 +5373,7 @@ INSERT INTO public.tesoreria_items VALUES (60, 'E-5.5', 'Otros Gastos Infraestru
 INSERT INTO public.tesoreria_items VALUES (61, 'E-6.1', 'Préstamos (Cancelación o abono)', 'Egreso', '6. ENDEUDAMIENTO');
 
 -- 8. CONFIGURACIÓN DE SITIO BASE (PLANTILLA GENÉRICA)
-INSERT INTO configuracion_sitio (categoria, clave, valor, descripcion) VALUES
+INSERT INTO public.configuracion_sitio (categoria, clave, valor, descripcion) VALUES
 ('branding', 'nombre_grupo', '"Grupo de Guías y Scouts"', 'Nombre completo del grupo'),
 ('branding', 'nombre_corto', '"Mi Grupo Scout"', 'Nombre corto para headers y footers'),
 ('branding', 'pretitulo', '"Guías y Scouts"', 'Texto sobre el nombre institucional'),
