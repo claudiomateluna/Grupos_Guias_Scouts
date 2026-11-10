@@ -3944,6 +3944,7 @@ CREATE TABLE IF NOT EXISTS public.menu_items (
     icono TEXT,
     orden INTEGER NOT NULL DEFAULT 0,
     visible BOOLEAN NOT NULL DEFAULT true,
+    roles_permitidos TEXT[] DEFAULT '{}',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -3969,6 +3970,7 @@ CREATE TABLE IF NOT EXISTS public.paginas_contenido (
     visible BOOLEAN NOT NULL DEFAULT true,
     es_padre BOOLEAN NOT NULL DEFAULT false,
     menu_item_id UUID REFERENCES public.menu_items(id) ON DELETE SET NULL,
+    formato TEXT NOT NULL DEFAULT 'markdown',
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE(categoria, slug)
@@ -5705,21 +5707,21 @@ ALTER TABLE public.accidentes_seguro ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS accidentes_seguro_read ON public.accidentes_seguro;
 CREATE POLICY accidentes_seguro_read ON public.accidentes_seguro FOR SELECT
   USING (
-    es_admin_sitio() 
-    OR es_staff()
+    public.es_admin_sitio() 
+    OR public.es_staff()
     OR perfil_id = auth.uid() 
     OR apoderado_id = auth.uid()
-    OR es_apoderado_de(auth.uid(), perfil_id)
+    OR public.es_apoderado_de(auth.uid(), perfil_id)
   );
 
 DROP POLICY IF EXISTS accidentes_seguro_write ON public.accidentes_seguro;
 CREATE POLICY accidentes_seguro_write ON public.accidentes_seguro FOR ALL
   USING (
-    es_admin_sitio() 
-    OR es_staff()
+    public.es_admin_sitio() 
+    OR public.es_staff()
   )
   WITH CHECK (
-    es_admin_sitio() 
-    OR es_staff()
+    public.es_admin_sitio() 
+    OR public.es_staff()
   );
 
