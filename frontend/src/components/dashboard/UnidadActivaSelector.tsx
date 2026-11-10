@@ -39,7 +39,7 @@ export default function UnidadActivaSelector({ onUnitChange, className = '' }: U
               onUnitChange?.(selected.id)
             }
           }}
-          className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-xl px-3 py-1.5 text-[0.85em] font-semibold text-pclr2 dark:text-pdclr2 focus:outline-none focus:ring-2 focus:ring-[#cb3327]"
+          className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-xl px-3 py-1.5 text-[0.85em] font-semibold text-pclr4 dark:text-pdclr4 focus:outline-none focus:ring-2 focus:ring-[#cb3327]"
         >
           {unidadesAsignadas.map(u => (
             <option key={u.id} value={u.id}>
