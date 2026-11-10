@@ -205,7 +205,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition"
+                    className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition"
                   >
                     Guardar Ficha
                   </button>
@@ -283,7 +283,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                           onClick={() => toggleCategoriaReceta(cat)}
                           className={`px-3 py-1.5 rounded-lg text-[0.85em] font-medium transition border ${
                             seleccionada
-                              ? 'bg-[#cb3327] text-white border-[#b02920] shadow-xs'
+                              ? 'bg-[#001558] text-white border-[#b02920] shadow-xs'
                               : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3'
                           }`}
                         >
@@ -300,7 +300,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                       type="checkbox"
                       checked={recetaEditando.es_vegetariano || false}
                       onChange={e => setRecetaEditando({ ...recetaEditando, es_vegetariano: e.target.checked })}
-                      className="rounded border-pclr13 dark:border-pdclr13 text-[#cb3327] focus:ring-[#cb3327]"
+                      className="rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
                     />
                     <span>🌱 Apto Vegetariano</span>
                   </label>
@@ -309,7 +309,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                       type="checkbox"
                       checked={recetaEditando.es_sin_lactosa || false}
                       onChange={e => setRecetaEditando({ ...recetaEditando, es_sin_lactosa: e.target.checked })}
-                      className="rounded border-pclr13 dark:border-pdclr13 text-[#cb3327] focus:ring-[#cb3327]"
+                      className="rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
                     />
                     <span>🥛 Sin Lactosa</span>
                   </label>
@@ -318,7 +318,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                       type="checkbox"
                       checked={recetaEditando.es_sin_gluten || false}
                       onChange={e => setRecetaEditando({ ...recetaEditando, es_sin_gluten: e.target.checked })}
-                      className="rounded border-pclr13 dark:border-pdclr13 text-[#cb3327] focus:ring-[#cb3327]"
+                      className="rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
                     />
                     <span>🌾 Sin Gluten</span>
                   </label>
@@ -502,7 +502,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                     onClick={() => setFiltroTiempo('todos')}
                     className={`px-3 py-1 rounded-full text-[0.8em] transition ${
                       filtroTiempo === 'todos'
-                        ? 'bg-[#cb3327] text-white font-medium'
+                        ? 'bg-[#001558] text-white font-medium'
                         : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7'
                     }`}
                   >
@@ -514,7 +514,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                       onClick={() => setFiltroTiempo(t.id)}
                       className={`px-3 py-1 rounded-full text-[0.8em] transition ${
                         filtroTiempo === t.id
-                          ? 'bg-[#cb3327] text-white font-medium'
+                          ? 'bg-[#001558] text-white font-medium'
                           : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7'
                       }`}
                     >
@@ -533,7 +533,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                   />
                   <button
                     onClick={iniciarNuevaReceta}
-                    className="px-4 py-1.5 bg-[#cb3327] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.9em] whitespace-nowrap shadow-sm transition"
+                    className="px-4 py-1.5 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.9em] whitespace-nowrap shadow-sm transition"
                   >
                     + Nueva Ficha
                   </button>
@@ -581,7 +581,7 @@ export const CampamentoRecetasModal: React.FC<Props> = ({
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[0.8em] uppercase font-semibold text-[#cb3327] tracking-wider">
+                            <span className="text-[0.8em] uppercase font-semibold text-[#001558] tracking-wider">
                               {rec.tipo_comida}
                             </span>
                             {obtenerCategoriasReceta(rec).map(cat => (

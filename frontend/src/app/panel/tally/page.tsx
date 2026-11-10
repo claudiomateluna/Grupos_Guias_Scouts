@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import dynamic from 'next/dynamic'
+import UnidadActivaSelector from '@/components/dashboard/UnidadActivaSelector'
 import { useDashboardContext } from '@/contexts/DashboardContext'
 import { supabase } from '@/lib/supabase'
 import { isInactive } from '@/lib/roles'
@@ -15,7 +16,8 @@ const DashModBitacoraVer = dynamic(() => import('@/components/dashboard/tally/mo
 export default function TallyPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { perfil, directivo, nnj, fetchProfile, loading: ctxLoading } = useDashboardContext()
+  const { perfil, directivo, nnj, fetchProfile, loading: ctxLoading, unidadActiva } = useDashboardContext()
+  const activeUnidadId = (unidadActiva?.id ?? perfil?.unidad_id) ?? undefined
   
   const modal = searchParams.get('modal')
   const modalId = searchParams.get('id')
@@ -76,9 +78,13 @@ export default function TallyPage() {
   if (!perfil) return null
 
   return (
-    <div className="animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Selector de Unidad Activa para Dirigentes y Guiadoras con múltiples unidades a cargo */}
+      <UnidadActivaSelector />
+
       <DashTally
         perfil={perfil}
+        unidadId={activeUnidadId}
         refreshKey={tallyRefreshKey}
         onNuevaEntrada={() => router.push('/panel/tally?modal=nueva')}
         onEditEntrada={(b) => { setEditingBitacora(b); setIsModCrearOpen(true) }}
@@ -87,7 +93,14 @@ export default function TallyPage() {
       />
 
       {/* Modales */}
-      <DashModBitacoraCrear isOpen={isModCrearOpen} onClose={closeModal} perfil={perfil} onSuccess={() => { fetchProfile(); setTallyRefreshKey(k => k + 1); closeModal() }} editingBitacora={editingBitacora} />
+      <DashModBitacoraCrear
+        isOpen={isModCrearOpen}
+        onClose={closeModal}
+        perfil={perfil}
+        unidadId={activeUnidadId}
+        onSuccess={() => { fetchProfile(); setTallyRefreshKey(k => k + 1); closeModal() }}
+        editingBitacora={editingBitacora}
+      />
       <DashModBitacoraVer isOpen={isModVerOpen} onClose={closeModal} bitacora={viewingBitacora} />
     </div>
   )

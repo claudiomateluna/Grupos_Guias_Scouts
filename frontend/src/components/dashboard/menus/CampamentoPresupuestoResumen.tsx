@@ -31,7 +31,7 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
           <span className="text-[0.8em] uppercase font-semibold text-pclr7 dark:text-pdclr7 tracking-wider">
             Presupuesto Total Estimado
           </span>
-          <p className="text-[1.8em] font-black text-[#cb3327] tracking-tight">
+          <p className="text-[1.8em] font-black text-[#001558] tracking-tight">
             ${calculoResultado.costoTotal.toLocaleString('es-CL')}
           </p>
           <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 block">
@@ -90,7 +90,7 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
           </div>
           <button
             onClick={() => setModoImpresion(!modoImpresion)}
-            className="px-4 py-2 border border-[#cb3327] text-[#cb3327] hover:bg-[#cb3327]/10 font-medium rounded-lg text-[0.85em] flex items-center gap-2 transition"
+            className="px-4 py-2 border border-[#001558] text-[#001558] hover:bg-[#001558]/10 font-medium rounded-lg text-[0.85em] flex items-center gap-2 transition"
           >
             <span>{modoImpresion ? '🔙 Volver al Panel' : '🖨️ Ficha Imprimible de Cocina'}</span>
           </button>
@@ -197,7 +197,7 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
                   </div>
                   <div className="w-full h-2 bg-pclr3 dark:bg-pdclr3 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#cb3327]"
+                      className="h-full bg-[#001558]"
                       style={{ width: `${Math.min(100, prov.porcentaje_del_total)}%` }}
                     />
                   </div>
@@ -244,7 +244,7 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
         <div className="bg-pclr1 dark:bg-pdclr1 border-2 border-pclr13 dark:border-pdclr13 p-6 rounded-2xl shadow-lg space-y-6 print:border-none print:shadow-none print:p-0">
           <div className="flex items-center justify-between border-b-2 border-pclr13 dark:border-pdclr13 pb-4">
             <div>
-              <span className="text-[0.8em] font-bold uppercase tracking-widest text-[#cb3327]">
+              <span className="text-[0.8em] font-bold uppercase tracking-widest text-[#001558]">
                 GRUPO GUÍA Y SCOUT NUA MANA • INTENDENCIA Y COCINA
               </span>
               <h2 className="text-[1.5em] font-black text-pclr4 dark:text-pdclr4">
@@ -287,7 +287,7 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
                         <p className="font-semibold text-pclr4 dark:text-pdclr4 mt-1 line-clamp-2">
                           {b.platos_texto || 'Menú tradicional'}
                         </p>
-                        <p className="text-[0.8em] text-[#cb3327] font-bold mt-1">
+                        <p className="text-[0.8em] text-[#001558] font-bold mt-1">
                           Turno: {b.responsables?.join(' + ') || 'Sin asignar'}
                         </p>
                         {b.alternativa_dietetica && (

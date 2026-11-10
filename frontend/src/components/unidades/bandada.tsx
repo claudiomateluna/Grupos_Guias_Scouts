@@ -18,15 +18,17 @@ interface BandadaCustomContentProps {
   objectives: Objective[];
   cicloData?: UnidadCicloData | null;
   simbolosData?: UnidadSimbolosData | null;
+  primario?: string;
+  secundario?: string;
 }
 
 export default function BandadaCustomContent({
   objectives = [],
   cicloData,
   simbolosData,
+  primario = '#001558',
+  secundario = '#FFFFFF',
 }: BandadaCustomContentProps) {
-  const primario = '#f5cd16';
-  const secundario = '#00b7dc';
   const areas = SHARED_AREAS[6] || SHARED_AREAS[1];
 
   return (
@@ -129,10 +131,10 @@ function BandadaCamino({ primario, secundario }: { primario: string; secundario:
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-4">
         {[
-          { title: "Pichón", desc: "La bienvenida al nido y los primeros aleteos en la bandada, descubriendo la alegría de ser golondrina.", img: "/images/progresion/bandada/Pichón.png" },
-          { title: "Aprendiz", desc: "Aprende las tradiciones del vuelo, los cantos y la vida en comunidad con sus hermanas de nido.", img: "/images/progresion/bandada/Aprendiz.png" },
-          { title: "Viajera", desc: "Emprende vuelos más lejanos, asume responsabilidades y fortalece sus habilidades con decisión.", img: "/images/progresion/bandada/Viajera.png" },
-          { title: "Guía de Vuelo", desc: "Con vuelo firme y seguro, orienta y cuida a las golondrinas más pequeñas, preparándose para la Compañía.", img: "/images/progresion/bandada/Guía de Vuelo.png" }
+          { title: "Pichón", desc: "La bienvenida al nido y los primeros aleteos en la bandada, descubriendo la alegría de ser golondrina.", img: "/images/progresion/bandada/etapa_pichon.png" },
+          { title: "Aprendiz", desc: "Aprende las tradiciones del vuelo, los cantos y la vida en comunidad con sus hermanas de nido.", img: "/images/progresion/bandada/etapa_aprendiz.png" },
+          { title: "Viajera", desc: "Emprende vuelos más lejanos, asume responsabilidades y fortalece sus habilidades con decisión.", img: "/images/progresion/bandada/etapa_viajera.png" },
+          { title: "Guía de Vuelo", desc: "Con vuelo firme y seguro, orienta y cuida a las golondrinas más pequeñas, preparándose para la Compañía.", img: "/images/progresion/bandada/etapa_guiaDeVuelo.png" }
         ].map((etapa, idx) => (
           <div key={idx} className="unit-card border unit-border rounded-3xl p-2 space-y-4 flex flex-col items-center text-center shadow-md">
             <div className="w-30 h-30 flex items-center justify-center unit-card-b border unit-border rounded-[1.55rem]">
@@ -153,7 +155,7 @@ function BandadaObjetivos({ primario, secundario, areas, objectives }: { primari
   return (
     <div className="space-y-8">
       <div className="space-y-4">
-        <h3 className="text-[1.5em] font-black uppercase tracking-tight" style={{ backgroundColor: secundario, color: '#ffffff', padding: '0.25rem 0.5rem', borderRadius: '0.5rem' }}>Objetivos Educativos de la Bandada</h3>
+        <h3 className="text-[1.5em] font-black uppercase tracking-tight" style={{ backgroundColor: primario, color: secundario, padding: '0.25rem 0.5rem', borderRadius: '0.5rem' }}>Objetivos Educativos de la Bandada</h3>
         <p className="text-[1.05em] leading-relaxed text-clr2 dark:text-dclr2">Conductas previstas que las golondrinas van alcanzando según su madurez y crecimiento personal en las 6 áreas de desarrollo.</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -161,26 +163,33 @@ function BandadaObjetivos({ primario, secundario, areas, objectives }: { primari
           const areaObjectives = objectives.filter(o => o.area_id === area.id);
           return (
             <div key={area.id} className="unit-card border unit-border rounded-3xl p-2 shadow-md space-y-4 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center unit-card-b border unit-border">
-                    <img src={area.img} alt={area.name} className="w-8 h-8 object-contain" />
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-20 h-20 flex-shrink-0 unit-card-b border unit-border rounded-2xl p-0">
+                    <img src={area.img} alt={area.name} className="w-full h-full object-contain" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-[1.15em] text-clr2 dark:text-dclr2">{area.name}</h4>
-                    <p className="text-[0.85em] text-clr3 dark:text-dclr3">{area.desc}</p>
+                    <h4 className="font-extrabold uppercase text-[1.25em]" style={{ color: area.color }}>{area.name}</h4>
+                    <p className="text-[0.8em] unit-hero-desc font-semibold leading-tight">{area.desc}</p>
                   </div>
                 </div>
-                <div className="mt-4 space-y-2">
+                <div className="pt-2">
                   {areaObjectives.length === 0 ? (
-                    <p className="text-[0.85em] text-clr3 dark:text-dclr3 italic">No hay objetivos registrados para esta área.</p>
+                    <p className="text-[0.9em] unit-hero-desc italic">No hay objetivos registrados para esta área.</p>
                   ) : (
-                    areaObjectives.map(obj => (
-                      <div key={obj.id} className="text-[0.88em] text-clr2 dark:text-dclr2 p-2 rounded-lg unit-card-b border unit-border">
-                        <span className="font-semibold text-clr1 dark:text-dclr1 mr-1.5">•</span>
-                        {obj.texto_infantil}
-                      </div>
-                    ))
+                    <div className="max-h-64 overflow-y-auto pr-2 space-y-3 scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-white/10">
+                      {areaObjectives.map((obj) => (
+                        <div key={obj.id} className="text-[0.95em] text-clr2 dark:text-dclr2 leading-relaxed border-b unit-border pb-2 last:border-0">
+                          <div className="flex items-start gap-1">
+                            <span className="font-bold text-[1.1em] mt-0.5" style={{ color: area.color }}>•</span>
+                            <div>
+                              <span className="font-bold text-clr2 dark:text-dclr2">{obj.texto_infantil}</span>
+                              <p className="text-[0.85em] unit-hero-desc mt-0.5 leading-snug">Meta terminal: {obj.texto_terminal}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>

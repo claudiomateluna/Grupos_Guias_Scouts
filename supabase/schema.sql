@@ -334,7 +334,8 @@ CREATE TABLE IF NOT EXISTS "public"."acta_adjuntos" (
     "url" "text" NOT NULL,
     "hash" "text",
     "subido_por" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -391,6 +392,7 @@ CREATE TABLE IF NOT EXISTS "public"."actas" (
     "unidad_id" integer,
     "ingresado_por" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "updated_at" timestamp with time zone DEFAULT "now"(),
     "proxima_reunion" "date",
     "observaciones_finales" "text"
@@ -409,7 +411,8 @@ CREATE TABLE IF NOT EXISTS "public"."actividades_programadas" (
     "fecha_fin" "date" NOT NULL,
     "unidad_id" integer,
     "creado_por" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -441,7 +444,8 @@ CREATE TABLE IF NOT EXISTS "public"."agendas_personales" (
     "fecha_partida" "date",
     "compromiso_texto" "text",
     "fecha_compromiso" "date",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "como_me_visualizo" "text",
     "que_hago_hoy" "text",
@@ -485,6 +489,7 @@ CREATE TABLE IF NOT EXISTS "public"."articulo_resenas" (
     "calificacion" integer,
     "comentario" "text",
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "es_anonimo" boolean DEFAULT false,
     "edad_resena" integer,
     "unidad_resena" "text",
@@ -511,6 +516,7 @@ CREATE TABLE IF NOT EXISTS "public"."articulos" (
     "seo_descripcion" "text",
     "metadata" "jsonb" DEFAULT '{}'::"jsonb",
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "updated_at" timestamp with time zone DEFAULT "now"(),
     "etiquetas" "text"[] DEFAULT '{}'::"text"[]
 );
@@ -524,7 +530,8 @@ CREATE TABLE IF NOT EXISTS "public"."asistencia_actividades" (
     "propuesta_id" "uuid",
     "perfil_id" "uuid",
     "asistio" boolean DEFAULT false NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL
 );
 
 
@@ -546,6 +553,7 @@ CREATE TABLE IF NOT EXISTS "public"."autorizaciones_actividades" (
     "fecha_firma" timestamp with time zone DEFAULT "now"(),
     "estado" character varying(50) DEFAULT 'Vigente'::character varying,
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "actividad_id" "uuid"
 );
 
@@ -563,6 +571,7 @@ CREATE TABLE IF NOT EXISTS "public"."bitacoras_unidad" (
     "fecha_suceso" "date" DEFAULT CURRENT_DATE NOT NULL,
     "excluir_dirigentes" boolean DEFAULT false,
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "updated_at" timestamp with time zone DEFAULT "now"()
 );
 
@@ -603,7 +612,8 @@ CREATE TABLE IF NOT EXISTS "public"."ceremonia_mensajes" (
     "ceremonia_id" "uuid" NOT NULL,
     "remitente_id" "uuid" NOT NULL,
     "mensaje" "text" NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL
 );
 
 
@@ -624,7 +634,8 @@ CREATE TABLE IF NOT EXISTS "public"."ceremonias" (
     "madrina_id" "uuid",
     "unidad_origen_id" integer,
     "unidad_destino_id" integer,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL
 );
 
 
@@ -641,7 +652,8 @@ CREATE TABLE IF NOT EXISTS "public"."ciclo_propuestas" (
     "seleccionada" boolean DEFAULT false NOT NULL,
     "fecha_programada" "date",
     "articulo_id" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     "preseleccionada" boolean DEFAULT false
 );
 
@@ -652,7 +664,8 @@ ALTER TABLE "public"."ciclo_propuestas" OWNER TO "postgres";
 CREATE TABLE IF NOT EXISTS "public"."ciclo_votos" (
     "propuesta_id" "uuid" NOT NULL,
     "perfil_id" "uuid" NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     "cantidad" integer DEFAULT 1
 );
 
@@ -673,7 +686,8 @@ CREATE TABLE IF NOT EXISTS "public"."ciclos_unidad" (
     "evaluacion_general" "text",
     "evaluacion_enfasis" "text",
     "articulo_juego_id" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     "votos_totales_por_persona" integer DEFAULT 1,
     "votos_max_por_propuesta" integer DEFAULT 1,
     "votos_ilimitados" boolean DEFAULT false
@@ -706,6 +720,7 @@ CREATE TABLE IF NOT EXISTS "public"."especialidades_actividades" (
     "comentario_monitor" "text",
     "updated_at" timestamp with time zone DEFAULT "now"(),
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "detalles" "text",
     "articulo_id" "uuid",
     "actividad_programada_id" "uuid",
@@ -724,7 +739,8 @@ CREATE TABLE IF NOT EXISTS "public"."especialidades_definiciones" (
     "nombre" character varying(100) NOT NULL,
     "descripcion" "text",
     "imagen_sugerida_url" "text",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -747,6 +763,7 @@ CREATE TABLE IF NOT EXISTS "public"."especialidades_personales" (
     "estado" character varying(20) DEFAULT 'activo'::character varying NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"(),
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "evaluacion_final" "text",
     "objetivo_cumplido" boolean DEFAULT false,
     "fecha_entrega" "date",
@@ -768,7 +785,8 @@ CREATE TABLE IF NOT EXISTS "public"."evaluacion_objetivos" (
     "area" character varying(50) NOT NULL,
     "objetivo_texto" "text" NOT NULL,
     "valor" integer,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     CONSTRAINT "evaluacion_objetivos_valor_check" CHECK ((("valor" >= 1) AND ("valor" <= 8)))
 );
 
@@ -806,6 +824,7 @@ CREATE TABLE IF NOT EXISTS "public"."notificaciones" (
     "mensaje" "text" NOT NULL,
     "leido" boolean DEFAULT false,
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "tipo" character varying(50) DEFAULT 'sistema'::character varying,
     "link_url" "text"
 );
@@ -845,6 +864,7 @@ CREATE TABLE IF NOT EXISTS "public"."perfiles" (
     "fe_publica" boolean DEFAULT false,
     "apoderado_id" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "updated_at" timestamp with time zone DEFAULT "now"(),
     "estado" character varying(20) DEFAULT 'pendiente'::character varying,
     "email" character varying(255),
@@ -922,6 +942,7 @@ CREATE TABLE IF NOT EXISTS "public"."perfiles_ficha_medica" (
     "otras_necesidades" "text",
     "observaciones_adicionales" "text",
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "updated_at" timestamp with time zone DEFAULT "now"(),
     "tiene_seguro_complementario" boolean DEFAULT false,
     "intolerancia_alimentaria" "text",
@@ -966,7 +987,8 @@ CREATE TABLE IF NOT EXISTS "public"."progresion_areas" (
     "color" character varying(20),
     "icono" character varying(50),
     "descripcion" "text",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -1050,7 +1072,8 @@ CREATE TABLE IF NOT EXISTS "public"."progresion_hitos" (
     "fecha_entrega" "date",
     "tipo" character varying(50),
     "entregado_por" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -1065,7 +1088,8 @@ CREATE TABLE IF NOT EXISTS "public"."progresion_objetivos" (
     "rango_edad" character varying(50),
     "texto_infantil" "text" NOT NULL,
     "texto_terminal" "text",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -1094,7 +1118,8 @@ CREATE TABLE IF NOT EXISTS "public"."proyecto_participantes" (
     "proyecto_id" "uuid" NOT NULL,
     "perfil_id" "uuid" NOT NULL,
     "rol_en_proyecto" character varying(100) DEFAULT 'participante'::character varying NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     "tarea_asignada" "text"
 );
 
@@ -1112,7 +1137,8 @@ CREATE TABLE IF NOT EXISTS "public"."proyectos" (
     "fase" character varying(30) DEFAULT 'seleccion'::character varying NOT NULL,
     "fecha_inicio" "date",
     "fecha_fin" "date",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "paso1_que_haremos" "text",
     "paso2_por_que" "text",
@@ -1175,7 +1201,8 @@ CREATE TABLE IF NOT EXISTS "public"."solicitudes_competencias" (
     "estado" character varying(30) DEFAULT 'pendiente'::character varying NOT NULL,
     "evaluacion_lider" "text",
     "aprobado_por" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "solicitudes_competencias_area_competencia_check" CHECK ((("area_competencia")::"text" = ANY ((ARRAY['cultura'::character varying, 'actividad_fisica'::character varying, 'trabajo_equipo'::character varying, 'innovacion'::character varying, 'comunicacion'::character varying, 'ciudadania'::character varying, 'medioambiente'::character varying])::"text"[]))),
     CONSTRAINT "solicitudes_competencias_estado_check" CHECK ((("estado")::"text" = ANY ((ARRAY['pendiente'::character varying, 'aprobada'::character varying, 'solicitud_cambio'::character varying, 'rechazada'::character varying])::"text"[])))
@@ -1210,7 +1237,8 @@ CREATE TABLE IF NOT EXISTS "public"."tesoreria_comprobantes" (
     "hecho_por" "uuid",
     "visto_bueno_por" "uuid",
     "estado" character varying(50) DEFAULT 'Pendiente'::character varying,
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -1276,7 +1304,8 @@ CREATE TABLE IF NOT EXISTS "public"."tesoreria_movimientos" (
     "imagen_respaldo_url" "text",
     "unidad_id" integer,
     "registrado_por" "uuid",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -1303,6 +1332,7 @@ CREATE TABLE IF NOT EXISTS "public"."tesoreria_rendiciones" (
     "saldo_final" integer DEFAULT 0,
     "estado" character varying(50) DEFAULT 'En Proceso'::character varying,
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     "cargo_responsable" character varying(255),
     "banco_nombre_titular" character varying(255),
     "banco_nombre_banco" character varying(255),
@@ -1323,6 +1353,8 @@ CREATE TABLE IF NOT EXISTS "public"."unidades" (
     "slug" character varying(100) UNIQUE,
     "descripcion" "text",
     "imagen_url" "text",
+    "logo_unidad_url" "text",
+    "logo_rama_url" "text",
     "bandera_url" "text",
     "simbolo_url" "text",
     "rango_edad" "text",
@@ -1333,7 +1365,8 @@ CREATE TABLE IF NOT EXISTS "public"."unidades" (
     "ciclo_activo_id" "uuid",
     "ciclo_data" "jsonb",
     "simbolos_data" "jsonb",
-    "created_at" timestamp with time zone DEFAULT "now"()
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true
 );
 
 
@@ -1554,7 +1587,7 @@ ALTER TABLE ONLY "public"."especialidades_definiciones"
 
 
 ALTER TABLE ONLY "public"."especialidades_definiciones"
-    ADD CONSTRAINT "especialidades_definiciones_unidad_id_nombre_key" UNIQUE ("unidad_id", "nombre");
+    ADD CONSTRAINT "especialidades_definiciones_nombre_key" UNIQUE ("nombre");
 
 
 
@@ -2602,13 +2635,12 @@ CREATE POLICY "Lectura publica de solicitudes de competencia" ON "public"."solic
 
 
 
-CREATE POLICY "Lectura selectiva de bitácoras" ON "public"."bitacoras_unidad" FOR SELECT USING (((EXISTS ( SELECT 1
-   FROM "public"."perfiles"
-  WHERE (("perfiles"."id" = "auth"."uid"()) AND ("perfiles"."rol_id" = 1)))) OR (("unidad_id" = ( SELECT "perfiles"."unidad_id"
-   FROM "public"."perfiles"
-  WHERE ("perfiles"."id" = "auth"."uid"()))) AND ((NOT "excluir_dirigentes") OR ("excluir_dirigentes" AND (( SELECT "perfiles"."rol_id"
-   FROM "public"."perfiles"
-  WHERE ("perfiles"."id" = "auth"."uid"())) <> ALL (ARRAY[2, 3])))))));
+CREATE POLICY "Lectura selectiva de bitácoras" ON "public"."bitacoras_unidad" FOR SELECT USING (
+  ((EXISTS (SELECT 1 FROM "public"."perfiles" WHERE (("perfiles"."id" = "auth"."uid"()) AND ("perfiles"."rol_id" = 1))))
+  OR ("unidad_id" = (SELECT "perfiles"."unidad_id" FROM "public"."perfiles" WHERE ("perfiles"."id" = "auth"."uid"())))
+  OR (EXISTS (SELECT 1 FROM "public"."perfiles_unidades" pu WHERE ((pu."perfil_id" = "auth"."uid"()) AND (pu."unidad_id" = "bitacoras_unidad"."unidad_id")))))
+  AND ((NOT "excluir_dirigentes") OR ("excluir_dirigentes" AND ((SELECT "perfiles"."rol_id" FROM "public"."perfiles" WHERE ("perfiles"."id" = "auth"."uid"())) > 8)))
+);
 
 
 
@@ -2660,11 +2692,13 @@ CREATE POLICY "Movimientos staff access final" ON "public"."tesoreria_movimiento
 
 
 
-CREATE POLICY "NNJ y Admins pueden crear entradas" ON "public"."bitacoras_unidad" FOR INSERT WITH CHECK ((("auth"."uid"() = "autor_id") AND (("unidad_id" = ( SELECT "perfiles"."unidad_id"
-   FROM "public"."perfiles"
-  WHERE ("perfiles"."id" = "auth"."uid"()))) OR (EXISTS ( SELECT 1
-   FROM "public"."perfiles"
-  WHERE (("perfiles"."id" = "auth"."uid"()) AND ("perfiles"."rol_id" = 1)))))));
+CREATE POLICY "NNJ y Admins pueden crear entradas" ON "public"."bitacoras_unidad" FOR INSERT WITH CHECK (
+  (("auth"."uid"() = "autor_id") AND (
+    ("unidad_id" = (SELECT "perfiles"."unidad_id" FROM "public"."perfiles" WHERE ("perfiles"."id" = "auth"."uid"())))
+    OR (EXISTS (SELECT 1 FROM "public"."perfiles_unidades" pu WHERE ((pu."perfil_id" = "auth"."uid"()) AND (pu."unidad_id" = "bitacoras_unidad"."unidad_id"))))
+    OR (EXISTS (SELECT 1 FROM "public"."perfiles" WHERE (("perfiles"."id" = "auth"."uid"()) AND ("perfiles"."rol_id" = 1))))
+  ))
+);
 
 
 
@@ -3680,6 +3714,7 @@ CREATE TABLE IF NOT EXISTS "public"."articulo_objetivos_educativos" (
     "objetivo_id" "uuid" NOT NULL,
     "como_se_cumple" "text",
     "created_at" timestamp with time zone DEFAULT "now"(),
+    "activa" boolean NOT NULL DEFAULT true,
     PRIMARY KEY ("id"),
     CONSTRAINT "articulo_obj_educativos_articulo_id_fkey" FOREIGN KEY ("articulo_id") REFERENCES "public"."articulos" ("id") ON DELETE CASCADE,
     CONSTRAINT "articulo_obj_educativos_objetivo_id_fkey" FOREIGN KEY ("objetivo_id") REFERENCES "public"."progresion_objetivos" ("id") ON DELETE CASCADE,
@@ -3933,19 +3968,21 @@ INSERT INTO public.progresion_areas (id, nombre, color, icono) VALUES
 ON CONFLICT (id) DO UPDATE SET nombre = EXCLUDED.nombre, color = EXCLUDED.color, icono = EXCLUDED.icono;
 
 -- 3. UNIDADES / RAMAS SCOUT CON COLORES Y SÍMBOLOS POR DEFECTO
-INSERT INTO public.unidades (id, nombre, descripcion, imagen_url, colores, bandera_url, simbolo_url, nombre_unidad, lema, rango_edad, marco_simbolico, descripcion_larga, ciclo_data, simbolos_data, rama, slug) VALUES
-(1, 'Manada', 'Niños y niñas de 7 a 11 años', '/images/logos/iconos_UnidadesManada.webp', '{"fondo": "#fffdf0", "primario": "#f5cd16", "secundario": "#2b2c77", "textoDark": "#1a2a44", "textoLight": "#ffffff", "fondo_oscuro": "#191500", "hero_gradient_to": "rgba(245, 205, 22, 0.4)", "hero_gradient_via": "rgba(43, 44, 119, 0.8)", "hero_gradient_from": "rgba(43, 44, 119, 0.95)"}'::jsonb, '/images/logos/iconos_UnidadesManada.webp', '/images/logos/iconos_lobatos.svg', 'Manada', '¡Siempre Mejor!', '7 a 11 años', 'El Libro de las Tierras Vírgenes (Mowgli)', 'La Manada de Lobatos es la primera etapa del camino scout.', NULL, NULL, 'manada', 'manada'),
-(2, 'Compañía', 'Guías de 11 a 15 años', '/images/logos/iconos_UnidadesCia.webp', '{"fondo": "#f0faff", "primario": "#00b7dc", "secundario": "#e7a913", "textoDark": "#083344", "textoLight": "#ffffff", "fondo_oscuro": "#001b22", "hero_gradient_to": "rgba(0, 183, 220, 0.4)", "hero_gradient_via": "rgba(8, 51, 68, 0.8)", "hero_gradient_from": "rgba(8, 51, 68, 0.95)"}'::jsonb, '/images/logos/iconos_UnidadesCia.webp', '/images/logos/iconos_guias.svg', 'Compañía', '¡Siempre Listas!', '11 a 15 años', 'Sistema de Patrullas para Guiadoras', 'La Compañía de Guías reúne a jóvenes de 11 a 15 años.', NULL, NULL, 'compania', 'compania'),
-(3, 'Tropa', 'Scouts de 11 a 15 años', '/images/logos/iconos_UnidadesTropa.webp', '{"fondo": "#f2f8f3", "primario": "#1e592d", "secundario": "#FFFFFF", "textoDark": "#14532d", "textoLight": "#ffffff", "fondo_oscuro": "#091c0e", "hero_gradient_to": "rgba(30, 89, 45, 0.4)", "hero_gradient_via": "rgba(20, 83, 45, 0.8)", "hero_gradient_from": "rgba(20, 83, 45, 0.95)"}'::jsonb, '/images/logos/iconos_UnidadesTropa.webp', '/images/logos/iconos_scouts.svg', 'Tropa', '¡Siempre Listos!', '11 a 15 años', 'Sistema de Patrullas y Vida al Aire Libre', 'La Tropa de Scouts es el espacio para jóvenes de 11 a 15 años.', NULL, NULL, 'tropa', 'tropa'),
-(4, 'Avanzada', 'Pioneros y pioneras de 15 a 17 años', '/images/logos/iconos_UnidadesAvanzada.webp', '{"fondo": "#f5f3fa", "primario": "#4a3f8c", "secundario": "#FFFFFF", "textoDark": "#14532d", "textoLight": "#ffffff", "fondo_oscuro": "#131024", "hero_gradient_to": "rgba(74, 63, 140, 0.4)", "hero_gradient_via": "rgba(20, 83, 45, 0.8)", "hero_gradient_from": "rgba(20, 83, 45, 0.95)"}'::jsonb, '/images/logos/iconos_UnidadesAvanzada.webp', '/images/logos/iconos_pioneres.svg', 'Avanzada', '¡Siempre Adelante!', '15 a 17 años', 'Comunidad de Pioneros y los 7 Rumbos', 'La Avanzada de Pioneros reúne a jóvenes de 15 a 17 años.', NULL, NULL, 'avanzada', 'avanzada'),
-(5, 'Clan', 'Caminantes de 17 a 20 años', '/images/logos/iconos_UnidadesClan.webp', '{"fondo": "#fcf6f5", "primario": "#cb3327", "secundario": "#1b1b1b", "fondo_oscuro": "#180f0e", "hero_gradient_to": "rgba(203, 51, 39, 0.4)", "hero_gradient_via": "rgba(27, 27, 27, 0.8)", "hero_gradient_from": "rgba(27, 27, 27, 0.95)"}'::jsonb, '/images/logos/iconos_UnidadesClan.webp', '/images/logos/iconos_rovers.svg', 'Clan', 'Servir', '17 a 20 años', 'Remar Tu Propia Canoa y La Partida', 'El Clan de Caminantes es la etapa terminal para jóvenes de 17 a 20 años.', NULL, NULL, 'clan', 'clan'),
-(6, 'Bandada', 'Niñas de 7 a 11 años', '/images/logos/iconos_UnidadesBandada.webp', '{"fondo": "#fffdf0", "primario": "#f5cd16", "secundario": "#00b7dc", "textoDark": "#1a2a44", "textoLight": "#ffffff", "fondo_oscuro": "#191500", "hero_gradient_to": "rgba(245, 205, 22, 0.4)", "hero_gradient_via": "rgba(0, 183, 220, 0.8)", "hero_gradient_from": "rgba(0, 183, 220, 0.95)"}'::jsonb, '/images/logos/iconos_UnidadesBandada.webp', '/images/logos/iconos_golondrinas.svg', 'Antú y Solsiré', '¡Siempre Mejor!', '7 a 11 años', 'Antú y Solsiré', 'La Bandada de Golondrinas reúne a niñas de 7 a 11 años que despliegan sus alas viviendo el marco simbólico de Antú y Solsiré. En nidos y seisenas, aprenden jugando y descubriendo el mundo con alegría y servicio, bajo el lema Siempre Mejor.', NULL, NULL, 'bandada', 'bandada')
+INSERT INTO public.unidades (id, nombre, descripcion, imagen_url, colores, bandera_url, simbolo_url, logo_unidad_url, logo_rama_url, nombre_unidad, lema, rango_edad, marco_simbolico, descripcion_larga, ciclo_data, simbolos_data, rama, slug) VALUES
+(1, 'Manada', 'Niños y niñas de 7 a 11 años', '/images/logos/iconos_lobatos.svg', '{"fondo": "#fffdf0", "primario": "#f5cd16", "secundario": "#2b2c77", "textoDark": "#1a2a44", "textoLight": "#ffffff", "fondo_oscuro": "#191500", "hero_gradient_to": "rgba(245, 205, 22, 0.3)", "hero_gradient_via": "rgba(43, 44, 119, 0.6)", "hero_gradient_from": "rgba(43, 44, 119, 0.85)"}'::jsonb, '/images/unidades/bandera_manada.webp', '/images/logos/iconos_lobatos.svg', '/images/logos/iconos_lobatos.svg', '/images/logos/iconos_lobatos.svg', NULL, '¡Siempre Mejor!', '7 a 11 años', 'El Libro de las Tierras Vírgenes (Mowgli)', 'La Manada de Lobatos es la primera etapa del camino scout.', NULL, NULL, 'manada', 'manada'),
+(2, 'Compañía', 'Guías de 11 a 15 años', '/images/logos/iconos_guias.svg', '{"fondo": "#f0faff", "primario": "#00b7dc", "secundario": "#e7a913", "textoDark": "#083344", "textoLight": "#ffffff", "fondo_oscuro": "#001b22", "hero_gradient_to": "rgba(0, 183, 220, 0.3)", "hero_gradient_via": "rgba(8, 51, 68, 0.6)", "hero_gradient_from": "rgba(8, 51, 68, 0.85)"}'::jsonb, '/images/unidades/bandera_compania.webp', '/images/logos/iconos_guias.svg', '/images/logos/iconos_guias.svg', '/images/logos/iconos_guias.svg', NULL, '¡Siempre Listas!', '11 a 15 años', 'Sistema de Patrullas para Guiadoras', 'La Compañía de Guías reúne a jóvenes de 11 a 15 años.', NULL, NULL, 'compania', 'compania'),
+(3, 'Tropa', 'Scouts de 11 a 15 años', '/images/logos/iconos_scouts.svg', '{"fondo": "#f2f8f3", "primario": "#1e592d", "secundario": "#FFFFFF", "textoDark": "#14532d", "textoLight": "#ffffff", "fondo_oscuro": "#091c0e", "hero_gradient_to": "rgba(30, 89, 45, 0.3)", "hero_gradient_via": "rgba(20, 83, 45, 0.6)", "hero_gradient_from": "rgba(20, 83, 45, 0.85)"}'::jsonb, '/images/unidades/bandera_tropa.webp', '/images/logos/iconos_scouts.svg', '/images/logos/iconos_scouts.svg', '/images/logos/iconos_scouts.svg', NULL, '¡Siempre Listos!', '11 a 15 años', 'Sistema de Patrullas y Vida al Aire Libre', 'La Tropa de Scouts es el espacio para jóvenes de 11 a 15 años.', NULL, NULL, 'tropa', 'tropa'),
+(4, 'Avanzada', 'Pioneros y pioneras de 15 a 17 años', '/images/logos/iconos_pioneres.svg', '{"fondo": "#f5f3fa", "primario": "#4a3f8c", "secundario": "#FFFFFF", "textoDark": "#14532d", "textoLight": "#ffffff", "fondo_oscuro": "#131024", "hero_gradient_to": "rgba(74, 63, 140, 0.3)", "hero_gradient_via": "rgba(74, 63, 140, 0.6)", "hero_gradient_from": "rgba(74, 63, 140, 0.85)"}'::jsonb, '/images/unidades/bandera_avanzada.webp', '/images/logos/iconos_pioneres.svg', '/images/logos/iconos_pioneres.svg', '/images/logos/iconos_pioneres.svg', NULL, '¡Siempre Adelante!', '15 a 17 años', 'Comunidad de Pioneros y los 7 Rumbos', 'La Avanzada de Pioneros reúne a jóvenes de 15 a 17 años.', NULL, NULL, 'avanzada', 'avanzada'),
+(5, 'Clan', 'Caminantes de 17 a 20 años', '/images/logos/iconos_caminantes.svg', '{"fondo": "#fcf6f5", "primario": "#cb3327", "secundario": "#FAC722", "fondo_oscuro": "#180f0e", "hero_gradient_to": "rgba(250, 199, 34, 0.3)", "hero_gradient_via": "rgba(27, 27, 27, 0.6)", "hero_gradient_from": "rgba(27, 27, 27, 0.85)"}'::jsonb, '/images/unidades/bandera_clan.webp', '/images/logos/iconos_caminantes.svg', '/images/logos/iconos_caminantes.svg', '/images/logos/iconos_caminantes.svg', NULL, 'Servir', '17 a 20 años', 'Remar Tu Propia Canoa y La Partida', 'El Clan de Caminantes es la etapa terminal para jóvenes de 17 a 20 años.', NULL, NULL, 'clan', 'clan'),
+(6, 'Bandada', 'Niñas de 7 a 11 años', '/images/logos/iconos_golondrinas.svg', '{"fondo": "#f0f4fa", "primario": "#001558", "secundario": "#FFFFFF", "textoDark": "#1a2a44", "textoLight": "#ffffff", "fondo_oscuro": "#191500", "hero_gradient_to": "rgba(255, 255, 255, 0.2)", "hero_gradient_via": "rgba(0, 21, 88, 0.6)", "hero_gradient_from": "rgba(0, 21, 88, 0.85)"}'::jsonb, '/images/unidades/bandera_bandada.webp', '/images/logos/iconos_golondrinas.svg', '/images/logos/iconos_golondrinas.svg', '/images/logos/iconos_golondrinas.svg', NULL, '¡Siempre Mejor!', '7 a 11 años', 'Antú y Solsiré', 'La Bandada de Golondrinas reúne a niñas de 7 a 11 años que despliegan sus alas viviendo el marco simbólico de Antú y Solsiré. En nidos y seisenas, aprenden jugando y descubriendo el mundo con alegría y servicio, bajo el lema Siempre Mejor.', NULL, NULL, 'bandada', 'bandada')
 ON CONFLICT (id) DO UPDATE SET
   nombre = EXCLUDED.nombre,
   descripcion = EXCLUDED.descripcion,
   colores = EXCLUDED.colores,
   bandera_url = EXCLUDED.bandera_url,
   simbolo_url = EXCLUDED.simbolo_url,
+  logo_unidad_url = EXCLUDED.logo_unidad_url,
+  logo_rama_url = EXCLUDED.logo_rama_url,
   nombre_unidad = EXCLUDED.nombre_unidad,
   lema = EXCLUDED.lema,
   rango_edad = EXCLUDED.rango_edad,
@@ -4704,30 +4741,30 @@ INSERT INTO public.progresion_objetivos VALUES ('ed57439e-1d13-4cb2-ae32-ddd3978
 
 
 -- Objetivos Educativos para Bandada (Unidad ID 6)
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000001', 1, 6, NULL, 'Infancia Tardía', 'Ando siempre limpio y se nota, por ejemplo, en mi pelo, orejas, dientes y uñas.', 'Valora su aspecto y cuida su higiene personal y la de su entorno.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000001', 1, 6, NULL, 'Infancia Tardía', 'Ando siempre limpia y se nota, por ejemplo, en mi pelo, orejas, dientes y uñas.', 'Valora su aspecto y cuida su higiene personal y la de su entorno.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000002', 1, 6, NULL, 'Infancia Tardía', 'Sé que tengo que comer los alimentos que me ayudan a crecer.', 'Mantiene una alimentación sencilla y adecuada.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000003', 1, 6, NULL, 'Infancia Media', 'Me preocupo porque mi cuerpo esté limpio.', 'Valora su aspecto y cuida su higiene personal y la de su entorno.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000004', 1, 6, NULL, 'Infancia Media', 'Trato de seguir los consejos que me dan los más grandes para tener un cuerpo fuerte y sano.', 'Asume la parte de responsabilidad que le corresponde en el desarrollo armónico de su cuerpo.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000005', 1, 6, NULL, 'Infancia Media', 'Trato de comer de todo y no digo que algo no me gusta sin haberlo probado antes.', 'Mantiene una alimentación sencilla y adecuada.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000006', 2, 6, NULL, 'Infancia Tardía', 'Puedo contar con detalles las anécdotas y aventuras que hemos tenido en la Manada.', 'Actúa con agilidad mental ante las situaciones más diversas, desarrollando su capacidad de pensar, innovar y aventurar.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000006', 2, 6, NULL, 'Infancia Tardía', 'Puedo contar con detalles las anécdotas y aventuras que hemos tenido en la Bandada.', 'Actúa con agilidad mental ante las situaciones más diversas, desarrollando su capacidad de pensar, innovar y aventurar.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000007', 1, 6, NULL, 'Infancia Media', 'He aprendido a medir los riesgos que tienen los juegos y las cosas que hago.', 'Asume la parte de responsabilidad que le corresponde en el desarrollo armónico de su cuerpo.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000008', 1, 6, NULL, 'Infancia Media', 'Ayudo a limpiar y ordenar los lugares en que estoy.', 'Valora su aspecto y cuida su higiene personal y la de su entorno.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000009', 1, 6, NULL, 'Infancia Tardía', 'Sé en qué lugar de mi cuerpo están ubicados los órganos más importantes.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000a', 2, 6, NULL, 'Infancia Media', 'Participo en los talleres de manualidades que se hacen en la Manada.', 'Une los conocimientos teórico y práctico mediante la aplicación constante de sus habilidades técnicas y manuales.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000a', 2, 6, NULL, 'Infancia Media', 'Participo en los talleres de manualidades que se hacen en la Bandada.', 'Une los conocimientos teórico y práctico mediante la aplicación constante de sus habilidades técnicas y manuales.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000b', 2, 6, NULL, 'Infancia Media', 'Quiero aprender cosas nuevas.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000c', 4, 6, NULL, 'Infancia Tardía', 'Puedo hablar con los demás de las cosas que me ponen alegre y también de las que me ponen triste.', 'Logra y mantiene un estado interior de libertad, equilibrio y madurez emocional.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000c', 4, 6, NULL, 'Infancia Tardía', 'Puedo hablar con las demás de las cosas que me ponen alegre y también de las que me ponen triste.', 'Logra y mantiene un estado interior de libertad, equilibrio y madurez emocional.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000d', 5, 6, NULL, 'Infancia Tardía', 'Comprendo y respeto las normas que se han puesto en mi casa y en la escuela, aunque no siempre esté de acuerdo con ellas', 'Cumple las normas que la sociedad se ha dado, evaluándolas con responsabilidad y sin renunciar a cambiarlas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000e', 4, 6, NULL, 'Infancia Tardía', 'Digo lo que pienso sin ofender o insultar a mis compañeros ni burlarme de ellos.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000f', 6, 6, NULL, 'Infancia Media', 'Conozco las principales oraciones de la Manada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000e', 4, 6, NULL, 'Infancia Tardía', 'Digo lo que pienso sin ofender o insultar a mis compañeras ni burlarme de ellas.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000000f', 6, 6, NULL, 'Infancia Media', 'Conozco las principales oraciones de la Bandada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000010', 2, 6, NULL, 'Infancia Tardía', 'Investigo y descubro cómo funcionan las cosas.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000011', 5, 6, NULL, 'Infancia Tardía', 'Respeto las opiniones de los demás.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000012', 6, 6, NULL, 'Infancia Tardía', 'Comprendo la importancia de rezar juntos en la Manada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000011', 5, 6, NULL, 'Infancia Tardía', 'Respeto las opiniones de las demás.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000012', 6, 6, NULL, 'Infancia Tardía', 'Comprendo la importancia de rezar juntas en la Bandada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000013', 1, 6, NULL, 'Infancia Media', 'Conozco las principales enfermedades que me pueden dar y por qué.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000014', 1, 6, NULL, 'Infancia Media', 'Participo en actividades que me ayudan a tener un cuerpo cada vez más fuerte, ágil, veloz y flexible.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000015', 1, 6, NULL, 'Infancia Media', 'Cuando algo me molesta lo digo sin necesidad de pelear con los demás.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000015', 1, 6, NULL, 'Infancia Media', 'Cuando algo me molesta lo digo sin necesidad de pelear con las demás.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000016', 1, 6, NULL, 'Infancia Tardía', 'Tengo hábitos que protegen mi salud, como por ejemplo, lavarme las manos después de ir al baño.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000017', 1, 6, NULL, 'Infancia Tardía', 'Manejo cada vez mejor mis brazos, piernas, manos y pies.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000018', 1, 6, NULL, 'Infancia Tardía', 'Arreglo mis problemas con mis compañeros sin usar la fuerza.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000018', 1, 6, NULL, 'Infancia Tardía', 'Arreglo mis problemas con mis compañeras sin usar la fuerza.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000019', 1, 6, NULL, 'Infancia Tardía', 'Mantengo ordenada y limpia mi habitación y los lugares en que trabajo y juego.', 'Valora su aspecto y cuida su higiene personal y la de su entorno.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000001a', 1, 6, NULL, 'Infancia Media', 'Como a las horas adecuadas y no a cada rato.', 'Mantiene una alimentación sencilla y adecuada.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000001b', 1, 6, NULL, 'Infancia Tardía', 'Cuando como o preparo alimentos me preocupo de lavarme y de que todo esté limpio.', 'Mantiene una alimentación sencilla y adecuada.', NOW());
@@ -4736,11 +4773,11 @@ INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000001e', 1, 6, NULL, 'Infancia Tardía', 'Duermo las horas que necesito para descansar bien.', 'Administra su tiempo equilibradamente entre sus diversas obligaciones, practicando formas apropiadas de descanso.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000001f', 1, 6, NULL, 'Infancia Media', 'Me gusta hacer actividades al aire libre.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000020', 1, 6, NULL, 'Infancia Media', 'Me gusta practicar deportes.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000021', 1, 6, NULL, 'Infancia Tardía', 'Me gusta jugar con otros niños y niñas y respeto las reglas de los juegos.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000022', 2, 6, NULL, 'Infancia Media', 'Converso con los demás sobre las cosas que me llaman la atención.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000023', 2, 6, NULL, 'Infancia Media', 'Leo las historias que me recomiendan mis papás, profesores y dirigentes.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000021', 1, 6, NULL, 'Infancia Tardía', 'Me gusta jugar con otras niñas y niños y respeto las reglas de los juegos.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000022', 2, 6, NULL, 'Infancia Media', 'Converso con las demás sobre las cosas que me llaman la atención.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000023', 2, 6, NULL, 'Infancia Media', 'Leo las historias que me recomiendan mis papás, mis profesores y mis guiadoras y dirigentes.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000024', 2, 6, NULL, 'Infancia Media', 'Me gusta participar en juegos de observación.', 'Actúa con agilidad mental ante las situaciones más diversas, desarrollando su capacidad de pensar, innovar y aventurar.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000025', 2, 6, NULL, 'Infancia Tardía', 'Soy capaz de contarle a los demás lo que leo y aprendo.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000025', 2, 6, NULL, 'Infancia Tardía', 'Soy capaz de contarle a las demás lo que leo y aprendo.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000026', 2, 6, NULL, 'Infancia Tardía', 'Relaciono las cosas imaginarias con las que pasan de verdad.', 'Actúa con agilidad mental ante las situaciones más diversas, desarrollando su capacidad de pensar, innovar y aventurar.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000027', 2, 6, NULL, 'Infancia Tardía', 'Saco mis propias conclusiones de los cuentos e historias que leo.', 'Actúa con agilidad mental ante las situaciones más diversas, desarrollando su capacidad de pensar, innovar y aventurar.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000028', 2, 6, NULL, 'Infancia Tardía', 'Practico continuamente mis habilidades manuales.', 'Une los conocimientos teórico y práctico mediante la aplicación constante de sus habilidades técnicas y manuales.', NOW());
@@ -4755,37 +4792,37 @@ INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000031', 3, 6, NULL, 'Infancia Tardía', 'Le doy importancia a las cosas que hago bien.', 'Conoce sus posibilidades y limitaciones, aceptándose con capacidad de autocrítica y manteniendo a la vez una buena imagen de sí mismo.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000032', 3, 6, NULL, 'Infancia Media', 'Entiendo que es bueno que tenga metas que me ayuden a ser cada día mejor.', 'Es el principal responsable de su desarrollo y se esfuerza por superarse constantemente.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000033', 3, 6, NULL, 'Infancia Tardía', 'Hago bien los trabajos que acepto.', 'Es el principal responsable de su desarrollo y se esfuerza por superarse constantemente.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000034', 3, 6, NULL, 'Infancia Media', 'Conozco la Ley y la Promesa de la Manada y entiendo lo que significan.', 'Construye su proyecto de vida en base a los valores de la Ley y la Promesa Scout.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000034', 3, 6, NULL, 'Infancia Media', 'Conozco la Ley y la Promesa de la Bandada y entiendo lo que significan.', 'Construye su proyecto de vida en base a los valores de la Ley y la Promesa Scout.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000035', 3, 6, NULL, 'Infancia Tardía', 'Sé lo que significa cumplir la Ley y la Promesa en mi vida diaria.', 'Construye su proyecto de vida en base a los valores de la Ley y la Promesa Scout.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000036', 3, 6, NULL, 'Infancia Media', 'Sé lo que significa decir la verdad.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000037', 3, 6, NULL, 'Infancia Media', 'He aprendido que en las cosas que hago con mis compañeros debo cumplir la Ley de la Manada.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000037', 3, 6, NULL, 'Infancia Media', 'He aprendido que en las cosas que hago con mis compañeras debo cumplir la Ley de la Bandada.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000038', 3, 6, NULL, 'Infancia Media', 'Participo en juegos y representaciones que muestran la importancia de decir la verdad.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000039', 3, 6, NULL, 'Infancia Tardía', 'Digo la verdad, aunque a veces no me gusten las consecuencias.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003a', 3, 6, NULL, 'Infancia Tardía', 'Ayudo a que en la Manada se diga siempre la verdad.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003a', 3, 6, NULL, 'Infancia Tardía', 'Ayudo a que en la Bandada se diga siempre la verdad.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003b', 3, 6, NULL, 'Infancia Media', 'Casi siempre estoy alegre.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003c', 3, 6, NULL, 'Infancia Media', 'Tengo buen humor y puedo hacer bromas sin burlarme de los demás.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003c', 3, 6, NULL, 'Infancia Media', 'Tengo buen humor y puedo hacer bromas sin burlarme de las demás.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003d', 3, 6, NULL, 'Infancia Tardía', 'Enfrento las dificultades con buen ánimo.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003e', 3, 6, NULL, 'Infancia Tardía', 'Ayudo a que en la Manada nos riamos sin ofender a los demás.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003f', 3, 6, NULL, 'Infancia Media', 'Escucho a los demás lobatos, a mis papás y a mis dirigentes y guiadoras.', 'Reconoce en su grupo de pertenencia un apoyo para su crecimiento personal y para la realización de su proyecto de vida.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000040', 3, 6, NULL, 'Infancia Tardía', 'Tengo amigos y amigas con los que siempre juego y me encuentro.', 'Reconoce en su grupo de pertenencia un apoyo para su crecimiento personal y para la realización de su proyecto de vida.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000041', 4, 6, NULL, 'Infancia Media', 'Acepto separarme de mi familia cuando voy de campamento con la Manada.', 'Logra y mantiene un estado interior de libertad, equilibrio y madurez emocional.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000042', 4, 6, NULL, 'Infancia Media', 'Acepto las opiniones de mis compañeros, aunque yo piense distinto.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000043', 4, 6, NULL, 'Infancia Media', 'Me gusta tener nuevos amigos y amigas.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000044', 4, 6, NULL, 'Infancia Media', 'Ayudo a los nuevos lobatos para que se sientan contentos en la Manada.', 'Construye su felicidad personal en el amor, sirviendo a los otros sin esperar recompensa y valorándolos por lo que son.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000045', 4, 6, NULL, 'Infancia Tardía', 'Acepto cuando en la Manada me dicen que no hice algo bien, aunque no siempre esté de acuerdo.', 'Logra y mantiene un estado interior de libertad, equilibrio y madurez emocional.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003e', 3, 6, NULL, 'Infancia Tardía', 'Ayudo a que en la Bandada nos riamos sin ofender a las demás.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000003f', 3, 6, NULL, 'Infancia Media', 'Escucho a las demás golondrinas, a mis papás y a mis guiadoras y dirigentes.', 'Reconoce en su grupo de pertenencia un apoyo para su crecimiento personal y para la realización de su proyecto de vida.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000040', 3, 6, NULL, 'Infancia Tardía', 'Tengo amigas y amigos con las que siempre juego y me encuentro.', 'Reconoce en su grupo de pertenencia un apoyo para su crecimiento personal y para la realización de su proyecto de vida.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000041', 4, 6, NULL, 'Infancia Media', 'Acepto separarme de mi familia cuando voy de campamento con la Bandada.', 'Logra y mantiene un estado interior de libertad, equilibrio y madurez emocional.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000042', 4, 6, NULL, 'Infancia Media', 'Acepto las opiniones de mis compañeras, aunque yo piense distinto.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000043', 4, 6, NULL, 'Infancia Media', 'Me gusta tener nuevas amigas y amigos.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000044', 4, 6, NULL, 'Infancia Media', 'Ayudo a las nuevas golondrinas para que se sientan contentas en la Bandada.', 'Construye su felicidad personal en el amor, sirviendo a los otros sin esperar recompensa y valorándolos por lo que son.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000045', 4, 6, NULL, 'Infancia Tardía', 'Acepto cuando en la Bandada me dicen que no hice algo bien, aunque no siempre esté de acuerdo.', 'Logra y mantiene un estado interior de libertad, equilibrio y madurez emocional.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000046', 4, 6, NULL, 'Infancia Tardía', 'Pienso bien lo que voy a hacer antes de hacerlo.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000047', 4, 6, NULL, 'Infancia Tardía', 'Soy cada vez más amigo de mis amigos y amigas, pero igual aprecio a mis demás compañeros.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000048', 4, 6, NULL, 'Infancia Tardía', 'Comparto con todos mis compañeros, sin importarme su raza, en qué trabajan sus papás, o si tienen o no dinero.', 'Construye su felicidad personal en el amor, sirviendo a los otros sin esperar recompensa y valorándolos por lo que son.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000049', 4, 6, NULL, 'Infancia Media', 'Juego y hago actividades por igual con niños y niñas.', 'Conoce, acepta y respeta su sexualidad y la del sexo complementario como expresión del amor.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000047', 4, 6, NULL, 'Infancia Tardía', 'Soy cada vez más amiga de mis amigas y amigos, pero igual aprecio a mis demás compañeras.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000048', 4, 6, NULL, 'Infancia Tardía', 'Comparto con todas mis compañeras, sin importarme su raza, en qué trabajan sus papás, o si tienen o no dinero.', 'Construye su felicidad personal en el amor, sirviendo a los otros sin esperar recompensa y valorándolos por lo que son.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000049', 4, 6, NULL, 'Infancia Media', 'Juego y hago actividades por igual con niñas y niños.', 'Conoce, acepta y respeta su sexualidad y la del sexo complementario como expresión del amor.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004a', 4, 6, NULL, 'Infancia Tardía', 'Trato con igual justicia y de la misma manera a mis compañeras y a mis compañeros.', 'Conoce, acepta y respeta su sexualidad y la del sexo complementario como expresión del amor.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004b', 4, 6, NULL, 'Infancia Media', 'Soy cariñoso con mis papás y demás familiares.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004c', 4, 6, NULL, 'Infancia Tardía', 'Le cuento a mi familia las cosas que hacemos en la Manada.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004d', 5, 6, NULL, 'Infancia Media', 'Comparto lo que tengo con mis compañeros y compañeras.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004e', 5, 6, NULL, 'Infancia Media', 'Participo en juegos y actividades sobre los derechos del niño.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004f', 5, 6, NULL, 'Infancia Tardía', 'Conozco los derechos del niño y los relaciono con situaciones que conozco o con otras de las que he oído hablar.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004b', 4, 6, NULL, 'Infancia Media', 'Soy cariñosa con mis papás y demás familiares.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004c', 4, 6, NULL, 'Infancia Tardía', 'Le cuento a mi familia las cosas que hacemos en la Bandada.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004d', 5, 6, NULL, 'Infancia Media', 'Comparto lo que tengo con mis compañeras.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004e', 5, 6, NULL, 'Infancia Media', 'Participo en juegos y actividades sobre los derechos del niño y la niña.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000004f', 5, 6, NULL, 'Infancia Tardía', 'Conozco los derechos del niño y la niña y los relaciono con situaciones que conozco o con otras de las que he oído hablar.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000050', 5, 6, NULL, 'Infancia Media', 'Sé por qué tengo que respetar las decisiones que toman los mayores.', 'Reconoce y respeta la autoridad válidamente establecida y la ejerce al servicio de los demás.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000051', 5, 6, NULL, 'Infancia Tardía', 'Respeto a mis papás y profesores y las decisiones que toman.', 'Reconoce y respeta la autoridad válidamente establecida y la ejerce al servicio de los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000052', 5, 6, NULL, 'Infancia Media', 'Acepto las reglas que se ponen en mi casa, en la escuela y en la Manada.', 'Cumple las normas que la sociedad se ha dado, evaluándolas con responsabilidad y sin renunciar a cambiarlas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000052', 5, 6, NULL, 'Infancia Media', 'Acepto las reglas que se ponen en mi casa, en la escuela y en la Bandada.', 'Cumple las normas que la sociedad se ha dado, evaluándolas con responsabilidad y sin renunciar a cambiarlas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000053', 5, 6, NULL, 'Infancia Media', 'Ayudo en mi casa tan pronto como me lo piden.', 'Sirve activamente en su comunidad local, contribuyendo a crear una sociedad justa, participativa y fraterna.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000054', 5, 6, NULL, 'Infancia Media', 'Sé donde están los bomberos, la policía, el hospital y algunos otros servicios públicos del lugar donde vivo.', 'Sirve activamente en su comunidad local, contribuyendo a crear una sociedad justa, participativa y fraterna.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000055', 5, 6, NULL, 'Infancia Tardía', 'Sé cuáles son y dónde están los principales servicios públicos del lugar donde vivo.', 'Sirve activamente en su comunidad local, contribuyendo a crear una sociedad justa, participativa y fraterna.', NOW());
@@ -4796,15 +4833,15 @@ INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000005a', 5, 6, NULL, 'Infancia Tardía', 'Me gusta la cultura de mi país y las distintas formas en que se expresa.', 'Hace suyos los valores de su país, su pueblo y su cultura.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000005b', 5, 6, NULL, 'Infancia Media', 'Sé cuáles son las distintas Unidades que hay en mi Grupo y conozco sus nombres.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000005c', 5, 6, NULL, 'Infancia Media', 'Sé cuáles son los países americanos.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000005d', 5, 6, NULL, 'Infancia Tardía', 'Participo en actividades de intercambio con Manadas de otros Grupos.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000005d', 5, 6, NULL, 'Infancia Tardía', 'Participo en actividades de intercambio con Bandadas de otros Grupos.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000005e', 5, 6, NULL, 'Infancia Tardía', 'Participo en actividades en que aprendo lo importante que es la paz.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000005f', 5, 6, NULL, 'Infancia Media', 'Cuido las plantas que hay en mi casa.', 'Contribuye a preservar la vida a través de la conservación de la integridad del mundo natural.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000060', 5, 6, NULL, 'Infancia Media', 'He sembrado y cuidado yo solo una o varias plantas.', 'Contribuye a preservar la vida a través de la conservación de la integridad del mundo natural.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000060', 5, 6, NULL, 'Infancia Media', 'He sembrado y cuidado yo sola una o varias plantas.', 'Contribuye a preservar la vida a través de la conservación de la integridad del mundo natural.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000061', 5, 6, NULL, 'Infancia Tardía', 'Cuido los árboles y las plantas en los lugares en que juego, trabajo y vivo.', 'Contribuye a preservar la vida a través de la conservación de la integridad del mundo natural.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000062', 5, 6, NULL, 'Infancia Tardía', 'Mantengo un pequeño jardín.', 'Contribuye a preservar la vida a través de la conservación de la integridad del mundo natural.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000063', 1, 6, NULL, 'Infancia Tardía', 'Entiendo para qué sirven los sistemas más importantes de mi cuerpo.', 'Conoce los procesos biológicos que regulan su organismo, protege su salud, acepta sus posibilidades físicas y orienta sus impulsos y fuerzas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000064', 1, 6, NULL, 'Infancia Media', 'Me gusta jugar con compañeros de mi edad.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000065', 1, 6, NULL, 'Infancia Tardía', 'Ayudo a preparar las excursiones de la Manada.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000064', 1, 6, NULL, 'Infancia Media', 'Me gusta jugar con compañeras de mi edad.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000065', 1, 6, NULL, 'Infancia Tardía', 'Ayudo a preparar las excursiones de la Bandada.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000066', 1, 6, NULL, 'Infancia Tardía', 'Practico deportes, conozco sus reglas y sé perder.', 'Convive constantemente en la naturaleza y participa en actividades deportivas y recreativas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000067', 2, 6, NULL, 'Infancia Media', 'Participo en actividades donde puedo conocer algo nuevo.', 'Incrementa continuamente sus conocimientos mediante la autoformación y el aprendizaje sistemático.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000068', 2, 6, NULL, 'Infancia Media', 'No me olvido de las cosas que me pasan.', 'Actúa con agilidad mental ante las situaciones más diversas, desarrollando su capacidad de pensar, innovar y aventurar.', NOW());
@@ -4813,49 +4850,49 @@ INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000006b', 2, 6, NULL, 'Infancia Tardía', 'Hago trabajos cada vez mejores con mis manos.', 'Une los conocimientos teórico y práctico mediante la aplicación constante de sus habilidades técnicas y manuales.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000006c', 2, 6, NULL, 'Infancia Media', 'Participo en actividades que me ayudan a conocer más sobre los diferentes trabajos de las personas.', 'Elige su vocación considerando conjuntamente sus aptitudes, posibilidades e intereses; y valora sin prejuicios las opciones de los demás.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000006d', 2, 6, NULL, 'Infancia Tardía', 'Participo en representaciones artísticas sobre las profesiones y oficios.', 'Elige su vocación considerando conjuntamente sus aptitudes, posibilidades e intereses; y valora sin prejuicios las opciones de los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000006e', 2, 6, NULL, 'Infancia Media', 'Canto, bailo y preparo actuaciones con mis amigos de la Manada.', 'Expresa lo que piensa y siente a través de distintos medios, creando en los ambientes en que actúa espacios gratos que faciliten el encuentro y el perfeccionamiento entre las personas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000006e', 2, 6, NULL, 'Infancia Media', 'Canto, bailo y preparo actuaciones con mis amigas de la Bandada.', 'Expresa lo que piensa y siente a través de distintos medios, creando en los ambientes en que actúa espacios gratos que faciliten el encuentro y el perfeccionamiento entre las personas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000006f', 2, 6, NULL, 'Infancia Tardía', 'En las actividades que hago se nota lo que pienso y siento.', 'Expresa lo que piensa y siente a través de distintos medios, creando en los ambientes en que actúa espacios gratos que faciliten el encuentro y el perfeccionamiento entre las personas.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000070', 2, 6, NULL, 'Infancia Tardía', 'Me doy cuenta y me gusta cuando los demás hablan bien.', 'Expresa lo que piensa y siente a través de distintos medios, creando en los ambientes en que actúa espacios gratos que faciliten el encuentro y el perfeccionamiento entre las personas.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000070', 2, 6, NULL, 'Infancia Tardía', 'Me doy cuenta y me gusta cuando las demás hablan bien.', 'Expresa lo que piensa y siente a través de distintos medios, creando en los ambientes en que actúa espacios gratos que faciliten el encuentro y el perfeccionamiento entre las personas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000071', 2, 6, NULL, 'Infancia Tardía', 'Le busco solución a los problemas que aparecen en las cosas que hago.', 'Valora la ciencia y la técnica como medios para comprender y servir al hombre, la sociedad y el mundo.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000072', 3, 6, NULL, 'Infancia Media', 'Reconozco y acepto mis errores.', 'Conoce sus posibilidades y limitaciones, aceptándose con capacidad de autocrítica y manteniendo a la vez una buena imagen de sí mismo.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000073', 3, 6, NULL, 'Infancia Media', 'Participo en actividades que me ayudan a descubrir lo que puedo hacer.', 'Conoce sus posibilidades y limitaciones, aceptándose con capacidad de autocrítica y manteniendo a la vez una buena imagen de sí mismo.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000074', 3, 6, NULL, 'Infancia Tardía', 'Acepto mis defectos y sé que existen cosas que aún no puedo hacer.', 'Conoce sus posibilidades y limitaciones, aceptándose con capacidad de autocrítica y manteniendo a la vez una buena imagen de sí mismo.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000075', 6, 6, NULL, 'Infancia Tardía', 'Me gusta cuando las personas hacen cosas buenas por los demás.', 'Busca siempre a Dios en forma personal y comunitaria, aprendiendo a reconocerlo en las personas y en la Creación.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000075', 6, 6, NULL, 'Infancia Tardía', 'Me gusta cuando las personas hacen cosas buenas por las demás.', 'Busca siempre a Dios en forma personal y comunitaria, aprendiendo a reconocerlo en las personas y en la Creación.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000076', 6, 6, NULL, 'Infancia Media', 'Tengo interés en conocer cada vez más sobre Dios y mi religión.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000077', 6, 6, NULL, 'Infancia Media', 'Participo con mi familia en las celebraciones de mi religión.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000078', 6, 6, NULL, 'Infancia Tardía', 'Pregunto a las demás personas sobre las cosas que me interesan de mi religión.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000079', 6, 6, NULL, 'Infancia Tardía', 'Ayudo en las celebraciones religiosas de la Manada.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000079', 6, 6, NULL, 'Infancia Tardía', 'Ayudo en las celebraciones religiosas de la Bandada.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007a', 6, 6, NULL, 'Infancia Media', 'Participo con mi familia cuando decimos juntos una oración.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007b', 6, 6, NULL, 'Infancia Tardía', 'A veces yo dirijo las oraciones que decimos en la Manada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007b', 6, 6, NULL, 'Infancia Tardía', 'A veces yo dirijo las oraciones que decimos en la Bandada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007c', 6, 6, NULL, 'Infancia Tardía', 'Me doy cuenta cuando las personas viven de acuerdo a las enseñanzas de su religión.', 'Integra sus principios religiosos a su conducta cotidiana, estableciendo coherencia entre su fe, su vida personal y su participación social.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007d', 6, 6, NULL, 'Infancia Tardía', 'Comprendo que las enseñanzas de mi religión se deben notar en la forma en que soy con mis amigos y compañeros.', 'Integra sus principios religiosos a su conducta cotidiana, estableciendo coherencia entre su fe, su vida personal y su participación social.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007e', 6, 6, NULL, 'Infancia Tardía', 'Todos mis compañeros son importantes, aunque no tengan mi misma religión.', 'Dialoga con todas las personas cualquiera sea su opción religiosa, buscando establecer vínculos de comunión entre los hombres.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007f', 3, 6, NULL, 'Infancia Media', 'Acepto los consejos que me dan mis papás, profesores y dirigentes para ayudarme a ser mejor.', 'Es el principal responsable de su desarrollo y se esfuerza por superarse constantemente.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007d', 6, 6, NULL, 'Infancia Tardía', 'Comprendo que las enseñanzas de mi religión se deben notar en la forma en que soy con mis amigas y compañeras.', 'Integra sus principios religiosos a su conducta cotidiana, estableciendo coherencia entre su fe, su vida personal y su participación social.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007e', 6, 6, NULL, 'Infancia Tardía', 'Todas mis compañeras son importantes, aunque no tengan mi misma religión.', 'Dialoga con todas las personas cualquiera sea su opción religiosa, buscando establecer vínculos de comunión entre los hombres.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000007f', 3, 6, NULL, 'Infancia Media', 'Acepto los consejos que me dan mis papás, mis profesores y mis guiadoras y dirigentes para ayudarme a ser mejor.', 'Es el principal responsable de su desarrollo y se esfuerza por superarse constantemente.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000080', 3, 6, NULL, 'Infancia Tardía', 'Me propongo tareas y metas que me ayudan a superar mis defectos.', 'Es el principal responsable de su desarrollo y se esfuerza por superarse constantemente.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000081', 3, 6, NULL, 'Infancia Media', 'He prometido cumplir la Ley y la Promesa de la Manada.', 'Construye su proyecto de vida en base a los valores de la Ley y la Promesa Scout.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000082', 3, 6, NULL, 'Infancia Tardía', 'Trato de cumplir la Ley y la Promesa en la Manada, en mi casa y en mi escuela.', 'Construye su proyecto de vida en base a los valores de la Ley y la Promesa Scout.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000083', 3, 6, NULL, 'Infancia Tardía', 'Entiendo que tengo que cumplir la Ley de la Manada también en mi casa.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000084', 3, 6, NULL, 'Infancia Media', 'Participo con alegría en las actividades de la Manada.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000085', 3, 6, NULL, 'Infancia Tardía', 'Me siento feliz cuando logro lo que me propuse; y también cuando a mis compañeros las cosas les resultan bien.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000086', 3, 6, NULL, 'Infancia Tardía', 'Me llevo bien con todos los lobatos de la Manada.', 'Reconoce en su grupo de pertenencia un apoyo para su crecimiento personal y para la realización de su proyecto de vida.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000081', 3, 6, NULL, 'Infancia Media', 'He prometido cumplir la Ley y la Promesa de la Bandada.', 'Construye su proyecto de vida en base a los valores de la Ley y la Promesa Scout.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000082', 3, 6, NULL, 'Infancia Tardía', 'Trato de cumplir la Ley y la Promesa en la Bandada, en mi casa y en mi escuela.', 'Construye su proyecto de vida en base a los valores de la Ley y la Promesa Scout.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000083', 3, 6, NULL, 'Infancia Tardía', 'Entiendo que tengo que cumplir la Ley de la Bandada también en mi casa.', 'Actúa consecuentemente con los valores que lo inspiran.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000084', 3, 6, NULL, 'Infancia Media', 'Participo con alegría en las actividades de la Bandada.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000085', 3, 6, NULL, 'Infancia Tardía', 'Me siento feliz cuando logro lo que me propuse; y también cuando a mis compañeras las cosas les resultan bien.', 'Enfrenta la vida con alegría y sentido del humor.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000086', 3, 6, NULL, 'Infancia Tardía', 'Me llevo bien con todas las golondrinas de la Bandada.', 'Reconoce en su grupo de pertenencia un apoyo para su crecimiento personal y para la realización de su proyecto de vida.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000087', 4, 6, NULL, 'Infancia Media', 'Trato de no esconder mis alegrías, mis penas, las cosas que me gustan y las que me dan miedo.', 'Logra y mantiene un estado interior de libertad, equilibrio y madurez emocional.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000088', 4, 6, NULL, 'Infancia Media', 'Trato con cariño a los demás en la Manada y me gusta que me traten igual.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000088', 4, 6, NULL, 'Infancia Media', 'Trato con cariño a las demás en la Bandada y me gusta que me traten igual.', 'Practica una conducta asertiva y una actitud afectuosa hacia las demás personas, sin inhibiciones ni agresividad.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000089', 4, 6, NULL, 'Infancia Media', 'Converso y comparto con todas las personas.', 'Construye su felicidad personal en el amor, sirviendo a los otros sin esperar recompensa y valorándolos por lo que son.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008a', 4, 6, NULL, 'Infancia Tardía', 'Estoy siempre dispuesto a ayudar a los demás.', 'Construye su felicidad personal en el amor, sirviendo a los otros sin esperar recompensa y valorándolos por lo que son.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008a', 4, 6, NULL, 'Infancia Tardía', 'Estoy siempre dispuesta a ayudar a las demás.', 'Construye su felicidad personal en el amor, sirviendo a los otros sin esperar recompensa y valorándolos por lo que son.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008b', 4, 6, NULL, 'Infancia Media', 'Conozco las diferencias físicas entre el hombre y la mujer y no me burlo de eso.', 'Conoce, acepta y respeta su sexualidad y la del sexo complementario como expresión del amor.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008c', 4, 6, NULL, 'Infancia Media', 'Le pregunto a mis papás cada vez que no sé algo sobre temas de sexuales y escucho con atención sus respuestas.', 'Conoce, acepta y respeta su sexualidad y la del sexo complementario como expresión del amor.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008d', 4, 6, NULL, 'Infancia Tardía', 'Sé cómo una mujer queda embarazada, cómo nacen los bebés y qué hacen el hombre y la mujer en esos procesos naturales.', 'Conoce, acepta y respeta su sexualidad y la del sexo complementario como expresión del amor.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008e', 4, 6, NULL, 'Infancia Media', 'Soy cariñoso con mis hermanos, hago cosas con ellos y trato de no pelear.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008f', 4, 6, NULL, 'Infancia Tardía', 'Comparto con la familia de mis amigos e invito a que compartan con la mía.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000090', 5, 6, NULL, 'Infancia Media', 'Cumplo las tareas de servicio que me encargan en la Manada.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000091', 5, 6, NULL, 'Infancia Tardía', 'Ayudo siempre en las tareas de servicio que se deben hacer en la Manada.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000092', 5, 6, NULL, 'Infancia Media', 'Ayudo a mis compañeros cuando les toca dirigir alguna actividad.', 'Reconoce y respeta la autoridad válidamente establecida y la ejerce al servicio de los demás.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000093', 5, 6, NULL, 'Infancia Tardía', 'Elijo con mis compañeros a los seiseneros y ayudo al que ganó.', 'Reconoce y respeta la autoridad válidamente establecida y la ejerce al servicio de los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008e', 4, 6, NULL, 'Infancia Media', 'Soy cariñosa con mis hermanas y hermanos, hago muchas cosas con ellas y trato de no pelear.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000008f', 4, 6, NULL, 'Infancia Tardía', 'Comparto con la familia de mis amigas e invito a que compartan con la mía.', 'Reconoce el matrimonio y la familia como base de la sociedad, convirtiendo la suya en una comunidad de amor conyugal, filial y fraterno.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000090', 5, 6, NULL, 'Infancia Media', 'Cumplo las tareas de servicio que me encargan en la Bandada.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000091', 5, 6, NULL, 'Infancia Tardía', 'Ayudo siempre en las tareas de servicio que se deben hacer en la Bandada.', 'Vive su libertad de un modo solidario, ejerciendo sus derechos, cumpliendo sus obligaciones y defendiendo igual derecho para los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000092', 5, 6, NULL, 'Infancia Media', 'Ayudo a mis compañeras cuando les toca dirigir alguna actividad en la escuela y en la Bandada.', 'Reconoce y respeta la autoridad válidamente establecida y la ejerce al servicio de los demás.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000093', 5, 6, NULL, 'Infancia Tardía', 'Elijo con mis compañeras a las que dirigen las actividades en que participo, y siempre ayudo a la que ganó.', 'Reconoce y respeta la autoridad válidamente establecida y la ejerce al servicio de los demás.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000094', 5, 6, NULL, 'Infancia Tardía', 'Digo con respeto lo que me gusta y no me gusta de las normas que hay en mi casa y en la escuela.', 'Cumple las normas que la sociedad se ha dado, evaluándolas con responsabilidad y sin renunciar a cambiarlas.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000095', 5, 6, NULL, 'Infancia Media', 'Colaboro en lo que puedo en campañas de ayuda a los que más lo necesitan.', 'Sirve activamente en su comunidad local, contribuyendo a crear una sociedad justa, participativa y fraterna.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000096', 5, 6, NULL, 'Infancia Tardía', 'Ayudo siempre en las tareas que hay que hacer en mi casa y en la escuela.', 'Sirve activamente en su comunidad local, contribuyendo a crear una sociedad justa, participativa y fraterna.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000097', 5, 6, NULL, 'Infancia Media', 'Participo con respeto y entusiasmo en las celebraciones patrias.', 'Hace suyos los valores de su país, su pueblo y su cultura.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000098', 5, 6, NULL, 'Infancia Tardía', 'Participo en las actividades de la Manada en que se expresa la cultura de mi país.', 'Hace suyos los valores de su país, su pueblo y su cultura.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000098', 5, 6, NULL, 'Infancia Tardía', 'Participo en las actividades de la Bandada en que se expresa la cultura de mi país.', 'Hace suyos los valores de su país, su pueblo y su cultura.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-000000000099', 5, 6, NULL, 'Infancia Media', 'Participo en actividades con otras Unidades de mi Grupo.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000009a', 5, 6, NULL, 'Infancia Tardía', 'Puedo nombrar la mayoría de los Grupos Scouts que quedan cerca del mío.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000009b', 5, 6, NULL, 'Infancia Tardía', 'Conozco los símbolos patrios de otros países de América.', 'Promueve la cooperación internacional, la hermandad mundial y el encuentro de los pueblos, luchando por la comprensión y la paz.', NOW());
@@ -4863,10 +4900,10 @@ INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000009d', 5, 6, NULL, 'Infancia Tardía', 'Conozco los principales animales y plantas de mi país que podrían desaparecer si no hacemos algo por ellos.', 'Contribuye a preservar la vida a través de la conservación de la integridad del mundo natural.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000009e', 6, 6, NULL, 'Infancia Media', 'He aprendido a reconocer la naturaleza como obra de Dios.', 'Busca siempre a Dios en forma personal y comunitaria, aprendiendo a reconocerlo en las personas y en la Creación.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-00000000009f', 6, 6, NULL, 'Infancia Media', 'Me gusta mucho la naturaleza y la vida al aire libre.', 'Busca siempre a Dios en forma personal y comunitaria, aprendiendo a reconocerlo en las personas y en la Creación.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a0', 6, 6, NULL, 'Infancia Media', 'Reconozco las buenas acciones que hacen mis compañeros y compañeras.', 'Busca siempre a Dios en forma personal y comunitaria, aprendiendo a reconocerlo en las personas y en la Creación.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a1', 6, 6, NULL, 'Infancia Media', 'Participo en las celebraciones religiosas que se hacen en mi Manada.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a0', 6, 6, NULL, 'Infancia Media', 'Reconozco las buenas acciones que hacen mis compañeras y compañeros.', 'Busca siempre a Dios en forma personal y comunitaria, aprendiendo a reconocerlo en las personas y en la Creación.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a1', 6, 6, NULL, 'Infancia Media', 'Participo en las celebraciones religiosas que se hacen en mi Bandada.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a2', 6, 6, NULL, 'Infancia Tardía', 'Participo en actividades en que aprendo sobre mi religión.', 'Adhiere a principios espirituales, es fiel a la religión que los expresa y acepta los deberes que de ello se desprenden.', NOW());
-INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a3', 6, 6, NULL, 'Infancia Media', 'Participo en las oraciones que hacemos en la Manada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
+INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a3', 6, 6, NULL, 'Infancia Media', 'Participo en las oraciones que hacemos en la Bandada.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a4', 6, 6, NULL, 'Infancia Tardía', 'Rezo en los momentos importantes del día.', 'Practica la oración personal y comunitaria, como expresión del amor a Dios y como un medio de relacionarse con Él.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a5', 6, 6, NULL, 'Infancia Media', 'Conozco la historia de algunas personas que han vivido de acuerdo a su fe.', 'Integra sus principios religiosos a su conducta cotidiana, estableciendo coherencia entre su fe, su vida personal y su participación social.', NOW());
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a6', 6, 6, NULL, 'Infancia Media', 'Entiendo que lo que aprendo de mi religión se tiene que notar en la forma en que soy con mi familia.', 'Integra sus principios religiosos a su conducta cotidiana, estableciendo coherencia entre su fe, su vida personal y su participación social.', NOW());
@@ -4874,451 +4911,163 @@ INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000
 INSERT INTO public.progresion_objetivos VALUES ('b44da000-0000-4000-8000-0000000000a8', 6, 6, NULL, 'Infancia Tardía', 'Conozco que hay otras religiones distintas de la mía.', 'Dialoga con todas las personas cualquiera sea su opción religiosa, buscando establecer vínculos de comunión entre los hombres.', NOW());
 
 -- 6. DEFINICIONES DE ESPECIALIDADES
-INSERT INTO public.especialidades_definiciones VALUES ('3bdd6803-c170-43bc-a520-1cddd5398b86', 1, 'arte_expresion', 'Música', 'Aprende a tocar un instrumento o a entonar canciones del grupo.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7799ca83-7998-4c6c-81d1-5e92b50a65f7', 1, 'ciencia_tecnologia', 'Drones', 'Pilotaje seguro de cuadricópteros y conocimiento aerodinámico.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c78034ac-76cd-485b-8e03-0407fc998c51', 1, 'espiritual', 'Animación de la Fe', 'Acompañamiento en oraciones, reflexión e historias de fe.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('901121b7-5d00-4499-85c7-70a3b4af2db6', 1, 'espiritual', 'Tradiciones Indígenas', 'Conocimiento de cosmovisiones y respeto por pueblos originarios.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c7a58058-8210-4662-8e65-b7fbe2e2ece9', 1, 'espiritual', 'Mandalas', 'Pintura y diseño geométrico enfocado en la relajación.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('48af01d8-b90d-4c0f-9c17-b3e4006f8c4e', 1, 'servicio_comunidad', 'Bullying', 'Campañas preventivas de ciberacoso y sana convivencia.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fa8e306b-08b5-434c-a93a-0890d1e18920', 2, 'aire_libre', 'Pionerismo', 'Grandes amarres, diseño estructural de puentes o torres con troncos.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('91fc0f66-bd64-44b6-924e-ec5815e21084', 2, 'aire_libre', 'Zoología', 'Estudio de fauna local, huellas y conservación de biodiversidad.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ee0143d5-16b8-4a32-8bb1-7eac70a3edcd', 2, 'arte_expresion', 'Cine', 'Fotografía cinematográfica, edición de video o guiones scouts.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5e31f855-5bc1-43f5-ae46-b47024d813f8', 2, 'arte_expresion', 'Modelismo', 'Maquetación e impresión 3D a escala de objetos o campamentos.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('369b86ad-8db2-4b26-871b-bafc3c746d59', 2, 'arte_expresion', 'Alfarería', 'Técnicas de modelado, secado y horneado de arcilla.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('46e33af8-1ffb-49f8-b2e7-d60439495eab', 2, 'ciencia_tecnologia', 'Química', 'Experimentos caseros y comprensión de reacciones básicas.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7cb1d20d-1f84-4a57-a6c2-7c605d280bea', 2, 'ciencia_tecnologia', 'Cartografía', 'Dibujo de croquis topográficos, escalas y altimetrías.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2876fb18-613d-4d6c-88ca-f8cd90ff178c', 2, 'ciencia_tecnologia', 'Electrónica', 'Soldadura, armado de circuitos y componentes electrónicos basicos.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f122b5c1-bf94-4d4d-81eb-94fc3e64339b', 2, 'ciencia_tecnologia', 'Carpintería', 'Uso seguro de serrucho, cepillo y uniones de madera.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ba4aab22-a5bc-41a8-8833-14c2565b03fb', 2, 'ciencia_tecnologia', 'Reparaciones', 'Taller de electricidad, plomería o reparaciones domésticas.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('541b4160-f773-4430-9f11-cd2eecff80b3', 1, 'deportes', 'Kayak', 'Desplazamiento en kayak, técnicas de paleo y seguridad en el agua.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('921fe863-6dea-4c20-9457-68b79163968e', 1, 'deportes', 'Skate', 'Uso de la patineta, trucos, equilibrio y medidas de seguridad.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ca330e64-e88c-4fef-b381-e5f4a51077c8', 1, 'deportes', 'Natación', 'Técnicas de nado, estilos, resistencia y salvamento acuático.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('74f64324-dc02-4b9c-8378-8a58431a2049', 1, 'deportes', 'Patinaje', 'Desplazamiento sobre patines en línea o tradicionales y equilibrio.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('944635d1-2a64-4304-86b1-0d9d56c1e2eb', 1, 'deportes', 'Fútbol', 'Tácticas, dominio del balón y trabajo en equipo sobre la cancha.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('01ccdc00-1a45-4e78-b438-9586cac0d970', 1, 'arte_expresion', 'Circo', 'Técnicas de malabarismo, equilibrio, acrobacias y artes escénicas afines.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('26cafeb8-4da0-4636-a626-f2461cb2816b', 1, 'arte_expresion', 'Escultura', 'Moldeado en arcilla, madera u otros materiales para crear formas tridimensionales.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6f181bd5-4272-498b-818b-d4e67d89ccdc', 1, 'arte_expresion', 'Lettering', 'Como caligrafía artística o escritura dibujada creativamente a mano.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e7508eaf-c181-48e9-9916-cedccf1d3735', 1, 'arte_expresion', 'Pintura', 'Uso del color, pinceles y diversas técnicas sobre lienzo o papel.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8f1f0822-d9bc-46c5-ad85-a73e996a343c', 1, 'arte_expresion', 'Teatro', 'Montaje escénico, dirección, expresión dramática y puesta en escena.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('96b5f3e4-009d-46e1-bbe9-521b6064a31b', 1, 'ciencia_tecnologia', 'Astronomía', 'Reconocimiento de constelaciones, planetas, galaxias y fenómenos celestes.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fd9e0748-c871-4095-bc14-8c8a4555c1e7', 1, 'ciencia_tecnologia', 'Botánica', 'Clasificación y estudio de la flora local, hierbas medicinales y árboles.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('63b75834-2822-4047-b3eb-fcdd3a0ac1f3', 1, 'ciencia_tecnologia', 'Construcción', 'Principios de edificación, uso seguro de herramientas y maquetas.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('84f60b23-8680-40d9-842a-9a242ec1acb4', 1, 'ciencia_tecnologia', 'Dinosaurios', 'Estudio de las especies prehistóricas de dinosaurios y sus ecosistemas.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('46b965da-0a31-47e3-ae93-9500981fa8a3', 1, 'ciencia_tecnologia', 'Robótica', 'Programación y armado de robots sencillos con sensores y motores.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c6e8b71a-5913-4253-a399-dc6b97dd20f6', 1, 'espiritual', 'Meditación', 'Técnicas de respiración, mindfulness y búsqueda del equilibrio interior.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('86209f1b-d314-43cd-8f08-3154704d0742', 1, 'espiritual', 'Yoga', 'Posturas físicas, estiramientos, equilibrio y respiración consciente.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f0903e0b-c089-43d1-bf1e-2ec8a6a09433', 1, 'servicio_comunidad', 'Cuidado de Animales', 'Tenencia responsable, alimentación y primeros auxilios para mascotas.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bb7627d3-220b-4779-b5e3-e056eb6e5e7b', 1, 'servicio_comunidad', 'Lengua de Señas', 'Vocabulario básico, abecedario dactilológico y comunicación inclusiva básica.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('89243d95-2824-46c1-9753-537f533f67f9', 1, 'servicio_comunidad', 'Primeros Auxilios', 'Tratamiento de heridas leves, quemaduras, vendajes y RCP básico.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e1539e32-632a-4e3a-8818-c4e08c3ac079', 1, 'aire_libre', 'Campismo', 'Técnicas de campamento, instalación de carpas y organización de mochila.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d565b12c-65a2-4ecc-9d97-0e33bbc9a3be', 1, 'aire_libre', 'Nudos', 'Técnicas de cabuyería, nudos útiles y su aplicación práctica.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('537ff805-1c98-4f03-8439-df02b479e4cb', 1, 'aire_libre', 'Orientación', 'Lectura de mapas, uso de la brújula, GPS y orientación por astros.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('03a3da96-65c1-4fda-b151-f288a492cb2a', 1, 'aire_libre', 'Trekking', 'Senderismo responsable, técnicas de caminata y equipo técnico.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('39904d88-438d-46a3-953e-8927c46cd78a', 1, 'aire_libre', 'Claves', 'Lectura y cifrado de mensajes usando clave morse, semáforo u otras.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6377e920-d2e6-4ba4-9580-7f80fbd2cb46', 1, 'aire_libre', 'Supervivencia', 'Técnicas básicas para conseguir agua, refugio improvisado y fuego controlado.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a9ec19d7-2122-46c3-a95f-96f553ea2e44', 2, 'deportes', 'Ciclismo', 'Técnicas de pedaleo, mantenimiento de la bicicleta y rutas seguras.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7f77af5c-082f-4fd9-a9e2-f3a6e17982a7', 2, 'deportes', 'Atletismo', 'Práctica de carreras, saltos y lanzamientos competitivos o recreativos.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3d731af4-94fb-4a54-8136-c0e184901610', 2, 'deportes', 'Montañismo', 'Técnicas de marcha en montaña, aclimatación y respeto por la altura.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6b326b6e-4ff5-495b-9940-c0bec45a5304', 2, 'arte_expresion', 'Canto', 'Técnicas de respiración, afinación y expresión vocal.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('138969e2-502f-457b-88dc-5715ba6f3e30', 2, 'arte_expresion', 'Teatro', 'Montaje escénico, dirección, expresión dramática y puesta en escena.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c44aba31-09cf-4c85-96c5-7e8b23fd3f3d', 2, 'arte_expresion', 'Repostería', 'Preparación de postres, masas dulces, pastelería y técnicas de horneado.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4d10257e-ccc5-4270-b933-8196be31907f', 2, 'ciencia_tecnologia', 'Botánica', 'Clasificación y estudio de la flora local, hierbas medicinales y árboles.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cc4cfe97-2ac5-4598-85ed-377dd9ec9568', 2, 'aire_libre', 'Campismo', 'Técnicas de campamento, instalación de carpas y organización de mochila.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6a727ee0-3a8d-4d2e-aeb5-339615dd197f', 2, 'aire_libre', 'Supervivencia', 'Técnicas básicas para conseguir agua, refugio improvisado y fuego controlado.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d3da0e97-14f6-46d7-a51d-8aa0e25ffaed', 2, 'deportes', 'Orientación Terrestre', 'Lectura de brújula militar, azimut y navegación en terreno.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7ae36140-d19d-4118-be2d-4d24bc160e59', 2, 'servicio_comunidad', 'Socorrismo', 'Rescate en agua, zonas de riesgo o evacuaciones planificadas.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('59e22a4c-38f7-43cc-b579-5d51e0e5e901', 2, 'servicio_comunidad', 'Civismo', 'Participación democrática, juntas vecinales y derechos ciudadanos.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cf79a0ff-d318-47b3-83f9-584fc1af9784', 2, 'servicio_comunidad', 'Hermandad Mundial', 'Lazos con grupos internacionales y proyectos del programa scout mundial.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a34a821f-7ce8-47e5-8df4-8918709e3a6e', 2, 'servicio_comunidad', 'No Dejar Rastro', 'Principios éticos de mínimo impacto ecológico al aire libre.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('505779cd-3fe9-45e1-80b4-1ceb4594a15c', 3, 'aire_libre', 'Pionerismo', 'Grandes amarres, diseño estructural de puentes o torres con troncos.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c33dd21d-505a-49f2-8bf6-79ed13e13295', 3, 'aire_libre', 'Zoología', 'Estudio de fauna local, huellas y conservación de biodiversidad.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ddfe8e62-37c6-4b93-8fe6-03ea27acb073', 3, 'arte_expresion', 'Cine', 'Fotografía cinematográfica, edición de video o guiones scouts.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9f32ef5e-cf73-44d4-9ed0-cbbbf4bd8d38', 3, 'arte_expresion', 'Modelismo', 'Maquetación e impresión 3D a escala de objetos o campamentos.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bd1c505a-f4f4-4561-be51-14ad481b8d06', 3, 'arte_expresion', 'Alfarería', 'Técnicas de modelado, secado y horneado de arcilla.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4b92de37-7d07-4da4-9ded-020a88173270', 3, 'ciencia_tecnologia', 'Química', 'Experimentos caseros y comprensión de reacciones básicas.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f059ac18-f5ec-457b-8e25-8d66032c7e37', 3, 'ciencia_tecnologia', 'Cartografía', 'Dibujo de croquis topográficos, escalas y altimetrías.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4b5e472f-8674-42cf-a607-7dff16b6c645', 3, 'ciencia_tecnologia', 'Electrónica', 'Soldadura, armado de circuitos y componentes electrónicos basicos.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0fe64c6c-9f9d-4719-b387-00e1c07238e6', 3, 'ciencia_tecnologia', 'Carpintería', 'Uso seguro de serrucho, cepillo y uniones de madera.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c118a50f-26f0-497d-a7f9-f5be8b409c8b', 3, 'ciencia_tecnologia', 'Reparaciones', 'Taller de electricidad, plomería o reparaciones domésticas.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('46bb1da6-09bc-4520-be8e-644fa34f0522', 3, 'deportes', 'Orientación Terrestre', 'Lectura de brújula militar, azimut y navegación en terreno.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('baa06929-60e4-4d70-9d8d-18714588fd72', 3, 'servicio_comunidad', 'Socorrismo', 'Rescate en agua, zonas de riesgo o evacuaciones planificadas.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2141fe26-e608-4b45-9a65-73b5a73601af', 3, 'servicio_comunidad', 'Civismo', 'Participación democrática, juntas vecinales y derechos ciudadanos.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a480572a-3b81-4c5d-978b-9d0774b16c59', 3, 'servicio_comunidad', 'Hermandad Mundial', 'Lazos con grupos internacionales y proyectos del programa scout mundial.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6aa94776-0e71-483f-9074-d88e667c4664', 3, 'servicio_comunidad', 'No Dejar Rastro', 'Principios éticos de mínimo impacto ecológico al aire libre.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('489671ea-06e7-4688-beb5-a567dc1a688e', 1, 'deportes', 'Surf', 'Práctica de deslizamiento sobre olas usando una tabla, equilibrio y conocimiento del mar.', NULL, '2026-06-24 22:06:58.294986+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cbf0169f-d1b5-45b5-b160-8036d337d625', 1, 'deportes', 'Preparación Física', 'Entrenamiento integral para mejorar la fuerza, resistencia y salud corporal.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('56b4a50b-75bc-4cc4-8b98-7e21de58af9e', 1, 'deportes', 'Crossfit', 'Entrenamiento de alta intensidad con movimientos funcionales variados.', NULL, '2026-06-24 22:06:58.300393+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7f57826e-d52a-439b-b453-a71f6fe441f3', 1, 'deportes', 'Canotaje', 'Navegación en canoa enfocada en la propulsión y técnicas de remo.', NULL, '2026-06-24 22:06:58.301863+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c3413654-7b83-433c-94e3-88722cf1c478', 1, 'deportes', 'Parkour', 'Disciplina de superación de obstáculos urbanos o naturales usando el cuerpo.', NULL, '2026-06-24 22:06:58.305245+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0244792f-ff0e-4589-80c5-a3218fbaaafa', 1, 'deportes', 'Ciclismo', 'Técnicas de pedaleo, mantenimiento de la bicicleta y rutas seguras.', NULL, '2026-06-24 22:06:58.307986+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5dac1d6a-d009-47b3-9a76-dfc23b36dbac', 1, 'deportes', 'Mountain bike', 'Ciclismo en terrenos montañosos, descenso y superación de obstáculos.', NULL, '2026-06-24 22:06:58.309112+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2a4143ba-5bc6-4708-9d48-f6d62b22f403', 1, 'deportes', 'Atletismo', 'Práctica de carreras, saltos y lanzamientos competitivos o recreativos.', NULL, '2026-06-24 22:06:58.312319+00');
-INSERT INTO public.especialidades_definiciones VALUES ('47df494d-96f7-4d4d-b696-886b4a21e18a', 1, 'deportes', 'Artes marciales', 'Práctica de defensa personal, disciplina, autocontrol y respeto.', NULL, '2026-06-24 22:06:58.313345+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2bd8f43f-e419-411c-8dd5-2686afde7bb3', 1, 'deportes', 'Basketball', 'Fundamentos tácticos, dribling, pases y lanzamientos en equipo.', NULL, '2026-06-24 22:06:58.314438+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f2d76098-1011-4c27-9008-c352b73fa63c', 1, 'deportes', 'Boxeo', 'Técnicas de golpeo, defensa, esquiva y acondicionamiento físico del pugilismo.', NULL, '2026-06-24 22:06:58.315671+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d9dfc100-0db0-47d9-ad06-b4e3568dafff', 1, 'deportes', 'Lucha', 'Técnicas de derribo, control y sumisión en disciplinas de combate.', NULL, '2026-06-24 22:06:58.316661+00');
-INSERT INTO public.especialidades_definiciones VALUES ('60ec83e3-651c-4033-96b6-3f6f093f2072', 1, 'deportes', 'Handball', 'Pases, tiros a portería y juego colectivo con las manos.', NULL, '2026-06-24 22:06:58.319197+00');
-INSERT INTO public.especialidades_definiciones VALUES ('566193ec-8f20-4350-8f8f-28393d73c146', 1, 'deportes', 'Montañismo', 'Técnicas de marcha en montaña, aclimatación y respeto por la altura.', NULL, '2026-06-24 22:06:58.320695+00');
-INSERT INTO public.especialidades_definiciones VALUES ('05fe1828-7979-4147-aa15-7c0f2c2c94d1', 1, 'deportes', 'Escalada', 'Ascenso en roca o muro artificial, uso de arnés, cuerdas y seguridad.', NULL, '2026-06-24 22:06:58.322027+00');
-INSERT INTO public.especialidades_definiciones VALUES ('23e69254-a93c-48c7-b1e8-4be43699031d', 1, 'deportes', 'Descenso', 'Técnicas de rápel y descenso controlado en laderas u obstáculos.', NULL, '2026-06-24 22:06:58.323374+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a50119e8-9500-4059-a11f-75585174e2e8', 1, 'deportes', 'Tenis', 'Técnicas de raqueta, saques, golpes y reglas del juego en cancha.', NULL, '2026-06-24 22:06:58.324715+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2e9971c7-e8b9-4fd5-b8d6-76a7ca466bc2', 1, 'deportes', 'Pádel', 'Juego de palas, rebotes en paredes y dinámica de dobles.', NULL, '2026-06-24 22:06:58.32593+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7283f65d-7dd6-463b-abb4-e4b72a6d4b0a', 1, 'deportes', 'Tenis de Mesa', 'Reflejos, golpes con efecto y agilidad mental con la paleta.', NULL, '2026-06-24 22:06:58.327317+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5ee9bfad-cdb6-495c-a15f-87e66e67cb56', 1, 'deportes', 'Rugby', 'Tácticas de juego, pases hacia atrás, tackles y espíritu de equipo.', NULL, '2026-06-24 22:06:58.328415+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7a51d4ea-79e9-40e9-8982-232c5e2a32ad', 1, 'deportes', 'Vóleibol', 'Saques, recepciones, voleos, remates y juego en red.', NULL, '2026-06-24 22:06:58.329543+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9cbe3ac1-c6c6-46d1-8f8f-87072000f2d9', 1, 'deportes', 'Ajedrez', 'Estrategia, táctica, aperturas y desarrollo del pensamiento lógico.', NULL, '2026-06-24 22:06:58.331363+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8ebde1e8-20b3-4e9a-9fc2-f705a4f00b71', 3, 'deportes', 'Ciclismo', 'Técnicas de pedaleo, mantenimiento de la bicicleta y rutas seguras.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('087eda3b-1184-4838-8ad7-4e071922f8ed', 3, 'deportes', 'Atletismo', 'Práctica de carreras, saltos y lanzamientos competitivos o recreativos.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9573412e-469d-4b38-a2a5-e5e2bd94f5de', 3, 'deportes', 'Montañismo', 'Técnicas de marcha en montaña, aclimatación y respeto por la altura.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a6071654-7113-40d1-8718-ab812bae65c6', 3, 'arte_expresion', 'Danza', 'Estudio y ejecución de danzas folclóricas, clásicas o contemporáneas.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('46a6869a-e06a-46d2-a617-95d5f1d2f9e3', 3, 'arte_expresion', 'Canto', 'Técnicas de respiración, afinación y expresión vocal.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c6b1fa7a-dd13-4f52-a451-6a99c76da629', 3, 'arte_expresion', 'Teatro', 'Montaje escénico, dirección, expresión dramática y puesta en escena.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c35e2d26-a4ea-46c2-895f-3b7c8013f61d', 3, 'ciencia_tecnologia', 'Botánica', 'Clasificación y estudio de la flora local, hierbas medicinales y árboles.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ab4c4485-3f5f-4fdd-a614-583dded275ec', 3, 'servicio_comunidad', 'Primeros Auxilios', 'Tratamiento de heridas leves, quemaduras, vendajes y RCP básico.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bd572c49-c695-4b76-9bb2-a39fd90a738b', 3, 'aire_libre', 'Campismo', 'Técnicas de campamento, instalación de carpas y organización de mochila.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('91652d27-caaf-4268-ab3c-18ddaeda2cf2', 3, 'aire_libre', 'Supervivencia', 'Técnicas básicas para conseguir agua, refugio improvisado y fuego controlado.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('594a5a40-8a7d-4ecd-9407-9ddb14cce874', 1, 'deportes', 'Juegos de Cartas', 'Estrategias, reglas y socialización mediante juegos de naipes.', NULL, '2026-06-24 22:06:58.332813+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8c54f8b5-7991-45f7-a874-e2e479694ea5', 1, 'deportes', 'Cubos Rubik', 'Algoritmos, velocidad y resolución del rompecabezas tridimensional.', NULL, '2026-06-24 22:06:58.334467+00');
-INSERT INTO public.especialidades_definiciones VALUES ('92141a89-16cf-47f9-b423-c98e3ae8196a', 1, 'deportes', 'Juego de Pañolines', 'Juegos tradicionales scouts de agilidad, estrategia y trabajo en equipo.', NULL, '2026-06-24 22:06:58.335687+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3157136b-2513-45d0-aa61-e81bf7261c01', 1, 'arte_expresion', 'Artesanía', 'Creación de piezas decorativas o utilitarias con técnicas manuales y materiales diversos.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('41e1acf3-edc5-45d4-81e3-b737a9d73f8c', 1, 'arte_expresion', 'Baile', 'Expresión corporal a través de ritmos modernos y populares.', NULL, '2026-06-24 22:06:58.338238+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3bd4ff0e-2504-4d20-a3a7-3c50e7359915', 1, 'arte_expresion', 'Danza', 'Estudio y ejecución de danzas folclóricas, clásicas o contemporáneas.', NULL, '2026-06-24 22:06:58.339356+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1633b9ed-48de-4c67-b359-4b78daad95cf', 1, 'arte_expresion', 'Coreografías', 'Creación y dirección de rutinas de baile coordinadas en grupo.', NULL, '2026-06-24 22:06:58.340388+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a2b90b35-fbd1-4c40-b3be-386d7202af2f', 1, 'arte_expresion', 'Canto', 'Técnicas de respiración, afinación y expresión vocal.', NULL, '2026-06-24 22:06:58.341427+00');
-INSERT INTO public.especialidades_definiciones VALUES ('31cca5b0-f50c-4994-a821-4f51525fad01', 1, 'arte_expresion', 'Intérprete', 'Ejecución vocal o instrumental de piezas musicales de diversos autores.', NULL, '2026-06-24 22:06:58.342436+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5162dd43-d824-4d54-85d8-9454260d7e86', 1, 'arte_expresion', 'MC', 'Habilidades de animación, rima, improvisación y dominio del escenario.', NULL, '2026-06-24 22:06:58.343648+00');
-INSERT INTO public.especialidades_definiciones VALUES ('00f139aa-e4fc-4a8c-b05a-aeaa2bedc8d7', 1, 'arte_expresion', 'Freestyle', 'Rap e improvisación lírica sobre bases rítmicas al instante.', NULL, '2026-06-24 22:06:58.345046+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0b192dfa-78b7-4ab9-8b59-8505c0107579', 1, 'arte_expresion', 'Diseño', 'Fundamentos visuales, maquetación y comunicación gráfica creativa.', NULL, '2026-06-24 22:06:58.347755+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ba93f985-90d7-48e7-824e-3e728aed92d0', 1, 'arte_expresion', 'Dibujo', 'Técnicas de trazo, perspectiva, sombras y boceteado.', NULL, '2026-06-24 22:06:58.348999+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d360220a-e965-42ff-9c30-52016090a3ab', 1, 'arte_expresion', 'Comics', 'Creación de historias ilustradas mediante viñetas y narrativa secuencial.', NULL, '2026-06-24 22:06:58.350069+00');
-INSERT INTO public.especialidades_definiciones VALUES ('41bc0380-bee5-4898-b8e5-3782f69bc615', 1, 'arte_expresion', 'Manga', 'Estilo de dibujo japonés, entintado y narrativa visual característica.', NULL, '2026-06-24 22:06:58.351107+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f940d804-5605-43f5-a973-676999e02a57', 1, 'arte_expresion', 'Animé', 'Estudio del arte de la animación japonesa, diseño de personajes y animación.', NULL, '2026-06-24 22:06:58.352187+00');
-INSERT INTO public.especialidades_definiciones VALUES ('31e0b7ad-17d6-42c0-ad2a-066a0537d559', 1, 'arte_expresion', 'Interpretación', 'Actuación teatral o dramática encarnando personajes con voz y cuerpo.', NULL, '2026-06-24 22:06:58.353514+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a43e38aa-805c-4aac-9c94-43c6acfe50f1', 1, 'arte_expresion', 'Cosplay', 'Diseño y confección de disfraces representando personajes de ficción.', NULL, '2026-06-24 22:06:58.354627+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8d2b64c9-3e56-4041-b187-a354bed8b408', 1, 'arte_expresion', 'Cuentacuentos', 'Narración oral de historias de manera expresiva y cautivadora.', NULL, '2026-06-24 22:06:58.355641+00');
-INSERT INTO public.especialidades_definiciones VALUES ('43aa8734-6601-400a-ae6b-410dad09bebd', 1, 'arte_expresion', 'Fotografía', 'Uso de cámara, encuadre, iluminación y edición de imágenes.', NULL, '2026-06-24 22:06:58.35765+00');
-INSERT INTO public.especialidades_definiciones VALUES ('678ad83f-fab8-4fb7-a421-f7e10ca9e755', 1, 'arte_expresion', 'Globoflexia', 'Creación de figuras creativas mediante el inflado y torsión de globos.', NULL, '2026-06-24 22:06:58.358833+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d1e6b61b-5f05-4498-8799-590533bcfc2c', 1, 'arte_expresion', 'Magia', 'Ilusionismo, trucos con cartas u objetos y entretenimiento escénico.', NULL, '2026-06-24 22:06:58.361886+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5829d9be-37f4-4f24-bd3b-dd206e8bb4b7', 1, 'arte_expresion', 'Malabarismo', 'Manipulación coordinada de múltiples objetos en el aire.', NULL, '2026-06-24 22:06:58.363198+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f6ac4f6e-cb82-4c97-a651-78b09ecb5e31', 1, 'arte_expresion', 'Mimo', 'Teatro gestual, lenguaje corporal e historias sin palabras.', NULL, '2026-06-24 22:06:58.364625+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2192a771-bc14-4e54-a4cc-2e4542bea6d9', 1, 'arte_expresion', 'Origami', 'Creación de figuras mediante el plegado de papel sin usar tijeras ni pegamento.', NULL, '2026-06-24 22:06:58.366043+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fe89f021-71d7-405d-b792-3c093e41a20d', 1, 'arte_expresion', 'Actuación', 'Técnicas de actuación para cine, televisión o artes representativas.', NULL, '2026-06-24 22:06:58.3696+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d83be77d-7459-4e23-8a70-bb042107ad7f', 1, 'arte_expresion', 'Tejido', 'Confección de prendas o accesorios usando agujas, crochet o telares.', NULL, '2026-06-24 22:06:58.371121+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8e44537f-2c4a-4b30-9fe1-4ae20728c96d', 1, 'arte_expresion', 'Bordado', 'Decoración de telas mediante costuras con hilos de colores a mano.', NULL, '2026-06-24 22:06:58.37229+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8093fb9a-f526-4021-ae92-06599ce39594', 1, 'arte_expresion', 'Vestuario', 'Diseño y selección de prendas de vestir para representaciones o uso temático.', NULL, '2026-06-24 22:06:58.373417+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7d2061c4-5fa2-4a36-8ebb-84e3e792a296', 1, 'arte_expresion', 'Confección', 'Corte, costura y armado de prendas textiles a partir de patrones.', NULL, '2026-06-24 22:06:58.374654+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7e8ab871-a308-4a75-9797-c436587e8207', 1, 'arte_expresion', 'Armónica', 'Técnicas de respiración y ejecución del instrumento de viento metal.', NULL, '2026-06-24 22:06:58.375913+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f2d46d15-4224-413b-ac91-0603f2cb13e5', 1, 'arte_expresion', 'Bajo', 'Estudio del bajo eléctrico, ritmos, acordes y acompañamiento musical.', NULL, '2026-06-24 22:06:58.377099+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7665e545-8603-4169-b1dd-521ffb490739', 1, 'arte_expresion', 'Batería', 'Coordinación, ritmo y percusión en la batería acústica o electrónica.', NULL, '2026-06-24 22:06:58.378191+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a5fbb4a1-5fd9-494e-9c63-29026b099821', 1, 'arte_expresion', 'DJ', 'Mezcla de pistas musicales, ecualización y animación en vivo.', NULL, '2026-06-24 22:06:58.379291+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7e872d33-88dc-4b2d-be5f-e9413bb5eab8', 1, 'arte_expresion', 'Beatmaker', 'Creación y producción de bases musicales y ritmos digitales.', NULL, '2026-06-24 22:06:58.380368+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e749a023-7589-45d2-a8f2-10db7b1f4fe2', 1, 'arte_expresion', 'Guitarra', 'Técnicas de punteo, acordes, rasgueos y afinación de la guitarra.', NULL, '2026-06-24 22:06:58.381531+00');
-INSERT INTO public.especialidades_definiciones VALUES ('017d7c37-4807-47f2-b2e0-f47787f547ce', 1, 'arte_expresion', 'Violín', 'Postura, uso del arco y afinación en el instrumento de cuerda frotada.', NULL, '2026-06-24 22:06:58.382952+00');
-INSERT INTO public.especialidades_definiciones VALUES ('31a7fb31-b3b6-4eab-ba30-9f1cd3e60acf', 1, 'arte_expresion', 'Piano', 'Lectura musical, digitación y técnicas del teclado.', NULL, '2026-06-24 22:06:58.384319+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7da3609b-eb56-42f7-b26e-0b7ffe78ede4', 1, 'arte_expresion', 'Flauta', 'Ejecución de flauta dulce o traversa y lectura de partituras.', NULL, '2026-06-24 22:06:58.385738+00');
-INSERT INTO public.especialidades_definiciones VALUES ('44f065e7-9ac0-4703-bc4e-5bc5c2490970', 1, 'arte_expresion', 'Órgano', 'Ejecución del teclado electrónico con efectos y armonías avanzadas.', NULL, '2026-06-24 22:06:58.387484+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cd6ff57e-d94d-4d53-9802-f1d9950cb26d', 1, 'arte_expresion', 'Corneta', 'Toques oficiales scouts y uso de la corneta o bugle.', NULL, '2026-06-24 22:06:58.388926+00');
-INSERT INTO public.especialidades_definiciones VALUES ('90d605ab-95b2-4df8-b0e3-06068cf75eb3', 1, 'arte_expresion', 'Idiomas', 'Aprendizaje de vocabulario y conversación en una lengua extranjera.', NULL, '2026-06-24 22:06:58.391806+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b30f6021-6d83-49be-ba8b-47268e4fc8ea', 1, 'arte_expresion', 'Capoeira', 'Arte marcial afrobrasileño que combina danza, acrobacias y música.', NULL, '2026-06-24 22:06:58.393255+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ecca302d-3595-4d1e-81fd-94d72eaa525f', 1, 'arte_expresion', 'Cultura de los Pueblos Originarios', 'Estudio de las tradiciones, lenguas e historia de las etnias indígenas chilenas.', NULL, '2026-06-24 22:06:58.394751+00');
-INSERT INTO public.especialidades_definiciones VALUES ('844151d7-321e-4f0b-ab6e-80cd3db2f0a3', 1, 'arte_expresion', 'Cultura Rapa Nui', 'Conocimiento de la historia, danzas, tallados y leyendas de Isla de Pascua.', NULL, '2026-06-24 22:06:58.396068+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4ba60cd2-c83a-4d4a-89af-c0c62ff00b2d', 1, 'arte_expresion', 'Historia Guía y Scout', 'Orígenes del movimiento, biografía de Baden-Powell e hitos en Chile.', NULL, '2026-06-24 22:06:58.397295+00');
-INSERT INTO public.especialidades_definiciones VALUES ('97ede858-eaa9-48ae-9c09-c56434ae74b9', 1, 'arte_expresion', 'Coleccionismo', 'Clasificación, conservación e historia de objetos de colección.', NULL, '2026-06-24 22:06:58.398526+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5f9eeb81-2473-4ce7-8545-c68a1c8453ce', 1, 'arte_expresion', 'Patrimonio', 'Estudio y conservación de monumentos, relatos e historia de tu localidad o país.', NULL, '2026-06-24 22:06:58.399633+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4001ff40-9b47-4231-9d82-69130c71c957', 1, 'arte_expresion', 'Cocina Saludable', 'Preparación de menús equilibrados, nutrición y alimentación consciente.', NULL, '2026-06-24 22:06:58.400858+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2add8198-08bb-4eb5-8a32-9c293bd391c3', 1, 'arte_expresion', 'Literatura', 'Apreciación literaria, redacción creativa de cuentos o poesía y lectura.', NULL, '2026-06-24 22:06:58.402054+00');
-INSERT INTO public.especialidades_definiciones VALUES ('128295e4-6e49-4e5c-b7d9-36625e37a6b7', 1, 'arte_expresion', 'Repostería', 'Preparación de postres, masas dulces, pastelería y técnicas de horneado.', NULL, '2026-06-24 22:06:58.403547+00');
-INSERT INTO public.especialidades_definiciones VALUES ('79b3929c-b214-45fb-8e7e-79b3dce6efd3', 2, 'arte_expresion', 'Corneta', 'Toques oficiales scouts y uso de la corneta o bugle.', NULL, '2026-06-24 22:06:58.55753+00');
-INSERT INTO public.especialidades_definiciones VALUES ('94d4c2bf-2f36-4ad2-bfe2-4684183b0c0f', 1, 'ciencia_tecnologia', 'Arqueología', 'Estudio de civilizaciones antiguas a través de la excavación y análisis de artefactos.', NULL, '2026-06-24 22:06:58.404945+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cc0d23ba-35ec-4c71-8146-779f0040bfca', 1, 'ciencia_tecnologia', 'Electricidad', 'Circuitos básicos, medidas de seguridad y reparaciones menores del hogar.', NULL, '2026-06-24 22:06:58.410068+00');
-INSERT INTO public.especialidades_definiciones VALUES ('89bc283a-b7e6-4a84-a06a-d0cd2aaf5436', 1, 'ciencia_tecnologia', 'Energía Solar', 'Aprovechamiento del sol, celdas fotovoltaicas y hornos solares caseros.', NULL, '2026-06-24 22:06:58.411582+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2bd8ebc0-6715-4dc6-a65f-f08b32c1b10e', 1, 'ciencia_tecnologia', 'Geología', 'Estudio de rocas, minerales, placas tectónicas y relieve terrestre.', NULL, '2026-06-24 22:06:58.412716+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6a51f40a-cd30-4290-a0a2-9d1ea7e9137b', 1, 'ciencia_tecnologia', 'Insectos', 'Observación y clasificación de especies de insectos de tu entorno.', NULL, '2026-06-24 22:06:58.413863+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3113f6af-4be0-4aea-888e-f57be85589e0', 1, 'ciencia_tecnologia', 'Entomología', 'Estudio científico de la anatomía, comportamiento e importancia ecológica de los insectos.', NULL, '2026-06-24 22:06:58.415074+00');
-INSERT INTO public.especialidades_definiciones VALUES ('58234580-f910-49bd-8fcb-3020760e10de', 1, 'ciencia_tecnologia', 'Mecánica', 'Funcionamiento de motores, engranajes y herramientas mecánicas.', NULL, '2026-06-24 22:06:58.416182+00');
-INSERT INTO public.especialidades_definiciones VALUES ('db561750-3f6b-4faa-9ac5-e49339e2a351', 1, 'ciencia_tecnologia', 'Automovilismo', 'Funcionamiento del automóvil, señales del tránsito y mantenimiento básico.', NULL, '2026-06-24 22:06:58.417275+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9a730e81-4160-47ff-8054-f597cd57534c', 1, 'ciencia_tecnologia', 'Paleontología', 'Estudio de fósiles y de la vida en eras geológicas pasadas.', NULL, '2026-06-24 22:06:58.418414+00');
-INSERT INTO public.especialidades_definiciones VALUES ('08f30313-b58e-4722-b778-c64b9b34f209', 1, 'ciencia_tecnologia', 'Matemáticas', 'Resolución de acertijos matemáticos, lógica y aplicaciones numéricas cotidianas.', NULL, '2026-06-24 22:06:58.421303+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f9c9f520-386f-4931-bc90-7e05017fd8f9', 1, 'ciencia_tecnologia', 'Computación', 'Fundamentos de hardware, software, internet seguro y ofimática.', NULL, '2026-06-24 22:06:58.422484+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d8d0c4bc-9887-4779-9f9b-853de378c1ea', 1, 'ciencia_tecnologia', 'Desarrollador de Contenidos', 'Creación de blogs, videos informativos o podcasts de manera ética y atractiva.', NULL, '2026-06-24 22:06:58.423614+00');
-INSERT INTO public.especialidades_definiciones VALUES ('91ae594f-5702-4c63-a545-8966f33e3e2c', 1, 'ciencia_tecnologia', 'Manejo de Drones', 'Pilotaje responsable de drones, aerodinámica y normativa vigente.', NULL, '2026-06-24 22:06:58.424761+00');
-INSERT INTO public.especialidades_definiciones VALUES ('dd6690d2-d8dd-4543-8865-9aeeb3d71998', 1, 'ciencia_tecnologia', 'Videojuegos', 'Historia de los videojuegos, diseño de niveles y análisis de jugabilidad.', NULL, '2026-06-24 22:06:58.427048+00');
-INSERT INTO public.especialidades_definiciones VALUES ('73c763d5-dc92-452b-a7a2-2a2b6baa856e', 1, 'ciencia_tecnologia', 'Gamer', 'Juego competitivo saludable, estrategia digital y juego limpio online.', NULL, '2026-06-24 22:06:58.428123+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1382a130-4db9-41f4-8c6b-f314af01ea36', 1, 'espiritual', 'Mándalas', 'Diseño y coloreado de mandalas como método de concentración y meditación.', NULL, '2026-06-24 22:06:58.429193+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a4295cfb-91cb-4d17-be82-05bd7c2d55bd', 1, 'espiritual', 'Tradiciones de los Pueblos Originarios', 'Estudio de la espiritualidad, cosmovisión y conexión con la naturaleza de los pueblos nativos.', NULL, '2026-06-24 22:06:58.431432+00');
-INSERT INTO public.especialidades_definiciones VALUES ('aeda009a-7604-428d-aba4-81ba584cd9f2', 1, 'espiritual', 'Animación de la Fé', 'Liderazgo en oraciones, reflexiones espirituales y cantos religiosos.', NULL, '2026-06-24 22:06:58.433662+00');
-INSERT INTO public.especialidades_definiciones VALUES ('509d9396-8abe-4ebe-a1eb-9c3046e045ca', 1, 'servicio_comunidad', 'Compostaje', 'Transformación de residuos orgánicos en abono para huertas y plantas.', NULL, '2026-06-24 22:06:58.434884+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8880f185-7e5f-43cd-854e-58910f1243b6', 1, 'servicio_comunidad', 'Reciclaje', 'Clasificación, reducción y reutilización creativa de cartón, vidrio, plásticos y metales.', NULL, '2026-06-23 07:23:22.088264+00');
-INSERT INTO public.especialidades_definiciones VALUES ('48857abb-48f0-4b80-861f-9fc3578dddf9', 1, 'servicio_comunidad', 'Sostenibilidad', 'Prácticas ecológicas cotidianas para reducir la huella de carbono.', NULL, '2026-06-24 22:06:58.438406+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d354c792-15fe-4534-b4d6-d5cabffb20d7', 1, 'servicio_comunidad', 'Apoyo en Emergencias y Desastres', 'Planes de evacuación familiar, mochilas de emergencia y primeros auxilios organizativos.', NULL, '2026-06-24 22:06:58.439923+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ff0e8e43-7b84-49b2-9a31-e624c671c534', 1, 'servicio_comunidad', 'Cadete bomberos', 'Conocimiento del servicio de bomberos, prevención de incendios y rescate básico.', NULL, '2026-06-24 22:06:58.441077+00');
-INSERT INTO public.especialidades_definiciones VALUES ('69323986-06ce-4c3c-9d2c-141cdaab802c', 1, 'servicio_comunidad', 'No + Bullyng', 'Promoción del respeto, empatía y prevención del acoso escolar y digital.', NULL, '2026-06-24 22:06:58.443203+00');
-INSERT INTO public.especialidades_definiciones VALUES ('eb2101cd-aec5-46d9-bc1b-074fb46cffc1', 1, 'servicio_comunidad', 'Emprendimiento', 'Planificación de un negocio pequeño, presupuestos y mercadeo.', NULL, '2026-06-24 22:06:58.444565+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a6e68376-288d-4226-84a5-bfa98e278065', 1, 'servicio_comunidad', 'Reparaciones Domésticas', 'Mantención del hogar, pintura, gasfitería básica y carpintería.', NULL, '2026-06-24 22:06:58.447336+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ea72f4d4-0a48-46a7-8ae1-5dfb52dc101c', 1, 'servicio_comunidad', 'Cosmética', 'Elaboración artesanal y natural de jabones, cremas y bálsamos ecológicos.', NULL, '2026-06-24 22:06:58.448629+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5bf473ec-3b0f-4255-a20b-776015044ae7', 1, 'servicio_comunidad', 'Nutrición', 'Elaboración de dietas balanceadas y hábitos de vida saludables.', NULL, '2026-06-24 22:06:58.449584+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5625e270-d5c4-4113-b5d3-5c2c13d4cbf0', 1, 'servicio_comunidad', 'Prevención de Riesgos', 'Identificación de peligros en el hogar, escuela o campamento y cómo evitarlos.', NULL, '2026-06-24 22:06:58.450539+00');
-INSERT INTO public.especialidades_definiciones VALUES ('28e06ce3-fa27-4d08-a225-c8536384be69', 1, 'aire_libre', 'Construcciones de Campamento', 'Uso de coligües o troncos, amarres y diseño de comedores o portadas.', NULL, '2026-06-24 22:06:58.454385+00');
-INSERT INTO public.especialidades_definiciones VALUES ('dfc65f0b-111b-43d5-8048-812007b7b984', 1, 'aire_libre', 'Mínimo Impacto', 'Principios de No Dejar Rastro en excursiones y campamentos.', NULL, '2026-06-24 22:06:58.455511+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a626ad2f-8cbb-4dae-90b6-a48df3ad23b9', 1, 'aire_libre', 'Acecho', 'Caminar sigilosamente y camuflaje en la naturaleza para la observación.', NULL, '2026-06-24 22:06:58.459506+00');
-INSERT INTO public.especialidades_definiciones VALUES ('06cf1c74-ae49-4b9b-9aa5-9afc74b42446', 1, 'aire_libre', 'Observación', 'Registro de flora, fauna y clima en bitácoras de campo.', NULL, '2026-06-24 22:06:58.460807+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b4307394-4f12-4bb5-a752-445f1dbfc34d', 1, 'aire_libre', 'Pistas', 'Seguimiento de rastros naturales o artificiales en excursiones.', NULL, '2026-06-24 22:06:58.463509+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4b81d06c-113f-4271-aa32-61bdbb15c9b1', 1, 'aire_libre', 'Guía de turismo', 'Liderazgo de grupos, relatos históricos y guiado por rutas locales.', NULL, '2026-06-24 22:06:58.464695+00');
-INSERT INTO public.especialidades_definiciones VALUES ('84bd5946-5c8c-4042-b94f-2ace0c682e20', 1, 'aire_libre', 'Cocina', 'Cocina al aire libre con cocinilla o fogata y cuidado de alimentos.', NULL, '2026-06-24 22:06:58.390275+00');
-INSERT INTO public.especialidades_definiciones VALUES ('11365d80-2295-4f45-8bf3-823a69eda005', 1, 'aire_libre', 'Woodcraft', 'Talla en madera, artesanías de campamento y uso seguro de cuchillo.', NULL, '2026-06-24 22:06:58.467854+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3613925c-6c54-4f89-9564-bf4c82846458', 2, 'deportes', 'Surf', 'Práctica de deslizamiento sobre olas usando una tabla, equilibrio y conocimiento del mar.', NULL, '2026-06-24 22:06:58.469134+00');
-INSERT INTO public.especialidades_definiciones VALUES ('54ecb55c-3cb4-4f4a-93af-ddd927c2af13', 2, 'deportes', 'Preparación Física', 'Entrenamiento integral para mejorar la fuerza, resistencia y salud corporal.', NULL, '2026-06-24 22:06:58.470618+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9b8eab7f-a942-4cd0-81e3-39fb2b415b00', 2, 'deportes', 'Crossfit', 'Entrenamiento de alta intensidad con movimientos funcionales variados.', NULL, '2026-06-24 22:06:58.471856+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6f3de77b-7ad5-416d-8b7d-0138202d66cd', 2, 'deportes', 'Canotaje', 'Navegación en canoa enfocada en la propulsión y técnicas de remo.', NULL, '2026-06-24 22:06:58.472982+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d9b8c26b-a668-43f6-8e7a-788871791456', 2, 'deportes', 'Kayak', 'Desplazamiento en kayak, técnicas de paleo y seguridad en el agua.', NULL, '2026-06-24 22:06:58.474126+00');
-INSERT INTO public.especialidades_definiciones VALUES ('acb8adb4-252f-4b38-94aa-2a1a4773e130', 2, 'deportes', 'Parkour', 'Disciplina de superación de obstáculos urbanos o naturales usando el cuerpo.', NULL, '2026-06-24 22:06:58.475432+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c0b38f9f-8b09-4640-9f17-2d06044fc6c8', 2, 'deportes', 'Skate', 'Uso de la patineta, trucos, equilibrio y medidas de seguridad.', NULL, '2026-06-24 22:06:58.476651+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6a969f30-51b4-4fcc-877d-938617b789e5', 2, 'deportes', 'Mountain bike', 'Ciclismo en terrenos montañosos, descenso y superación de obstáculos.', NULL, '2026-06-24 22:06:58.479363+00');
-INSERT INTO public.especialidades_definiciones VALUES ('65197e05-7bf3-4264-9ae6-a93a39099e1d', 2, 'deportes', 'Natación', 'Técnicas de nado, estilos, resistencia y salvamento acuático.', NULL, '2026-06-24 22:06:58.480798+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c1a65234-2bef-49f0-b0e3-8f4e99154b5e', 2, 'deportes', 'Patinaje', 'Desplazamiento sobre patines en línea o tradicionales y equilibrio.', NULL, '2026-06-24 22:06:58.482386+00');
-INSERT INTO public.especialidades_definiciones VALUES ('42daea96-4221-40a2-98ce-0e6e3ae752e0', 2, 'deportes', 'Artes marciales', 'Práctica de defensa personal, disciplina, autocontrol y respeto.', NULL, '2026-06-24 22:06:58.484764+00');
-INSERT INTO public.especialidades_definiciones VALUES ('109e6fd9-b389-401e-b7cd-0ff955fc6eb5', 2, 'deportes', 'Basketball', 'Fundamentos tácticos, dribling, pases y lanzamientos en equipo.', NULL, '2026-06-24 22:06:58.486385+00');
-INSERT INTO public.especialidades_definiciones VALUES ('dad3816b-c199-4b4b-81ec-cf822bda7acd', 2, 'deportes', 'Boxeo', 'Técnicas de golpeo, defensa, esquiva y acondicionamiento físico del pugilismo.', NULL, '2026-06-24 22:06:58.487866+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8a47dedc-0a0c-42f4-ad2a-b4eec0b1fcd2', 2, 'deportes', 'Lucha', 'Técnicas de derribo, control y sumisión en disciplinas de combate.', NULL, '2026-06-24 22:06:58.489163+00');
-INSERT INTO public.especialidades_definiciones VALUES ('72adbe0a-0218-4465-adbe-49eb67b4d0ce', 2, 'deportes', 'Fútbol', 'Tácticas, dominio del balón y trabajo en equipo sobre la cancha.', NULL, '2026-06-24 22:06:58.490472+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e5aa2b19-78de-44b7-be62-4a5b4734af66', 2, 'deportes', 'Handball', 'Pases, tiros a portería y juego colectivo con las manos.', NULL, '2026-06-24 22:06:58.491676+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f2b0c19d-be23-402b-a000-7078db2fd180', 2, 'deportes', 'Escalada', 'Ascenso en roca o muro artificial, uso de arnés, cuerdas y seguridad.', NULL, '2026-06-24 22:06:58.493994+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d7c49fc1-98bd-431b-bc1a-aafd39c0656e', 2, 'deportes', 'Descenso', 'Técnicas de rápel y descenso controlado en laderas u obstáculos.', NULL, '2026-06-24 22:06:58.495199+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b1072b2e-55e9-434b-b4c1-c6977863d3ba', 2, 'deportes', 'Tenis', 'Técnicas de raqueta, saques, golpes y reglas del juego en cancha.', NULL, '2026-06-24 22:06:58.496355+00');
-INSERT INTO public.especialidades_definiciones VALUES ('dd6e1b02-e7a0-4275-b3ed-2195c444b6fb', 2, 'deportes', 'Pádel', 'Juego de palas, rebotes en paredes y dinámica de dobles.', NULL, '2026-06-24 22:06:58.497603+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0f901dce-c120-4ed4-95b0-6508ddbf17f7', 2, 'deportes', 'Tenis de Mesa', 'Reflejos, golpes con efecto y agilidad mental con la paleta.', NULL, '2026-06-24 22:06:58.498908+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2723f3af-4383-45d2-9bb4-1401a453af77', 2, 'deportes', 'Rugby', 'Tácticas de juego, pases hacia atrás, tackles y espíritu de equipo.', NULL, '2026-06-24 22:06:58.500007+00');
-INSERT INTO public.especialidades_definiciones VALUES ('80ab08f0-1050-45a7-ac5b-938b6d8b2f90', 2, 'deportes', 'Vóleibol', 'Saques, recepciones, voleos, remates y juego en red.', NULL, '2026-06-24 22:06:58.501182+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e54eadfa-d305-443f-a417-e3d0cfd2593d', 2, 'deportes', 'Ajedrez', 'Estrategia, táctica, aperturas y desarrollo del pensamiento lógico.', NULL, '2026-06-24 22:06:58.502577+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f8e4b409-e00c-4c69-af18-473c288dabbd', 2, 'deportes', 'Juegos de Cartas', 'Estrategias, reglas y socialización mediante juegos de naipes.', NULL, '2026-06-24 22:06:58.504418+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ebe57072-4c21-45db-b148-56019c918025', 2, 'deportes', 'Cubos Rubik', 'Algoritmos, velocidad y resolución del rompecabezas tridimensional.', NULL, '2026-06-24 22:06:58.506092+00');
-INSERT INTO public.especialidades_definiciones VALUES ('809ef331-c20d-4d05-95c6-b2543f54f8ad', 2, 'deportes', 'Juego de Pañolines', 'Juegos tradicionales scouts de agilidad, estrategia y trabajo en equipo.', NULL, '2026-06-24 22:06:58.507721+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fd914d42-a14c-42ee-98c0-f0f913fb8d7e', 2, 'arte_expresion', 'Artesanía', 'Creación de piezas decorativas o utilitarias con técnicas manuales y materiales diversos.', NULL, '2026-06-24 22:06:58.509147+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a6cfa8dd-769d-40a9-990e-6669d5b1bd41', 2, 'arte_expresion', 'Baile', 'Expresión corporal a través de ritmos modernos y populares.', NULL, '2026-06-24 22:06:58.510222+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4699f3bc-c517-4985-8313-a7ad8b1a8dd6', 2, 'arte_expresion', 'Danza', 'Estudio y ejecución de danzas folclóricas, clásicas o contemporáneas.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('17471065-5c8a-4bb7-94f6-6939503e9cf0', 2, 'arte_expresion', 'Coreografías', 'Creación y dirección de rutinas de baile coordinadas en grupo.', NULL, '2026-06-24 22:06:58.512496+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0c4374c1-a238-4ea7-a7d8-102ce69d3d9a', 2, 'arte_expresion', 'Intérprete', 'Ejecución vocal o instrumental de piezas musicales de diversos autores.', NULL, '2026-06-24 22:06:58.514619+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ea94026a-5b4c-4ee1-9ffd-259ab3f34c27', 2, 'arte_expresion', 'MC', 'Habilidades de animación, rima, improvisación y dominio del escenario.', NULL, '2026-06-24 22:06:58.515692+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0f056719-656b-4a01-b7d2-5d4cdd5c8aef', 2, 'arte_expresion', 'Freestyle', 'Rap e improvisación lírica sobre bases rítmicas al instante.', NULL, '2026-06-24 22:06:58.516821+00');
-INSERT INTO public.especialidades_definiciones VALUES ('44b192fc-d647-4bba-a15a-0693d16a1222', 2, 'arte_expresion', 'Circo', 'Técnicas de malabarismo, equilibrio, acrobacias y artes escénicas afines.', NULL, '2026-06-24 22:06:58.518044+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2e328468-78b5-4fdc-a963-2d7ed0be2649', 2, 'arte_expresion', 'Diseño', 'Fundamentos visuales, maquetación y comunicación gráfica creativa.', NULL, '2026-06-24 22:06:58.52024+00');
-INSERT INTO public.especialidades_definiciones VALUES ('748d1f6e-11dc-4f7f-af94-aa2f0ef880d4', 2, 'arte_expresion', 'Dibujo', 'Técnicas de trazo, perspectiva, sombras y boceteado.', NULL, '2026-06-24 22:06:58.522053+00');
-INSERT INTO public.especialidades_definiciones VALUES ('964ff044-8251-4632-983c-1bf591e09c55', 2, 'arte_expresion', 'Comics', 'Creación de historias ilustradas mediante viñetas y narrativa secuencial.', NULL, '2026-06-24 22:06:58.523358+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1436ee69-fa67-467b-bc45-d6c9219244d9', 2, 'arte_expresion', 'Manga', 'Estilo de dibujo japonés, entintado y narrativa visual característica.', NULL, '2026-06-24 22:06:58.52464+00');
-INSERT INTO public.especialidades_definiciones VALUES ('db92307e-d0eb-44c2-8b46-595df44e6dc4', 2, 'arte_expresion', 'Animé', 'Estudio del arte de la animación japonesa, diseño de personajes y animación.', NULL, '2026-06-24 22:06:58.525687+00');
-INSERT INTO public.especialidades_definiciones VALUES ('379c2ada-005d-4a48-822a-915390e30f44', 2, 'arte_expresion', 'Interpretación', 'Actuación teatral o dramática encarnando personajes con voz y cuerpo.', NULL, '2026-06-24 22:06:58.526702+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6046b717-5834-4876-b271-5f171f4ef598', 2, 'arte_expresion', 'Cosplay', 'Diseño y confección de disfraces representando personajes de ficción.', NULL, '2026-06-24 22:06:58.527735+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fc378855-fce4-4aa1-b681-edcb64bde357', 2, 'arte_expresion', 'Cuentacuentos', 'Narración oral de historias de manera expresiva y cautivadora.', NULL, '2026-06-24 22:06:58.528743+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d05e466c-f2c8-468c-bded-b49fb3b3b7ed', 2, 'arte_expresion', 'Escultura', 'Moldeado en arcilla, madera u otros materiales para crear formas tridimensionales.', NULL, '2026-06-24 22:06:58.529734+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b4db8738-e5e0-4d9a-80b5-32781ce89395', 2, 'arte_expresion', 'Fotografía', 'Uso de cámara, encuadre, iluminación y edición de imágenes.', NULL, '2026-06-24 22:06:58.530751+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4b7962e0-cc9d-4e82-8819-cfeac7adb007', 2, 'arte_expresion', 'Globoflexia', 'Creación de figuras creativas mediante el inflado y torsión de globos.', NULL, '2026-06-24 22:06:58.531768+00');
-INSERT INTO public.especialidades_definiciones VALUES ('81f39ce9-2d20-4342-9c4a-6d769a59498a', 2, 'arte_expresion', 'Lettering', 'Como caligrafía artística o escritura dibujada creativamente a mano.', NULL, '2026-06-24 22:06:58.532889+00');
-INSERT INTO public.especialidades_definiciones VALUES ('84c59cf9-22e8-48e3-8390-bd0ae707d17d', 2, 'arte_expresion', 'Magia', 'Ilusionismo, trucos con cartas u objetos y entretenimiento escénico.', NULL, '2026-06-24 22:06:58.53394+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a746c435-2b54-4060-83cd-595893f2fed0', 2, 'arte_expresion', 'Malabarismo', 'Manipulación coordinada de múltiples objetos en el aire.', NULL, '2026-06-24 22:06:58.53504+00');
-INSERT INTO public.especialidades_definiciones VALUES ('638f6345-de28-4a16-b526-7258c33b2ae7', 2, 'arte_expresion', 'Mimo', 'Teatro gestual, lenguaje corporal e historias sin palabras.', NULL, '2026-06-24 22:06:58.536492+00');
-INSERT INTO public.especialidades_definiciones VALUES ('72b56a33-ce47-4388-b0e6-3161b6d90136', 2, 'arte_expresion', 'Origami', 'Creación de figuras mediante el plegado de papel sin usar tijeras ni pegamento.', NULL, '2026-06-24 22:06:58.537811+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f7f3b635-d190-4b21-9659-66e899c2a490', 2, 'arte_expresion', 'Pintura', 'Uso del color, pinceles y diversas técnicas sobre lienzo o papel.', NULL, '2026-06-24 22:06:58.538942+00');
-INSERT INTO public.especialidades_definiciones VALUES ('90aef6e6-8d16-4891-9b13-816f8030437b', 2, 'arte_expresion', 'Actuación', 'Técnicas de actuación para cine, televisión o artes representativas.', NULL, '2026-06-24 22:06:58.541197+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5eb8bf86-1031-4051-9a43-f2c68f9a21fd', 2, 'arte_expresion', 'Tejido', 'Confección de prendas o accesorios usando agujas, crochet o telares.', NULL, '2026-06-24 22:06:58.542253+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bbe2318b-9b29-409b-866f-9327dea560d3', 2, 'arte_expresion', 'Bordado', 'Decoración de telas mediante costuras con hilos de colores a mano.', NULL, '2026-06-24 22:06:58.543399+00');
-INSERT INTO public.especialidades_definiciones VALUES ('75569982-27e5-43a5-886c-cc3143eccea2', 2, 'arte_expresion', 'Vestuario', 'Diseño y selección de prendas de vestir para representaciones o uso temático.', NULL, '2026-06-24 22:06:58.544454+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9edeeeba-63dc-49dd-bdb7-1cf82ab40275', 2, 'arte_expresion', 'Confección', 'Corte, costura y armado de prendas textiles a partir de patrones.', NULL, '2026-06-24 22:06:58.5455+00');
-INSERT INTO public.especialidades_definiciones VALUES ('49adeb31-c9fe-43af-8b2d-eceedcf0f500', 2, 'arte_expresion', 'Armónica', 'Técnicas de respiración y ejecución del instrumento de viento metal.', NULL, '2026-06-24 22:06:58.54657+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cbf0d102-3322-4bf3-a3a6-ea6d5f43f395', 2, 'arte_expresion', 'Bajo', 'Estudio del bajo eléctrico, ritmos, acordes y acompañamiento musical.', NULL, '2026-06-24 22:06:58.5476+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b0222bf8-ff42-4c84-915c-430ee3638a81', 2, 'arte_expresion', 'Batería', 'Coordinación, ritmo y percusión en la batería acústica o electrónica.', NULL, '2026-06-24 22:06:58.548643+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9158949a-f660-4fe1-b7f5-151016fe18d5', 2, 'arte_expresion', 'DJ', 'Mezcla de pistas musicales, ecualización y animación en vivo.', NULL, '2026-06-24 22:06:58.54969+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2bad4300-f0ca-40e3-8308-83b1563d12f3', 2, 'arte_expresion', 'Beatmaker', 'Creación y producción de bases musicales y ritmos digitales.', NULL, '2026-06-24 22:06:58.550749+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9c763fc9-3c5f-40a1-b854-44bf90a369ac', 2, 'arte_expresion', 'Guitarra', 'Técnicas de punteo, acordes, rasgueos y afinación de la guitarra.', NULL, '2026-06-24 22:06:58.551797+00');
-INSERT INTO public.especialidades_definiciones VALUES ('54ed7d7f-0b11-41ec-94a6-31c05739720a', 2, 'arte_expresion', 'Violín', 'Postura, uso del arco y afinación en el instrumento de cuerda frotada.', NULL, '2026-06-24 22:06:58.553183+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a2bce102-6c07-41dd-a86f-5e71fcee23a7', 2, 'arte_expresion', 'Piano', 'Lectura musical, digitación y técnicas del teclado.', NULL, '2026-06-24 22:06:58.554501+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7819c265-e915-4c67-9aaf-d128004f304b', 2, 'arte_expresion', 'Flauta', 'Ejecución de flauta dulce o traversa y lectura de partituras.', NULL, '2026-06-24 22:06:58.555547+00');
-INSERT INTO public.especialidades_definiciones VALUES ('95c3250b-448b-4e30-bd27-b39390133925', 2, 'arte_expresion', 'Órgano', 'Ejecución del teclado electrónico con efectos y armonías avanzadas.', NULL, '2026-06-24 22:06:58.556551+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1c75c09f-77a8-4268-8cef-c82bcbd8ca2f', 2, 'arte_expresion', 'Idiomas', 'Aprendizaje de vocabulario y conversación en una lengua extranjera.', NULL, '2026-06-24 22:06:58.560779+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4eb33c70-8cdf-4daf-bbaf-b4f122522c7c', 2, 'arte_expresion', 'Capoeira', 'Arte marcial afrobrasileño que combina danza, acrobacias y música.', NULL, '2026-06-24 22:06:58.562746+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1234748d-a16a-4780-ad89-38be8bff9e67', 2, 'arte_expresion', 'Cultura de los Pueblos Originarios', 'Estudio de las tradiciones, lenguas e historia de las etnias indígenas chilenas.', NULL, '2026-06-24 22:06:58.564565+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e046a86a-8e22-4722-b86b-a1bf4848a8f4', 2, 'arte_expresion', 'Cultura Rapa Nui', 'Conocimiento de la historia, danzas, tallados y leyendas de Isla de Pascua.', NULL, '2026-06-24 22:06:58.566046+00');
-INSERT INTO public.especialidades_definiciones VALUES ('57dae5a6-2bf1-42d2-9070-4dc5c1f6dd5f', 2, 'arte_expresion', 'Historia Guía y Scout', 'Orígenes del movimiento, biografía de Baden-Powell e hitos en Chile.', NULL, '2026-06-24 22:06:58.567103+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8a6678fd-5e9e-49e1-a451-6b570ce83139', 2, 'arte_expresion', 'Coleccionismo', 'Clasificación, conservación e historia de objetos de colección.', NULL, '2026-06-24 22:06:58.568268+00');
-INSERT INTO public.especialidades_definiciones VALUES ('94b3e0c9-cd32-48d2-8181-3cbbc2fb1ead', 2, 'arte_expresion', 'Patrimonio', 'Estudio y conservación de monumentos, relatos e historia de tu localidad o país.', NULL, '2026-06-24 22:06:58.569587+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2458244e-384c-4d85-9c6e-a97cfcae9ffd', 2, 'arte_expresion', 'Cocina Saludable', 'Preparación de menús equilibrados, nutrición y alimentación consciente.', NULL, '2026-06-24 22:06:58.5711+00');
-INSERT INTO public.especialidades_definiciones VALUES ('37a68d56-4ea1-414a-93db-770eeece6dde', 2, 'arte_expresion', 'Literatura', 'Apreciación literaria, redacción creativa de cuentos o poesía y lectura.', NULL, '2026-06-24 22:06:58.572175+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7e70727d-8ecd-444b-8a12-1a586664be1a', 2, 'ciencia_tecnologia', 'Arqueología', 'Estudio de civilizaciones antiguas a través de la excavación y análisis de artefactos.', NULL, '2026-06-24 22:06:58.574237+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f244ef7d-b9a2-410a-bd25-c1a1b623a4a2', 2, 'ciencia_tecnologia', 'Astronomía', 'Reconocimiento de constelaciones, planetas, galaxias y fenómenos celestes.', NULL, '2026-06-24 22:06:58.575215+00');
-INSERT INTO public.especialidades_definiciones VALUES ('400dacde-a38c-48b4-860d-0739351741d4', 2, 'ciencia_tecnologia', 'Construcción', 'Principios de edificación, uso seguro de herramientas y maquetas.', NULL, '2026-06-24 22:06:58.577104+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e8477b1e-4e07-4ea3-87d2-00f221f110ea', 2, 'ciencia_tecnologia', 'Electricidad', 'Circuitos básicos, medidas de seguridad y reparaciones menores del hogar.', NULL, '2026-06-24 22:06:58.578038+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1e6085f9-a9f5-4dbc-b030-0d3ce13c5771', 2, 'ciencia_tecnologia', 'Energía Solar', 'Aprovechamiento del sol, celdas fotovoltaicas y hornos solares caseros.', NULL, '2026-06-24 22:06:58.579101+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b42bd9d3-960f-4169-bd69-065fd970ae64', 2, 'ciencia_tecnologia', 'Geología', 'Estudio de rocas, minerales, placas tectónicas y relieve terrestre.', NULL, '2026-06-24 22:06:58.580302+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8628326f-f73c-4b0c-8cf4-bbce810a7008', 2, 'ciencia_tecnologia', 'Insectos', 'Observación y clasificación de especies de insectos de tu entorno.', NULL, '2026-06-24 22:06:58.581297+00');
-INSERT INTO public.especialidades_definiciones VALUES ('47d4b1f3-78a0-4f82-bc67-f60e91ac9e51', 2, 'ciencia_tecnologia', 'Entomología', 'Estudio científico de la anatomía, comportamiento e importancia ecológica de los insectos.', NULL, '2026-06-24 22:06:58.58221+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3e4024f5-602c-45e5-8853-5c67d1641e4c', 2, 'ciencia_tecnologia', 'Mecánica', 'Funcionamiento de motores, engranajes y herramientas mecánicas.', NULL, '2026-06-24 22:06:58.583168+00');
-INSERT INTO public.especialidades_definiciones VALUES ('90869b28-4350-4b76-8d01-5f9f812e83dc', 2, 'ciencia_tecnologia', 'Automovilismo', 'Funcionamiento del automóvil, señales del tránsito y mantenimiento básico.', NULL, '2026-06-24 22:06:58.5841+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2e0c1646-4f3b-4d9a-b086-0cc1a669122b', 2, 'ciencia_tecnologia', 'Paleontología', 'Estudio de fósiles y de la vida en eras geológicas pasadas.', NULL, '2026-06-24 22:06:58.585052+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0b75823d-21d3-4419-af85-3dbdc185743b', 2, 'ciencia_tecnologia', 'Dinosaurios', 'Estudio de las especies prehistóricas de dinosaurios y sus ecosistemas.', NULL, '2026-06-24 22:06:58.586552+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c85c5227-c982-4460-badd-1507c8485a6d', 2, 'ciencia_tecnologia', 'Matemáticas', 'Resolución de acertijos matemáticos, lógica y aplicaciones numéricas cotidianas.', NULL, '2026-06-24 22:06:58.587755+00');
-INSERT INTO public.especialidades_definiciones VALUES ('10278d15-beca-4058-8cbf-c92aa79bf337', 2, 'ciencia_tecnologia', 'Computación', 'Fundamentos de hardware, software, internet seguro y ofimática.', NULL, '2026-06-24 22:06:58.588776+00');
-INSERT INTO public.especialidades_definiciones VALUES ('02efcbac-ccd3-48be-a69c-6d32658abdd8', 2, 'ciencia_tecnologia', 'Desarrollador de Contenidos', 'Creación de blogs, videos informativos o podcasts de manera ética y atractiva.', NULL, '2026-06-24 22:06:58.589939+00');
-INSERT INTO public.especialidades_definiciones VALUES ('17206951-d858-4a59-a7f1-5353d01646f3', 2, 'ciencia_tecnologia', 'Manejo de Drones', 'Pilotaje responsable de drones, aerodinámica y normativa vigente.', NULL, '2026-06-24 22:06:58.590922+00');
-INSERT INTO public.especialidades_definiciones VALUES ('66023333-171b-4936-8f5e-e687dc1c9792', 2, 'ciencia_tecnologia', 'Robótica', 'Programación y armado de robots sencillos con sensores y motores.', NULL, '2026-06-24 22:06:58.59203+00');
-INSERT INTO public.especialidades_definiciones VALUES ('aeba64e0-f962-4168-9c8a-0ee3bd0b0596', 2, 'ciencia_tecnologia', 'Videojuegos', 'Historia de los videojuegos, diseño de niveles y análisis de jugabilidad.', NULL, '2026-06-24 22:06:58.592982+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fee6e226-879c-4e56-95ed-10a46d772309', 2, 'ciencia_tecnologia', 'Gamer', 'Juego competitivo saludable, estrategia digital y juego limpio online.', NULL, '2026-06-24 22:06:58.593985+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9305d725-c4b9-451b-96e0-0f5352d76348', 2, 'espiritual', 'Mándalas', 'Diseño y coloreado de mandalas como método de concentración y meditación.', NULL, '2026-06-24 22:06:58.594987+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c318c32d-53c9-4446-9947-31d052ffffaf', 2, 'espiritual', 'Meditación', 'Técnicas de respiración, mindfulness y búsqueda del equilibrio interior.', NULL, '2026-06-24 22:06:58.595893+00');
-INSERT INTO public.especialidades_definiciones VALUES ('850a5d39-1dfb-4ae3-91fd-91a595644d41', 2, 'espiritual', 'Tradiciones de los Pueblos Originarios', 'Estudio de la espiritualidad, cosmovisión y conexión con la naturaleza de los pueblos nativos.', NULL, '2026-06-24 22:06:58.596803+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0f0678eb-7edd-432f-b1fb-78da18ce2ef5', 2, 'espiritual', 'Yoga', 'Posturas físicas, estiramientos, equilibrio y respiración consciente.', NULL, '2026-06-24 22:06:58.597687+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1ff700b3-0193-4a99-8396-25d8db93c5ff', 2, 'espiritual', 'Animación de la Fé', 'Liderazgo en oraciones, reflexiones espirituales y cantos religiosos.', NULL, '2026-06-24 22:06:58.59861+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bf8b843e-142a-4ad3-9ace-8a3a25978a0a', 2, 'servicio_comunidad', 'Compostaje', 'Transformación de residuos orgánicos en abono para huertas y plantas.', NULL, '2026-06-24 22:06:58.599632+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3efca398-d314-4221-85d6-f70ecc083c08', 2, 'servicio_comunidad', 'Reciclaje', 'Clasificación, reducción y reutilización creativa de cartón, vidrio, plásticos y metales.', NULL, '2026-06-24 22:06:58.600529+00');
-INSERT INTO public.especialidades_definiciones VALUES ('417926e5-3fc7-4599-b3d7-9fe4bde5b066', 2, 'servicio_comunidad', 'Sostenibilidad', 'Prácticas ecológicas cotidianas para reducir la huella de carbono.', NULL, '2026-06-24 22:06:58.601625+00');
-INSERT INTO public.especialidades_definiciones VALUES ('55fd7364-c768-4e56-812b-0743e0c7ba55', 2, 'servicio_comunidad', 'Apoyo en Emergencias y Desastres', 'Planes de evacuación familiar, mochilas de emergencia y primeros auxilios organizativos.', NULL, '2026-06-24 22:06:58.603068+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bd64d349-9492-4eb4-93be-6d29c7620836', 2, 'servicio_comunidad', 'Cadete bomberos', 'Conocimiento del servicio de bomberos, prevención de incendios y rescate básico.', NULL, '2026-06-24 22:06:58.604609+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c386bca5-4fbf-4d60-be2a-04eb66bbb426', 2, 'servicio_comunidad', 'Cuidado de Animales', 'Tenencia responsable, alimentación y primeros auxilios para mascotas.', NULL, '2026-06-24 22:06:58.605929+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8c1f0bda-ecb6-4e2c-8ef4-272e72c06f5a', 2, 'servicio_comunidad', 'No + Bullyng', 'Promoción del respeto, empatía y prevención del acoso escolar y digital.', NULL, '2026-06-24 22:06:58.607121+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1b8b4ca8-0745-4c3e-82f4-74094aa2410c', 2, 'servicio_comunidad', 'Emprendimiento', 'Planificación de un negocio pequeño, presupuestos y mercadeo.', NULL, '2026-06-24 22:06:58.608106+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1886df85-a1f0-4c50-9b55-593df6024d10', 2, 'servicio_comunidad', 'Lengua de Señas', 'Vocabulario básico, abecedario dactilológico y comunicación inclusiva básica.', NULL, '2026-06-24 22:06:58.609171+00');
-INSERT INTO public.especialidades_definiciones VALUES ('acb04324-0bb4-4cb7-bccc-50507a32c002', 2, 'servicio_comunidad', 'Reparaciones Domésticas', 'Mantención del hogar, pintura, gasfitería básica y carpintería.', NULL, '2026-06-24 22:06:58.61037+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f49a10b5-7d3b-494f-9e2a-8600f10650b1', 2, 'servicio_comunidad', 'Cosmética', 'Elaboración artesanal y natural de jabones, cremas y bálsamos ecológicos.', NULL, '2026-06-24 22:06:58.611453+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8261c291-d9e6-4aea-aa57-c404c5f2aa1d', 2, 'servicio_comunidad', 'Nutrición', 'Elaboración de dietas balanceadas y hábitos de vida saludables.', NULL, '2026-06-24 22:06:58.612494+00');
-INSERT INTO public.especialidades_definiciones VALUES ('19025e23-3e40-41cb-91c6-0bb1b521bc48', 2, 'servicio_comunidad', 'Prevención de Riesgos', 'Identificación de peligros en el hogar, escuela o campamento y cómo evitarlos.', NULL, '2026-06-24 22:06:58.613527+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7c389548-f155-458f-ac90-a2a9bf39f6fa', 2, 'servicio_comunidad', 'Primeros Auxilios', 'Tratamiento de heridas leves, quemaduras, vendajes y RCP básico.', NULL, '2026-06-23 07:23:22.092634+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2dd272e0-01b8-49ce-9e10-ec5ad96aa781', 2, 'aire_libre', 'Cocina', 'Cocina al aire libre con cocinilla o fogata y cuidado de alimentos.', NULL, '2026-06-24 22:06:58.559089+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b7e8f1c6-edad-4e90-8d4a-22b610d47d25', 2, 'aire_libre', 'Construcciones de Campamento', 'Uso de coligües o troncos, amarres y diseño de comedores o portadas.', NULL, '2026-06-24 22:06:58.617365+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1b6d9551-4d1b-46f5-9801-5b9175af2769', 2, 'aire_libre', 'Mínimo Impacto', 'Principios de No Dejar Rastro en excursiones y campamentos.', NULL, '2026-06-24 22:06:58.618741+00');
-INSERT INTO public.especialidades_definiciones VALUES ('48d9a3d2-9dbd-45f7-a0aa-a36c4fa1e7f8', 2, 'aire_libre', 'Nudos', 'Técnicas de cabuyería, nudos útiles y su aplicación práctica.', NULL, '2026-06-24 22:06:58.619987+00');
-INSERT INTO public.especialidades_definiciones VALUES ('678cca8b-e201-4c15-8909-d5656da88399', 2, 'aire_libre', 'Orientación', 'Lectura de mapas, uso de la brújula, GPS y orientación por astros.', NULL, '2026-06-24 22:06:58.621181+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7fbe8040-f457-4ad9-bb29-19a6cb342547', 2, 'aire_libre', 'Trekking', 'Senderismo responsable, técnicas de caminata y equipo técnico.', NULL, '2026-06-24 22:06:58.622236+00');
-INSERT INTO public.especialidades_definiciones VALUES ('07a59dd6-5c1f-4c92-a3e8-4252ff23da45', 2, 'aire_libre', 'Acecho', 'Caminar sigilosamente y camuflaje en la naturaleza para la observación.', NULL, '2026-06-24 22:06:58.623225+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9bb11167-e9ca-4223-8ceb-29ccdfdb9ba9', 2, 'aire_libre', 'Observación', 'Registro de flora, fauna y clima en bitácoras de campo.', NULL, '2026-06-24 22:06:58.624333+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c48f15f5-bf7e-4d10-9db6-343f1fa4f709', 2, 'aire_libre', 'Claves', 'Lectura y cifrado de mensajes usando clave morse, semáforo u otras.', NULL, '2026-06-24 22:06:58.62529+00');
-INSERT INTO public.especialidades_definiciones VALUES ('55d020cf-6bda-4bef-a178-fffe77a80fc2', 2, 'aire_libre', 'Pistas', 'Seguimiento de rastros naturales o artificiales en excursiones.', NULL, '2026-06-24 22:06:58.626246+00');
-INSERT INTO public.especialidades_definiciones VALUES ('4332d967-2c6b-49e2-a40d-23e7dd14fd3a', 2, 'aire_libre', 'Guía de turismo', 'Liderazgo de grupos, relatos históricos y guiado por rutas locales.', NULL, '2026-06-24 22:06:58.627275+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8024309d-4553-427f-aae2-d2894e1cd2b7', 2, 'aire_libre', 'Woodcraft', 'Talla en madera, artesanías de campamento y uso seguro de cuchillo.', NULL, '2026-06-24 22:06:58.630242+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cc2052fb-1f24-405c-aa90-19538db0c7e2', 3, 'deportes', 'Surf', 'Práctica de deslizamiento sobre olas usando una tabla, equilibrio y conocimiento del mar.', NULL, '2026-06-24 22:06:58.631223+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1a6404ac-84e5-4ef6-9d50-930296750614', 3, 'deportes', 'Preparación Física', 'Entrenamiento integral para mejorar la fuerza, resistencia y salud corporal.', NULL, '2026-06-24 22:06:58.632123+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c7bbece6-9cc8-4cc0-b5a6-e37b1eacd898', 3, 'deportes', 'Crossfit', 'Entrenamiento de alta intensidad con movimientos funcionales variados.', NULL, '2026-06-24 22:06:58.633051+00');
-INSERT INTO public.especialidades_definiciones VALUES ('38b491ac-9f0b-4d54-be90-8eeafded73dc', 3, 'deportes', 'Canotaje', 'Navegación en canoa enfocada en la propulsión y técnicas de remo.', NULL, '2026-06-24 22:06:58.634135+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1c2190f3-c31a-400b-936f-19d81570d13c', 3, 'deportes', 'Kayak', 'Desplazamiento en kayak, técnicas de paleo y seguridad en el agua.', NULL, '2026-06-24 22:06:58.635178+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f70b1d46-203e-44b8-b636-6e6e00e8381f', 3, 'deportes', 'Parkour', 'Disciplina de superación de obstáculos urbanos o naturales usando el cuerpo.', NULL, '2026-06-24 22:06:58.636436+00');
-INSERT INTO public.especialidades_definiciones VALUES ('db6c3433-6978-4113-968b-fb7f33c44c62', 3, 'deportes', 'Skate', 'Uso de la patineta, trucos, equilibrio y medidas de seguridad.', NULL, '2026-06-24 22:06:58.637546+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7457fe56-f408-4828-90d7-b0087591a78f', 3, 'deportes', 'Mountain bike', 'Ciclismo en terrenos montañosos, descenso y superación de obstáculos.', NULL, '2026-06-24 22:06:58.639478+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a705c4be-888b-4db2-b90c-b65df7f03cd1', 3, 'deportes', 'Natación', 'Técnicas de nado, estilos, resistencia y salvamento acuático.', NULL, '2026-06-24 22:06:58.640429+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ead84bb1-c434-4712-8b40-a77e52c26991', 3, 'deportes', 'Patinaje', 'Desplazamiento sobre patines en línea o tradicionales y equilibrio.', NULL, '2026-06-24 22:06:58.641341+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cbb82ec0-b8d1-417b-baff-b0c53e37c205', 3, 'deportes', 'Artes marciales', 'Práctica de defensa personal, disciplina, autocontrol y respeto.', NULL, '2026-06-24 22:06:58.643341+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7b9f54ba-257c-4158-b632-a71ae0ed8da3', 3, 'deportes', 'Basketball', 'Fundamentos tácticos, dribling, pases y lanzamientos en equipo.', NULL, '2026-06-24 22:06:58.644521+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c3e27a58-edea-4e8d-a6a0-9ccdfdaed177', 3, 'deportes', 'Boxeo', 'Técnicas de golpeo, defensa, esquiva y acondicionamiento físico del pugilismo.', NULL, '2026-06-24 22:06:58.645772+00');
-INSERT INTO public.especialidades_definiciones VALUES ('be6b9603-5c0f-4aa9-b883-f48de0dc8961', 3, 'deportes', 'Lucha', 'Técnicas de derribo, control y sumisión en disciplinas de combate.', NULL, '2026-06-24 22:06:58.646985+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0cf15ab7-526e-4955-8074-aae459c749bf', 3, 'deportes', 'Fútbol', 'Tácticas, dominio del balón y trabajo en equipo sobre la cancha.', NULL, '2026-06-24 22:06:58.648276+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5026a353-e365-4923-b59b-d7f59be54e11', 3, 'deportes', 'Handball', 'Pases, tiros a portería y juego colectivo con las manos.', NULL, '2026-06-24 22:06:58.649292+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ae7c5e87-5dbe-4683-898e-04aa73778622', 3, 'deportes', 'Escalada', 'Ascenso en roca o muro artificial, uso de arnés, cuerdas y seguridad.', NULL, '2026-06-24 22:06:58.651384+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b6fe737f-c649-47a7-a250-95249a8d6156', 3, 'deportes', 'Descenso', 'Técnicas de rápel y descenso controlado en laderas u obstáculos.', NULL, '2026-06-24 22:06:58.652622+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7982050c-752d-47a5-8a56-c1765598c3cb', 3, 'deportes', 'Tenis', 'Técnicas de raqueta, saques, golpes y reglas del juego en cancha.', NULL, '2026-06-24 22:06:58.653944+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ef99e0a3-cd43-4cfe-8646-e84aebb64265', 3, 'deportes', 'Pádel', 'Juego de palas, rebotes en paredes y dinámica de dobles.', NULL, '2026-06-24 22:06:58.654966+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fa172a05-1d9e-4328-8781-998391bf88c6', 3, 'deportes', 'Tenis de Mesa', 'Reflejos, golpes con efecto y agilidad mental con la paleta.', NULL, '2026-06-24 22:06:58.655987+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c26154bd-cde8-47f8-aa7d-3b71186a4e24', 3, 'deportes', 'Rugby', 'Tácticas de juego, pases hacia atrás, tackles y espíritu de equipo.', NULL, '2026-06-24 22:06:58.65693+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e9502b63-31e4-439b-b04b-bc5c7c97644e', 3, 'deportes', 'Vóleibol', 'Saques, recepciones, voleos, remates y juego en red.', NULL, '2026-06-24 22:06:58.657865+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3133fcb1-b332-4b30-8ce8-0545cdbf20c3', 3, 'deportes', 'Ajedrez', 'Estrategia, táctica, aperturas y desarrollo del pensamiento lógico.', NULL, '2026-06-24 22:06:58.658776+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c2527d2c-2954-43e4-9f5f-93741ca3fd03', 3, 'deportes', 'Juegos de Cartas', 'Estrategias, reglas y socialización mediante juegos de naipes.', NULL, '2026-06-24 22:06:58.659678+00');
-INSERT INTO public.especialidades_definiciones VALUES ('26e16a8c-fd5b-43d8-82c4-1632fedd70ca', 3, 'deportes', 'Cubos Rubik', 'Algoritmos, velocidad y resolución del rompecabezas tridimensional.', NULL, '2026-06-24 22:06:58.660623+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1b6b91a0-f67c-417e-9b1e-7bbf38e503dc', 3, 'deportes', 'Juego de Pañolines', 'Juegos tradicionales scouts de agilidad, estrategia y trabajo en equipo.', NULL, '2026-06-24 22:06:58.661846+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e081305f-8c78-422d-ac2b-233e50cf07de', 3, 'arte_expresion', 'Artesanía', 'Creación de piezas decorativas o utilitarias con técnicas manuales y materiales diversos.', NULL, '2026-06-24 22:06:58.663217+00');
-INSERT INTO public.especialidades_definiciones VALUES ('16668e90-af3d-4a07-90f7-5ef05121877a', 3, 'arte_expresion', 'Baile', 'Expresión corporal a través de ritmos modernos y populares.', NULL, '2026-06-24 22:06:58.664216+00');
-INSERT INTO public.especialidades_definiciones VALUES ('463a81bd-2391-468c-b3da-c10f1b9fbf93', 3, 'arte_expresion', 'Coreografías', 'Creación y dirección de rutinas de baile coordinadas en grupo.', NULL, '2026-06-24 22:06:58.666725+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c14fc8ba-560a-4936-91b0-42b8a93ce4e6', 3, 'arte_expresion', 'Intérprete', 'Ejecución vocal o instrumental de piezas musicales de diversos autores.', NULL, '2026-06-24 22:06:58.669608+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1db82023-5515-43de-a733-73b15d8b7cf5', 3, 'arte_expresion', 'MC', 'Habilidades de animación, rima, improvisación y dominio del escenario.', NULL, '2026-06-24 22:06:58.670995+00');
-INSERT INTO public.especialidades_definiciones VALUES ('63f4931a-d7b5-4b1f-82fb-3d432f35d9d4', 3, 'arte_expresion', 'Freestyle', 'Rap e improvisación lírica sobre bases rítmicas al instante.', NULL, '2026-06-24 22:06:58.672101+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8e5e97ad-6565-4fa6-9ee1-b8931b336559', 3, 'arte_expresion', 'Circo', 'Técnicas de malabarismo, equilibrio, acrobacias y artes escénicas afines.', NULL, '2026-06-24 22:06:58.673233+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1d75b83a-31bb-4b6d-a9ca-7b7ccdc4b4e0', 3, 'arte_expresion', 'Diseño', 'Fundamentos visuales, maquetación y comunicación gráfica creativa.', NULL, '2026-06-24 22:06:58.674473+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7bad1a22-1f4d-447b-8431-b8bdb6f1b078', 3, 'arte_expresion', 'Dibujo', 'Técnicas de trazo, perspectiva, sombras y boceteado.', NULL, '2026-06-24 22:06:58.675667+00');
-INSERT INTO public.especialidades_definiciones VALUES ('60a7e840-b8ae-4507-bdf5-8d25bf5c7277', 3, 'arte_expresion', 'Comics', 'Creación de historias ilustradas mediante viñetas y narrativa secuencial.', NULL, '2026-06-24 22:06:58.676878+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1edeb8c7-561d-4db1-bdab-4ae3c79d0f1f', 3, 'arte_expresion', 'Manga', 'Estilo de dibujo japonés, entintado y narrativa visual característica.', NULL, '2026-06-24 22:06:58.677969+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8cea832e-8587-4840-b809-9cfb09ac2432', 3, 'arte_expresion', 'Animé', 'Estudio del arte de la animación japonesa, diseño de personajes y animación.', NULL, '2026-06-24 22:06:58.679124+00');
-INSERT INTO public.especialidades_definiciones VALUES ('be94fa1a-751f-4768-a3ec-ac4abc4c06c0', 3, 'arte_expresion', 'Interpretación', 'Actuación teatral o dramática encarnando personajes con voz y cuerpo.', NULL, '2026-06-24 22:06:58.680271+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c0444140-fc0d-427b-871a-52e486e5841d', 3, 'arte_expresion', 'Cosplay', 'Diseño y confección de disfraces representando personajes de ficción.', NULL, '2026-06-24 22:06:58.681502+00');
-INSERT INTO public.especialidades_definiciones VALUES ('690fae67-eb61-45ab-bf38-c0de867863d3', 3, 'arte_expresion', 'Cuentacuentos', 'Narración oral de historias de manera expresiva y cautivadora.', NULL, '2026-06-24 22:06:58.682827+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6b5d6949-1c49-405e-95b5-4ae493d991ac', 3, 'arte_expresion', 'Escultura', 'Moldeado en arcilla, madera u otros materiales para crear formas tridimensionales.', NULL, '2026-06-24 22:06:58.68396+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f388b12e-0c12-4704-bee6-767ebae5aa5f', 3, 'arte_expresion', 'Fotografía', 'Uso de cámara, encuadre, iluminación y edición de imágenes.', NULL, '2026-06-24 22:06:58.685255+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0a9eff9e-3edc-457e-a62a-73668129e9f4', 3, 'arte_expresion', 'Globoflexia', 'Creación de figuras creativas mediante el inflado y torsión de globos.', NULL, '2026-06-24 22:06:58.687108+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1abc80da-a454-4302-b305-bcf2b991196e', 3, 'arte_expresion', 'Lettering', 'Como caligrafía artística o escritura dibujada creativamente a mano.', NULL, '2026-06-24 22:06:58.688845+00');
-INSERT INTO public.especialidades_definiciones VALUES ('c8c2abee-168a-4b81-84b6-ae84247a2e28', 3, 'arte_expresion', 'Magia', 'Ilusionismo, trucos con cartas u objetos y entretenimiento escénico.', NULL, '2026-06-24 22:06:58.690291+00');
-INSERT INTO public.especialidades_definiciones VALUES ('872c761c-f145-4389-9e27-f29200e3b337', 3, 'arte_expresion', 'Malabarismo', 'Manipulación coordinada de múltiples objetos en el aire.', NULL, '2026-06-24 22:06:58.691438+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f4785992-e4f7-4050-8aad-03ca77bc37b8', 3, 'arte_expresion', 'Mimo', 'Teatro gestual, lenguaje corporal e historias sin palabras.', NULL, '2026-06-24 22:06:58.692563+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3fa985d7-131d-4f2a-8c4e-1dd026aba228', 3, 'arte_expresion', 'Origami', 'Creación de figuras mediante el plegado de papel sin usar tijeras ni pegamento.', NULL, '2026-06-24 22:06:58.693651+00');
-INSERT INTO public.especialidades_definiciones VALUES ('be8837de-b00f-4a6c-9984-5c8704426ae3', 3, 'arte_expresion', 'Pintura', 'Uso del color, pinceles y diversas técnicas sobre lienzo o papel.', NULL, '2026-06-24 22:06:58.694741+00');
-INSERT INTO public.especialidades_definiciones VALUES ('32f0895a-fdb2-47ed-9b2d-8adba9d08f38', 3, 'arte_expresion', 'Actuación', 'Técnicas de actuación para cine, televisión o artes representativas.', NULL, '2026-06-24 22:06:58.69696+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6296b29e-c935-4e50-be98-738b0596ccc9', 3, 'arte_expresion', 'Tejido', 'Confección de prendas o accesorios usando agujas, crochet o telares.', NULL, '2026-06-24 22:06:58.697986+00');
-INSERT INTO public.especialidades_definiciones VALUES ('33a23a9e-c3b6-48f4-8c63-d8ef3451af55', 3, 'arte_expresion', 'Bordado', 'Decoración de telas mediante costuras con hilos de colores a mano.', NULL, '2026-06-24 22:06:58.699+00');
-INSERT INTO public.especialidades_definiciones VALUES ('872d85c1-f2f8-4d41-bcfb-f315f21a2cf4', 3, 'arte_expresion', 'Vestuario', 'Diseño y selección de prendas de vestir para representaciones o uso temático.', NULL, '2026-06-24 22:06:58.699999+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ab17a298-4cbc-447c-84ad-b4b66b4d12fa', 3, 'arte_expresion', 'Confección', 'Corte, costura y armado de prendas textiles a partir de patrones.', NULL, '2026-06-24 22:06:58.700981+00');
-INSERT INTO public.especialidades_definiciones VALUES ('42a5360d-42ad-4284-b31b-6efc0ab4f722', 3, 'arte_expresion', 'Armónica', 'Técnicas de respiración y ejecución del instrumento de viento metal.', NULL, '2026-06-24 22:06:58.702067+00');
-INSERT INTO public.especialidades_definiciones VALUES ('1a7069a8-4a46-4cec-a305-6253880b4598', 3, 'arte_expresion', 'Bajo', 'Estudio del bajo eléctrico, ritmos, acordes y acompañamiento musical.', NULL, '2026-06-24 22:06:58.703488+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e8f62d89-2420-4572-a858-56307edc94c3', 3, 'arte_expresion', 'Batería', 'Coordinación, ritmo y percusión en la batería acústica o electrónica.', NULL, '2026-06-24 22:06:58.704669+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2bae7b2b-3072-493e-a5c9-b041cff4935c', 3, 'arte_expresion', 'DJ', 'Mezcla de pistas musicales, ecualización y animación en vivo.', NULL, '2026-06-24 22:06:58.705752+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b030cfa9-0828-464c-8c84-84145fc22267', 3, 'arte_expresion', 'Beatmaker', 'Creación y producción de bases musicales y ritmos digitales.', NULL, '2026-06-24 22:06:58.706764+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2e051026-ba10-4f7c-a23c-ca7d63e090ac', 3, 'arte_expresion', 'Guitarra', 'Técnicas de punteo, acordes, rasgueos y afinación de la guitarra.', NULL, '2026-06-24 22:06:58.707722+00');
-INSERT INTO public.especialidades_definiciones VALUES ('08deef9a-4334-4d4b-8d7c-2483e03593a9', 3, 'arte_expresion', 'Violín', 'Postura, uso del arco y afinación en el instrumento de cuerda frotada.', NULL, '2026-06-24 22:06:58.708693+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bf07c278-2b24-4809-8d3a-8a459ed526e8', 3, 'arte_expresion', 'Piano', 'Lectura musical, digitación y técnicas del teclado.', NULL, '2026-06-24 22:06:58.709648+00');
-INSERT INTO public.especialidades_definiciones VALUES ('66332850-19ba-4138-b878-81b5936693c4', 3, 'arte_expresion', 'Flauta', 'Ejecución de flauta dulce o traversa y lectura de partituras.', NULL, '2026-06-24 22:06:58.710652+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6b2fc0b4-825c-4d46-b8a1-fb6c3619305f', 3, 'arte_expresion', 'Órgano', 'Ejecución del teclado electrónico con efectos y armonías avanzadas.', NULL, '2026-06-24 22:06:58.711617+00');
-INSERT INTO public.especialidades_definiciones VALUES ('df5691d6-b655-42c6-aa29-b3681d878af7', 3, 'arte_expresion', 'Corneta', 'Toques oficiales scouts y uso de la corneta o bugle.', NULL, '2026-06-24 22:06:58.712609+00');
-INSERT INTO public.especialidades_definiciones VALUES ('11818d88-7cd7-430c-950c-758827d8a236', 3, 'arte_expresion', 'Idiomas', 'Aprendizaje de vocabulario y conversación en una lengua extranjera.', NULL, '2026-06-24 22:06:58.714656+00');
-INSERT INTO public.especialidades_definiciones VALUES ('31143fbf-2c3e-4b6a-ac3d-bba09b22f30a', 3, 'arte_expresion', 'Capoeira', 'Arte marcial afrobrasileño que combina danza, acrobacias y música.', NULL, '2026-06-24 22:06:58.715606+00');
-INSERT INTO public.especialidades_definiciones VALUES ('081c6414-0354-4490-9e0b-6be8ad6ac2ae', 3, 'arte_expresion', 'Cultura de los Pueblos Originarios', 'Estudio de las tradiciones, lenguas e historia de las etnias indígenas chilenas.', NULL, '2026-06-24 22:06:58.716579+00');
-INSERT INTO public.especialidades_definiciones VALUES ('41eed946-f154-4cbb-a9d1-42d759f18735', 3, 'arte_expresion', 'Cultura Rapa Nui', 'Conocimiento de la historia, danzas, tallados y leyendas de Isla de Pascua.', NULL, '2026-06-24 22:06:58.717588+00');
-INSERT INTO public.especialidades_definiciones VALUES ('224f4821-c8a4-402e-b0b5-7b111ade8a9e', 3, 'arte_expresion', 'Historia Guía y Scout', 'Orígenes del movimiento, biografía de Baden-Powell e hitos en Chile.', NULL, '2026-06-24 22:06:58.718793+00');
-INSERT INTO public.especialidades_definiciones VALUES ('cc400c8c-3d90-45a7-b92f-76b9ed314bd8', 3, 'arte_expresion', 'Coleccionismo', 'Clasificación, conservación e historia de objetos de colección.', NULL, '2026-06-24 22:06:58.720245+00');
-INSERT INTO public.especialidades_definiciones VALUES ('75f970ce-9efb-4f50-b8d6-1ba9935e46a8', 3, 'arte_expresion', 'Patrimonio', 'Estudio y conservación de monumentos, relatos e historia de tu localidad o país.', NULL, '2026-06-24 22:06:58.721672+00');
-INSERT INTO public.especialidades_definiciones VALUES ('43f8d114-6c91-47fe-a422-b729e9403f31', 3, 'arte_expresion', 'Cocina Saludable', 'Preparación de menús equilibrados, nutrición y alimentación consciente.', NULL, '2026-06-24 22:06:58.723006+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d62f95c3-0e28-42be-9ba4-54cd7d36f365', 3, 'arte_expresion', 'Literatura', 'Apreciación literaria, redacción creativa de cuentos o poesía y lectura.', NULL, '2026-06-24 22:06:58.724329+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e06e4242-c767-4f9f-b9f8-70dd2afbb0ee', 3, 'arte_expresion', 'Repostería', 'Preparación de postres, masas dulces, pastelería y técnicas de horneado.', NULL, '2026-06-23 07:23:22.095449+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9a478f51-24e1-4401-aff8-c7da73adf61d', 3, 'ciencia_tecnologia', 'Arqueología', 'Estudio de civilizaciones antiguas a través de la excavación y análisis de artefactos.', NULL, '2026-06-24 22:06:58.726645+00');
-INSERT INTO public.especialidades_definiciones VALUES ('070eaec8-3b9d-46c4-b0c0-20f4b0ff20db', 3, 'ciencia_tecnologia', 'Astronomía', 'Reconocimiento de constelaciones, planetas, galaxias y fenómenos celestes.', NULL, '2026-06-24 22:06:58.727879+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5950d466-1a64-4bb7-be26-6e0593dc4fe6', 3, 'ciencia_tecnologia', 'Construcción', 'Principios de edificación, uso seguro de herramientas y maquetas.', NULL, '2026-06-24 22:06:58.73057+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a6eba16e-4c0e-4b1f-94f4-04a216647dea', 3, 'ciencia_tecnologia', 'Electricidad', 'Circuitos básicos, medidas de seguridad y reparaciones menores del hogar.', NULL, '2026-06-24 22:06:58.73224+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5ea554e0-cbbf-4b80-b942-298f5a70615f', 3, 'ciencia_tecnologia', 'Energía Solar', 'Aprovechamiento del sol, celdas fotovoltaicas y hornos solares caseros.', NULL, '2026-06-24 22:06:58.733303+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0dde6938-6935-43aa-9c0f-6c08a575f639', 3, 'ciencia_tecnologia', 'Geología', 'Estudio de rocas, minerales, placas tectónicas y relieve terrestre.', NULL, '2026-06-24 22:06:58.734415+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8cf9e32e-850f-4a89-a902-5d944d3ab595', 3, 'ciencia_tecnologia', 'Insectos', 'Observación y clasificación de especies de insectos de tu entorno.', NULL, '2026-06-24 22:06:58.735545+00');
-INSERT INTO public.especialidades_definiciones VALUES ('54c61476-3bfc-4538-867d-e4f6cca2d061', 3, 'ciencia_tecnologia', 'Entomología', 'Estudio científico de la anatomía, comportamiento e importancia ecológica de los insectos.', NULL, '2026-06-24 22:06:58.736952+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a2b73f5f-3798-4e40-819d-c5630309554f', 3, 'ciencia_tecnologia', 'Mecánica', 'Funcionamiento de motores, engranajes y herramientas mecánicas.', NULL, '2026-06-24 22:06:58.73801+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0b37478d-fb9d-4ca9-9833-1212572d48dc', 3, 'ciencia_tecnologia', 'Automovilismo', 'Funcionamiento del automóvil, señales del tránsito y mantenimiento básico.', NULL, '2026-06-24 22:06:58.739076+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d43f8a13-bbd9-4756-8be3-be813e31a94f', 3, 'ciencia_tecnologia', 'Paleontología', 'Estudio de fósiles y de la vida en eras geológicas pasadas.', NULL, '2026-06-24 22:06:58.74005+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3b9f5426-9f08-47b1-ac0e-f3f9000e346b', 3, 'ciencia_tecnologia', 'Dinosaurios', 'Estudio de las especies prehistóricas de dinosaurios y sus ecosistemas.', NULL, '2026-06-24 22:06:58.740982+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d4fba0c0-e3f0-4732-af7b-734813d17565', 3, 'ciencia_tecnologia', 'Matemáticas', 'Resolución de acertijos matemáticos, lógica y aplicaciones numéricas cotidianas.', NULL, '2026-06-24 22:06:58.741936+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9155bcb0-8a7f-40ca-93f8-f73bee61a577', 3, 'ciencia_tecnologia', 'Computación', 'Fundamentos de hardware, software, internet seguro y ofimática.', NULL, '2026-06-24 22:06:58.742887+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0c3f700c-3801-4533-b749-b336cb8eb43c', 3, 'ciencia_tecnologia', 'Desarrollador de Contenidos', 'Creación de blogs, videos informativos o podcasts de manera ética y atractiva.', NULL, '2026-06-24 22:06:58.743905+00');
-INSERT INTO public.especialidades_definiciones VALUES ('6b8c53ae-190a-458a-8aff-6b379a900ecd', 3, 'ciencia_tecnologia', 'Manejo de Drones', 'Pilotaje responsable de drones, aerodinámica y normativa vigente.', NULL, '2026-06-24 22:06:58.744905+00');
-INSERT INTO public.especialidades_definiciones VALUES ('44800768-3844-4f15-be42-da59b81133eb', 3, 'ciencia_tecnologia', 'Robótica', 'Programación y armado de robots sencillos con sensores y motores.', NULL, '2026-06-24 22:06:58.74585+00');
-INSERT INTO public.especialidades_definiciones VALUES ('9c52d5f9-5f10-40ee-9b99-d9ccca13eb30', 3, 'ciencia_tecnologia', 'Videojuegos', 'Historia de los videojuegos, diseño de niveles y análisis de jugabilidad.', NULL, '2026-06-24 22:06:58.74693+00');
-INSERT INTO public.especialidades_definiciones VALUES ('b842d047-2f34-4b0b-aee9-2c7b5d60a14d', 3, 'ciencia_tecnologia', 'Gamer', 'Juego competitivo saludable, estrategia digital y juego limpio online.', NULL, '2026-06-24 22:06:58.747893+00');
-INSERT INTO public.especialidades_definiciones VALUES ('53cc349a-0a62-449a-8913-4fcc0adbc7cb', 3, 'espiritual', 'Mándalas', 'Diseño y coloreado de mandalas como método de concentración y meditación.', NULL, '2026-06-24 22:06:58.748843+00');
-INSERT INTO public.especialidades_definiciones VALUES ('f906871a-359b-44c9-a617-ed9a1743ff13', 3, 'espiritual', 'Meditación', 'Técnicas de respiración, mindfulness y búsqueda del equilibrio interior.', NULL, '2026-06-24 22:06:58.74979+00');
-INSERT INTO public.especialidades_definiciones VALUES ('ba699708-80b4-4219-abff-477620505ae1', 3, 'espiritual', 'Tradiciones de los Pueblos Originarios', 'Estudio de la espiritualidad, cosmovisión y conexión con la naturaleza de los pueblos nativos.', NULL, '2026-06-24 22:06:58.750806+00');
-INSERT INTO public.especialidades_definiciones VALUES ('65ebb2f2-5d27-476c-8841-8ca96ff9bd9f', 3, 'espiritual', 'Yoga', 'Posturas físicas, estiramientos, equilibrio y respiración consciente.', NULL, '2026-06-24 22:06:58.752113+00');
-INSERT INTO public.especialidades_definiciones VALUES ('5ecdcf5c-7055-4b30-ae25-77e7e6eb02a2', 3, 'espiritual', 'Animación de la Fé', 'Liderazgo en oraciones, reflexiones espirituales y cantos religiosos.', NULL, '2026-06-24 22:06:58.753472+00');
-INSERT INTO public.especialidades_definiciones VALUES ('afa1f632-255d-488e-9c41-019f2251b91b', 3, 'servicio_comunidad', 'Compostaje', 'Transformación de residuos orgánicos en abono para huertas y plantas.', NULL, '2026-06-24 22:06:58.75459+00');
-INSERT INTO public.especialidades_definiciones VALUES ('7d97001f-d0e3-4850-94d9-3dadfde6dc14', 3, 'servicio_comunidad', 'Reciclaje', 'Clasificación, reducción y reutilización creativa de cartón, vidrio, plásticos y metales.', NULL, '2026-06-24 22:06:58.755679+00');
-INSERT INTO public.especialidades_definiciones VALUES ('777b7c81-fe3a-44fa-a3f9-9663b8231900', 3, 'servicio_comunidad', 'Sostenibilidad', 'Prácticas ecológicas cotidianas para reducir la huella de carbono.', NULL, '2026-06-24 22:06:58.75671+00');
-INSERT INTO public.especialidades_definiciones VALUES ('d77cfcf8-e153-4bd1-a868-16d2d1d9a0b1', 3, 'servicio_comunidad', 'Apoyo en Emergencias y Desastres', 'Planes de evacuación familiar, mochilas de emergencia y primeros auxilios organizativos.', NULL, '2026-06-24 22:06:58.757672+00');
-INSERT INTO public.especialidades_definiciones VALUES ('0f0aad48-cc02-407f-af74-e724197a400a', 3, 'servicio_comunidad', 'Cadete bomberos', 'Conocimiento del servicio de bomberos, prevención de incendios y rescate básico.', NULL, '2026-06-24 22:06:58.758688+00');
-INSERT INTO public.especialidades_definiciones VALUES ('702d7b86-0362-4d62-af2e-85da01f1c3f3', 3, 'servicio_comunidad', 'Cuidado de Animales', 'Tenencia responsable, alimentación y primeros auxilios para mascotas.', NULL, '2026-06-24 22:06:58.759687+00');
-INSERT INTO public.especialidades_definiciones VALUES ('50b49e93-df61-4c54-a3de-83370b37c989', 3, 'servicio_comunidad', 'No + Bullyng', 'Promoción del respeto, empatía y prevención del acoso escolar y digital.', NULL, '2026-06-24 22:06:58.760656+00');
-INSERT INTO public.especialidades_definiciones VALUES ('336a1315-e556-4989-b2de-63dfc2e1ece5', 3, 'servicio_comunidad', 'Emprendimiento', 'Planificación de un negocio pequeño, presupuestos y mercadeo.', NULL, '2026-06-24 22:06:58.761712+00');
-INSERT INTO public.especialidades_definiciones VALUES ('518c1f75-6d54-43e7-bdeb-f889d924adca', 3, 'servicio_comunidad', 'Lengua de Señas', 'Vocabulario básico, abecedario dactilológico y comunicación inclusiva básica.', NULL, '2026-06-24 22:06:58.763086+00');
-INSERT INTO public.especialidades_definiciones VALUES ('8ef1a056-c7c2-4717-9a2b-97b073f7804f', 3, 'servicio_comunidad', 'Reparaciones Domésticas', 'Mantención del hogar, pintura, gasfitería básica y carpintería.', NULL, '2026-06-24 22:06:58.764238+00');
-INSERT INTO public.especialidades_definiciones VALUES ('40d33173-681d-4cf9-a5ef-34d8d8af4612', 3, 'servicio_comunidad', 'Cosmética', 'Elaboración artesanal y natural de jabones, cremas y bálsamos ecológicos.', NULL, '2026-06-24 22:06:58.765245+00');
-INSERT INTO public.especialidades_definiciones VALUES ('e5f4349a-5dca-4ec3-add3-7137cbd739d0', 3, 'servicio_comunidad', 'Nutrición', 'Elaboración de dietas balanceadas y hábitos de vida saludables.', NULL, '2026-06-24 22:06:58.766332+00');
-INSERT INTO public.especialidades_definiciones VALUES ('09c34b85-ad50-41c1-8d60-b3fa002e37b3', 3, 'servicio_comunidad', 'Prevención de Riesgos', 'Identificación de peligros en el hogar, escuela o campamento y cómo evitarlos.', NULL, '2026-06-24 22:06:58.767712+00');
-INSERT INTO public.especialidades_definiciones VALUES ('3ca4de6f-6b3d-46a9-a98d-c8bd3b86dbdb', 3, 'aire_libre', 'Construcciones de Campamento', 'Uso de coligües o troncos, amarres y diseño de comedores o portadas.', NULL, '2026-06-24 22:06:58.772162+00');
-INSERT INTO public.especialidades_definiciones VALUES ('12d70bb3-4f32-43c0-8a7e-ebcd87512b1f', 3, 'aire_libre', 'Mínimo Impacto', 'Principios de No Dejar Rastro en excursiones y campamentos.', NULL, '2026-06-24 22:06:58.773203+00');
-INSERT INTO public.especialidades_definiciones VALUES ('90f3f7f2-b27b-4caf-bc94-ee16044f547a', 3, 'aire_libre', 'Nudos', 'Técnicas de cabuyería, nudos útiles y su aplicación práctica.', NULL, '2026-06-24 22:06:58.774179+00');
-INSERT INTO public.especialidades_definiciones VALUES ('bd8718ae-31b0-4249-9c00-bdb356e44c89', 3, 'aire_libre', 'Orientación', 'Lectura de mapas, uso de la brújula, GPS y orientación por astros.', NULL, '2026-06-24 22:06:58.775685+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2757efd2-a856-4427-8b42-2c3b1521df3f', 3, 'aire_libre', 'Trekking', 'Senderismo responsable, técnicas de caminata y equipo técnico.', NULL, '2026-06-24 22:06:58.777259+00');
-INSERT INTO public.especialidades_definiciones VALUES ('76818217-dec8-4855-b1fd-463d5a8f5dfd', 3, 'aire_libre', 'Acecho', 'Caminar sigilosamente y camuflaje en la naturaleza para la observación.', NULL, '2026-06-24 22:06:58.778983+00');
-INSERT INTO public.especialidades_definiciones VALUES ('fa4daa50-7fe9-4c9b-8241-0b804eb84ac5', 3, 'aire_libre', 'Observación', 'Registro de flora, fauna y clima en bitácoras de campo.', NULL, '2026-06-24 22:06:58.78066+00');
-INSERT INTO public.especialidades_definiciones VALUES ('59b281c6-0cd2-455f-b712-29b147a81e2b', 3, 'aire_libre', 'Claves', 'Lectura y cifrado de mensajes usando clave morse, semáforo u otras.', NULL, '2026-06-24 22:06:58.781712+00');
-INSERT INTO public.especialidades_definiciones VALUES ('a40ffb83-bde8-4f9c-9d55-06b6e82167a9', 3, 'aire_libre', 'Pistas', 'Seguimiento de rastros naturales o artificiales en excursiones.', NULL, '2026-06-24 22:06:58.782734+00');
-INSERT INTO public.especialidades_definiciones VALUES ('94ec91d0-a359-40bc-bb63-b86159627433', 3, 'aire_libre', 'Guía de turismo', 'Liderazgo de grupos, relatos históricos y guiado por rutas locales.', NULL, '2026-06-24 22:06:58.783731+00');
-INSERT INTO public.especialidades_definiciones VALUES ('01e24a3a-3504-4ead-9fbf-fe6ce90d5201', 3, 'aire_libre', 'Cocina', 'Cocina al aire libre con cocinilla o fogata y cuidado de alimentos.', NULL, '2026-06-24 22:06:58.713694+00');
-INSERT INTO public.especialidades_definiciones VALUES ('2e739df9-056c-41bc-b5a1-2d909f94257d', 3, 'aire_libre', 'Woodcraft', 'Talla en madera, artesanías de campamento y uso seguro de cuchillo.', NULL, '2026-06-24 22:06:58.787364+00');
-
+INSERT INTO public.especialidades_definiciones VALUES ('a626ad2f-8cbb-4dae-90b6-a48df3ad23b9', NULL, 'aire_libre', 'Acecho', 'Caminar sigilosamente y camuflaje en la naturaleza para la observación.', NULL, '2026-06-24 22:06:58.459506+00');
+INSERT INTO public.especialidades_definiciones VALUES ('fe89f021-71d7-405d-b792-3c093e41a20d', NULL, 'arte_expresion', 'Actuación', 'Técnicas de actuación para cine, televisión o artes representativas.', NULL, '2026-06-24 22:06:58.3696+00');
+INSERT INTO public.especialidades_definiciones VALUES ('9cbe3ac1-c6c6-46d1-8f8f-87072000f2d9', NULL, 'deportes', 'Ajedrez', 'Estrategia, táctica, aperturas y desarrollo del pensamiento lógico.', NULL, '2026-06-24 22:06:58.331363+00');
+INSERT INTO public.especialidades_definiciones VALUES ('369b86ad-8db2-4b26-871b-bafc3c746d59', NULL, 'arte_expresion', 'Alfarería', 'Técnicas de modelado, secado y horneado de arcilla.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('c78034ac-76cd-485b-8e03-0407fc998c51', NULL, 'espiritual', 'Animación de la Fe', 'Acompañamiento en oraciones, reflexión e historias de fe.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('aeda009a-7604-428d-aba4-81ba584cd9f2', NULL, 'espiritual', 'Animación de la Fé', 'Liderazgo en oraciones, reflexiones espirituales y cantos religiosos.', NULL, '2026-06-24 22:06:58.433662+00');
+INSERT INTO public.especialidades_definiciones VALUES ('f940d804-5605-43f5-a973-676999e02a57', NULL, 'arte_expresion', 'Animé', 'Estudio del arte de la animación japonesa, diseño de personajes y animación.', NULL, '2026-06-24 22:06:58.352187+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d354c792-15fe-4534-b4d6-d5cabffb20d7', NULL, 'servicio_comunidad', 'Apoyo en Emergencias y Desastres', 'Planes de evacuación familiar, mochilas de emergencia y primeros auxilios organizativos.', NULL, '2026-06-24 22:06:58.439923+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7e8ab871-a308-4a75-9797-c436587e8207', NULL, 'arte_expresion', 'Armónica', 'Técnicas de respiración y ejecución del instrumento de viento metal.', NULL, '2026-06-24 22:06:58.375913+00');
+INSERT INTO public.especialidades_definiciones VALUES ('94d4c2bf-2f36-4ad2-bfe2-4684183b0c0f', NULL, 'ciencia_tecnologia', 'Arqueología', 'Estudio de civilizaciones antiguas a través de la excavación y análisis de artefactos.', NULL, '2026-06-24 22:06:58.404945+00');
+INSERT INTO public.especialidades_definiciones VALUES ('3157136b-2513-45d0-aa61-e81bf7261c01', NULL, 'arte_expresion', 'Artesanía', 'Creación de piezas decorativas o utilitarias con técnicas manuales y materiales diversos.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('47df494d-96f7-4d4d-b696-886b4a21e18a', NULL, 'deportes', 'Artes marciales', 'Práctica de defensa personal, disciplina, autocontrol y respeto.', NULL, '2026-06-24 22:06:58.313345+00');
+INSERT INTO public.especialidades_definiciones VALUES ('96b5f3e4-009d-46e1-bbe9-521b6064a31b', NULL, 'ciencia_tecnologia', 'Astronomía', 'Reconocimiento de constelaciones, planetas, galaxias y fenómenos celestes.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7f77af5c-082f-4fd9-a9e2-f3a6e17982a7', NULL, 'deportes', 'Atletismo', 'Práctica de carreras, saltos y lanzamientos competitivos o recreativos.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('db561750-3f6b-4faa-9ac5-e49339e2a351', NULL, 'ciencia_tecnologia', 'Automovilismo', 'Funcionamiento del automóvil, señales del tránsito y mantenimiento básico.', NULL, '2026-06-24 22:06:58.417275+00');
+INSERT INTO public.especialidades_definiciones VALUES ('41e1acf3-edc5-45d4-81e3-b737a9d73f8c', NULL, 'arte_expresion', 'Baile', 'Expresión corporal a través de ritmos modernos y populares.', NULL, '2026-06-24 22:06:58.338238+00');
+INSERT INTO public.especialidades_definiciones VALUES ('f2d46d15-4224-413b-ac91-0603f2cb13e5', NULL, 'arte_expresion', 'Bajo', 'Estudio del bajo eléctrico, ritmos, acordes y acompañamiento musical.', NULL, '2026-06-24 22:06:58.377099+00');
+INSERT INTO public.especialidades_definiciones VALUES ('2bd8f43f-e419-411c-8dd5-2686afde7bb3', NULL, 'deportes', 'Basketball', 'Fundamentos tácticos, dribling, pases y lanzamientos en equipo.', NULL, '2026-06-24 22:06:58.314438+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7665e545-8603-4169-b1dd-521ffb490739', NULL, 'arte_expresion', 'Batería', 'Coordinación, ritmo y percusión en la batería acústica o electrónica.', NULL, '2026-06-24 22:06:58.378191+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7e872d33-88dc-4b2d-be5f-e9413bb5eab8', NULL, 'arte_expresion', 'Beatmaker', 'Creación y producción de bases musicales y ritmos digitales.', NULL, '2026-06-24 22:06:58.380368+00');
+INSERT INTO public.especialidades_definiciones VALUES ('8e44537f-2c4a-4b30-9fe1-4ae20728c96d', NULL, 'arte_expresion', 'Bordado', 'Decoración de telas mediante costuras con hilos de colores a mano.', NULL, '2026-06-24 22:06:58.37229+00');
+INSERT INTO public.especialidades_definiciones VALUES ('fd9e0748-c871-4095-bc14-8c8a4555c1e7', NULL, 'ciencia_tecnologia', 'Botánica', 'Clasificación y estudio de la flora local, hierbas medicinales y árboles.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('f2d76098-1011-4c27-9008-c352b73fa63c', NULL, 'deportes', 'Boxeo', 'Técnicas de golpeo, defensa, esquiva y acondicionamiento físico del pugilismo.', NULL, '2026-06-24 22:06:58.315671+00');
+INSERT INTO public.especialidades_definiciones VALUES ('48af01d8-b90d-4c0f-9c17-b3e4006f8c4e', NULL, 'servicio_comunidad', 'Bullying', 'Campañas preventivas de ciberacoso y sana convivencia.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('ff0e8e43-7b84-49b2-9a31-e624c671c534', NULL, 'servicio_comunidad', 'Cadete bomberos', 'Conocimiento del servicio de bomberos, prevención de incendios y rescate básico.', NULL, '2026-06-24 22:06:58.441077+00');
+INSERT INTO public.especialidades_definiciones VALUES ('e1539e32-632a-4e3a-8818-c4e08c3ac079', NULL, 'aire_libre', 'Campismo', 'Técnicas de campamento, instalación de carpas y organización de mochila.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7f57826e-d52a-439b-b453-a71f6fe441f3', NULL, 'deportes', 'Canotaje', 'Navegación en canoa enfocada en la propulsión y técnicas de remo.', NULL, '2026-06-24 22:06:58.301863+00');
+INSERT INTO public.especialidades_definiciones VALUES ('6b326b6e-4ff5-495b-9940-c0bec45a5304', NULL, 'arte_expresion', 'Canto', 'Técnicas de respiración, afinación y expresión vocal.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('b30f6021-6d83-49be-ba8b-47268e4fc8ea', NULL, 'arte_expresion', 'Capoeira', 'Arte marcial afrobrasileño que combina danza, acrobacias y música.', NULL, '2026-06-24 22:06:58.393255+00');
+INSERT INTO public.especialidades_definiciones VALUES ('f122b5c1-bf94-4d4d-81eb-94fc3e64339b', NULL, 'ciencia_tecnologia', 'Carpintería', 'Uso seguro de serrucho, cepillo y uniones de madera.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7cb1d20d-1f84-4a57-a6c2-7c605d280bea', NULL, 'ciencia_tecnologia', 'Cartografía', 'Dibujo de croquis topográficos, escalas y altimetrías.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('a9ec19d7-2122-46c3-a95f-96f553ea2e44', NULL, 'deportes', 'Ciclismo', 'Técnicas de pedaleo, mantenimiento de la bicicleta y rutas seguras.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('ee0143d5-16b8-4a32-8bb1-7eac70a3edcd', NULL, 'arte_expresion', 'Cine', 'Fotografía cinematográfica, edición de video o guiones scouts.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('01ccdc00-1a45-4e78-b438-9586cac0d970', NULL, 'arte_expresion', 'Circo', 'Técnicas de malabarismo, equilibrio, acrobacias y artes escénicas afines.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('59e22a4c-38f7-43cc-b579-5d51e0e5e901', NULL, 'servicio_comunidad', 'Civismo', 'Participación democrática, juntas vecinales y derechos ciudadanos.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('39904d88-438d-46a3-953e-8927c46cd78a', NULL, 'aire_libre', 'Claves', 'Lectura y cifrado de mensajes usando clave morse, semáforo u otras.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('84bd5946-5c8c-4042-b94f-2ace0c682e20', NULL, 'aire_libre', 'Cocina', 'Cocina al aire libre con cocinilla o fogata y cuidado de alimentos.', NULL, '2026-06-24 22:06:58.390275+00');
+INSERT INTO public.especialidades_definiciones VALUES ('4001ff40-9b47-4231-9d82-69130c71c957', NULL, 'arte_expresion', 'Cocina Saludable', 'Preparación de menús equilibrados, nutrición y alimentación consciente.', NULL, '2026-06-24 22:06:58.400858+00');
+INSERT INTO public.especialidades_definiciones VALUES ('97ede858-eaa9-48ae-9c09-c56434ae74b9', NULL, 'arte_expresion', 'Coleccionismo', 'Clasificación, conservación e historia de objetos de colección.', NULL, '2026-06-24 22:06:58.398526+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d360220a-e965-42ff-9c30-52016090a3ab', NULL, 'arte_expresion', 'Comics', 'Creación de historias ilustradas mediante viñetas y narrativa secuencial.', NULL, '2026-06-24 22:06:58.350069+00');
+INSERT INTO public.especialidades_definiciones VALUES ('509d9396-8abe-4ebe-a1eb-9c3046e045ca', NULL, 'servicio_comunidad', 'Compostaje', 'Transformación de residuos orgánicos en abono para huertas y plantas.', NULL, '2026-06-24 22:06:58.434884+00');
+INSERT INTO public.especialidades_definiciones VALUES ('f9c9f520-386f-4931-bc90-7e05017fd8f9', NULL, 'ciencia_tecnologia', 'Computación', 'Fundamentos de hardware, software, internet seguro y ofimática.', NULL, '2026-06-24 22:06:58.422484+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7d2061c4-5fa2-4a36-8ebb-84e3e792a296', NULL, 'arte_expresion', 'Confección', 'Corte, costura y armado de prendas textiles a partir de patrones.', NULL, '2026-06-24 22:06:58.374654+00');
+INSERT INTO public.especialidades_definiciones VALUES ('63b75834-2822-4047-b3eb-fcdd3a0ac1f3', NULL, 'ciencia_tecnologia', 'Construcción', 'Principios de edificación, uso seguro de herramientas y maquetas.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('28e06ce3-fa27-4d08-a225-c8536384be69', NULL, 'aire_libre', 'Construcciones de Campamento', 'Uso de coligües o troncos, amarres y diseño de comedores o portadas.', NULL, '2026-06-24 22:06:58.454385+00');
+INSERT INTO public.especialidades_definiciones VALUES ('1633b9ed-48de-4c67-b359-4b78daad95cf', NULL, 'arte_expresion', 'Coreografías', 'Creación y dirección de rutinas de baile coordinadas en grupo.', NULL, '2026-06-24 22:06:58.340388+00');
+INSERT INTO public.especialidades_definiciones VALUES ('cd6ff57e-d94d-4d53-9802-f1d9950cb26d', NULL, 'arte_expresion', 'Corneta', 'Toques oficiales scouts y uso de la corneta o bugle.', NULL, '2026-06-24 22:06:58.388926+00');
+INSERT INTO public.especialidades_definiciones VALUES ('ea72f4d4-0a48-46a7-8ae1-5dfb52dc101c', NULL, 'servicio_comunidad', 'Cosmética', 'Elaboración artesanal y natural de jabones, cremas y bálsamos ecológicos.', NULL, '2026-06-24 22:06:58.448629+00');
+INSERT INTO public.especialidades_definiciones VALUES ('a43e38aa-805c-4aac-9c94-43c6acfe50f1', NULL, 'arte_expresion', 'Cosplay', 'Diseño y confección de disfraces representando personajes de ficción.', NULL, '2026-06-24 22:06:58.354627+00');
+INSERT INTO public.especialidades_definiciones VALUES ('56b4a50b-75bc-4cc4-8b98-7e21de58af9e', NULL, 'deportes', 'Crossfit', 'Entrenamiento de alta intensidad con movimientos funcionales variados.', NULL, '2026-06-24 22:06:58.300393+00');
+INSERT INTO public.especialidades_definiciones VALUES ('8c54f8b5-7991-45f7-a874-e2e479694ea5', NULL, 'deportes', 'Cubos Rubik', 'Algoritmos, velocidad y resolución del rompecabezas tridimensional.', NULL, '2026-06-24 22:06:58.334467+00');
+INSERT INTO public.especialidades_definiciones VALUES ('8d2b64c9-3e56-4041-b187-a354bed8b408', NULL, 'arte_expresion', 'Cuentacuentos', 'Narración oral de historias de manera expresiva y cautivadora.', NULL, '2026-06-24 22:06:58.355641+00');
+INSERT INTO public.especialidades_definiciones VALUES ('f0903e0b-c089-43d1-bf1e-2ec8a6a09433', NULL, 'servicio_comunidad', 'Cuidado de Animales', 'Tenencia responsable, alimentación y primeros auxilios para mascotas.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('ecca302d-3595-4d1e-81fd-94d72eaa525f', NULL, 'arte_expresion', 'Cultura de los Pueblos Originarios', 'Estudio de las tradiciones, lenguas e historia de las etnias indígenas chilenas.', NULL, '2026-06-24 22:06:58.394751+00');
+INSERT INTO public.especialidades_definiciones VALUES ('844151d7-321e-4f0b-ab6e-80cd3db2f0a3', NULL, 'arte_expresion', 'Cultura Rapa Nui', 'Conocimiento de la historia, danzas, tallados y leyendas de Isla de Pascua.', NULL, '2026-06-24 22:06:58.396068+00');
+INSERT INTO public.especialidades_definiciones VALUES ('4699f3bc-c517-4985-8313-a7ad8b1a8dd6', NULL, 'arte_expresion', 'Danza', 'Estudio y ejecución de danzas folclóricas, clásicas o contemporáneas.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d8d0c4bc-9887-4779-9f9b-853de378c1ea', NULL, 'ciencia_tecnologia', 'Desarrollador de Contenidos', 'Creación de blogs, videos informativos o podcasts de manera ética y atractiva.', NULL, '2026-06-24 22:06:58.423614+00');
+INSERT INTO public.especialidades_definiciones VALUES ('23e69254-a93c-48c7-b1e8-4be43699031d', NULL, 'deportes', 'Descenso', 'Técnicas de rápel y descenso controlado en laderas u obstáculos.', NULL, '2026-06-24 22:06:58.323374+00');
+INSERT INTO public.especialidades_definiciones VALUES ('ba93f985-90d7-48e7-824e-3e728aed92d0', NULL, 'arte_expresion', 'Dibujo', 'Técnicas de trazo, perspectiva, sombras y boceteado.', NULL, '2026-06-24 22:06:58.348999+00');
+INSERT INTO public.especialidades_definiciones VALUES ('84f60b23-8680-40d9-842a-9a242ec1acb4', NULL, 'ciencia_tecnologia', 'Dinosaurios', 'Estudio de las especies prehistóricas de dinosaurios y sus ecosistemas.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('0b192dfa-78b7-4ab9-8b59-8505c0107579', NULL, 'arte_expresion', 'Diseño', 'Fundamentos visuales, maquetación y comunicación gráfica creativa.', NULL, '2026-06-24 22:06:58.347755+00');
+INSERT INTO public.especialidades_definiciones VALUES ('a5fbb4a1-5fd9-494e-9c63-29026b099821', NULL, 'arte_expresion', 'DJ', 'Mezcla de pistas musicales, ecualización y animación en vivo.', NULL, '2026-06-24 22:06:58.379291+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7799ca83-7998-4c6c-81d1-5e92b50a65f7', NULL, 'ciencia_tecnologia', 'Drones', 'Pilotaje seguro de cuadricópteros y conocimiento aerodinámico.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('cc0d23ba-35ec-4c71-8146-779f0040bfca', NULL, 'ciencia_tecnologia', 'Electricidad', 'Circuitos básicos, medidas de seguridad y reparaciones menores del hogar.', NULL, '2026-06-24 22:06:58.410068+00');
+INSERT INTO public.especialidades_definiciones VALUES ('2876fb18-613d-4d6c-88ca-f8cd90ff178c', NULL, 'ciencia_tecnologia', 'Electrónica', 'Soldadura, armado de circuitos y componentes electrónicos basicos.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('eb2101cd-aec5-46d9-bc1b-074fb46cffc1', NULL, 'servicio_comunidad', 'Emprendimiento', 'Planificación de un negocio pequeño, presupuestos y mercadeo.', NULL, '2026-06-24 22:06:58.444565+00');
+INSERT INTO public.especialidades_definiciones VALUES ('89bc283a-b7e6-4a84-a06a-d0cd2aaf5436', NULL, 'ciencia_tecnologia', 'Energía Solar', 'Aprovechamiento del sol, celdas fotovoltaicas y hornos solares caseros.', NULL, '2026-06-24 22:06:58.411582+00');
+INSERT INTO public.especialidades_definiciones VALUES ('3113f6af-4be0-4aea-888e-f57be85589e0', NULL, 'ciencia_tecnologia', 'Entomología', 'Estudio científico de la anatomía, comportamiento e importancia ecológica de los insectos.', NULL, '2026-06-24 22:06:58.415074+00');
+INSERT INTO public.especialidades_definiciones VALUES ('05fe1828-7979-4147-aa15-7c0f2c2c94d1', NULL, 'deportes', 'Escalada', 'Ascenso en roca o muro artificial, uso de arnés, cuerdas y seguridad.', NULL, '2026-06-24 22:06:58.322027+00');
+INSERT INTO public.especialidades_definiciones VALUES ('26cafeb8-4da0-4636-a626-f2461cb2816b', NULL, 'arte_expresion', 'Escultura', 'Moldeado en arcilla, madera u otros materiales para crear formas tridimensionales.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7da3609b-eb56-42f7-b26e-0b7ffe78ede4', NULL, 'arte_expresion', 'Flauta', 'Ejecución de flauta dulce o traversa y lectura de partituras.', NULL, '2026-06-24 22:06:58.385738+00');
+INSERT INTO public.especialidades_definiciones VALUES ('43aa8734-6601-400a-ae6b-410dad09bebd', NULL, 'arte_expresion', 'Fotografía', 'Uso de cámara, encuadre, iluminación y edición de imágenes.', NULL, '2026-06-24 22:06:58.35765+00');
+INSERT INTO public.especialidades_definiciones VALUES ('00f139aa-e4fc-4a8c-b05a-aeaa2bedc8d7', NULL, 'arte_expresion', 'Freestyle', 'Rap e improvisación lírica sobre bases rítmicas al instante.', NULL, '2026-06-24 22:06:58.345046+00');
+INSERT INTO public.especialidades_definiciones VALUES ('944635d1-2a64-4304-86b1-0d9d56c1e2eb', NULL, 'deportes', 'Fútbol', 'Tácticas, dominio del balón y trabajo en equipo sobre la cancha.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('73c763d5-dc92-452b-a7a2-2a2b6baa856e', NULL, 'ciencia_tecnologia', 'Gamer', 'Juego competitivo saludable, estrategia digital y juego limpio online.', NULL, '2026-06-24 22:06:58.428123+00');
+INSERT INTO public.especialidades_definiciones VALUES ('2bd8ebc0-6715-4dc6-a65f-f08b32c1b10e', NULL, 'ciencia_tecnologia', 'Geología', 'Estudio de rocas, minerales, placas tectónicas y relieve terrestre.', NULL, '2026-06-24 22:06:58.412716+00');
+INSERT INTO public.especialidades_definiciones VALUES ('678ad83f-fab8-4fb7-a421-f7e10ca9e755', NULL, 'arte_expresion', 'Globoflexia', 'Creación de figuras creativas mediante el inflado y torsión de globos.', NULL, '2026-06-24 22:06:58.358833+00');
+INSERT INTO public.especialidades_definiciones VALUES ('4b81d06c-113f-4271-aa32-61bdbb15c9b1', NULL, 'aire_libre', 'Guía de turismo', 'Liderazgo de grupos, relatos históricos y guiado por rutas locales.', NULL, '2026-06-24 22:06:58.464695+00');
+INSERT INTO public.especialidades_definiciones VALUES ('e749a023-7589-45d2-a8f2-10db7b1f4fe2', NULL, 'arte_expresion', 'Guitarra', 'Técnicas de punteo, acordes, rasgueos y afinación de la guitarra.', NULL, '2026-06-24 22:06:58.381531+00');
+INSERT INTO public.especialidades_definiciones VALUES ('60ec83e3-651c-4033-96b6-3f6f093f2072', NULL, 'deportes', 'Handball', 'Pases, tiros a portería y juego colectivo con las manos.', NULL, '2026-06-24 22:06:58.319197+00');
+INSERT INTO public.especialidades_definiciones VALUES ('cf79a0ff-d318-47b3-83f9-584fc1af9784', NULL, 'servicio_comunidad', 'Hermandad Mundial', 'Lazos con grupos internacionales y proyectos del programa scout mundial.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('4ba60cd2-c83a-4d4a-89af-c0c62ff00b2d', NULL, 'arte_expresion', 'Historia Guía y Scout', 'Orígenes del movimiento, biografía de Baden-Powell e hitos en Chile.', NULL, '2026-06-24 22:06:58.397295+00');
+INSERT INTO public.especialidades_definiciones VALUES ('90d605ab-95b2-4df8-b0e3-06068cf75eb3', NULL, 'arte_expresion', 'Idiomas', 'Aprendizaje de vocabulario y conversación en una lengua extranjera.', NULL, '2026-06-24 22:06:58.391806+00');
+INSERT INTO public.especialidades_definiciones VALUES ('6a51f40a-cd30-4290-a0a2-9d1ea7e9137b', NULL, 'ciencia_tecnologia', 'Insectos', 'Observación y clasificación de especies de insectos de tu entorno.', NULL, '2026-06-24 22:06:58.413863+00');
+INSERT INTO public.especialidades_definiciones VALUES ('31e0b7ad-17d6-42c0-ad2a-066a0537d559', NULL, 'arte_expresion', 'Interpretación', 'Actuación teatral o dramática encarnando personajes con voz y cuerpo.', NULL, '2026-06-24 22:06:58.353514+00');
+INSERT INTO public.especialidades_definiciones VALUES ('31cca5b0-f50c-4994-a821-4f51525fad01', NULL, 'arte_expresion', 'Intérprete', 'Ejecución vocal o instrumental de piezas musicales de diversos autores.', NULL, '2026-06-24 22:06:58.342436+00');
+INSERT INTO public.especialidades_definiciones VALUES ('92141a89-16cf-47f9-b423-c98e3ae8196a', NULL, 'deportes', 'Juego de Pañolines', 'Juegos tradicionales scouts de agilidad, estrategia y trabajo en equipo.', NULL, '2026-06-24 22:06:58.335687+00');
+INSERT INTO public.especialidades_definiciones VALUES ('594a5a40-8a7d-4ecd-9407-9ddb14cce874', NULL, 'deportes', 'Juegos de Cartas', 'Estrategias, reglas y socialización mediante juegos de naipes.', NULL, '2026-06-24 22:06:58.332813+00');
+INSERT INTO public.especialidades_definiciones VALUES ('541b4160-f773-4430-9f11-cd2eecff80b3', NULL, 'deportes', 'Kayak', 'Desplazamiento en kayak, técnicas de paleo y seguridad en el agua.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('bb7627d3-220b-4779-b5e3-e056eb6e5e7b', NULL, 'servicio_comunidad', 'Lengua de Señas', 'Vocabulario básico, abecedario dactilológico y comunicación inclusiva básica.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('6f181bd5-4272-498b-818b-d4e67d89ccdc', NULL, 'arte_expresion', 'Lettering', 'Como caligrafía artística o escritura dibujada creativamente a mano.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('2add8198-08bb-4eb5-8a32-9c293bd391c3', NULL, 'arte_expresion', 'Literatura', 'Apreciación literaria, redacción creativa de cuentos o poesía y lectura.', NULL, '2026-06-24 22:06:58.402054+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d9dfc100-0db0-47d9-ad06-b4e3568dafff', NULL, 'deportes', 'Lucha', 'Técnicas de derribo, control y sumisión en disciplinas de combate.', NULL, '2026-06-24 22:06:58.316661+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d1e6b61b-5f05-4498-8799-590533bcfc2c', NULL, 'arte_expresion', 'Magia', 'Ilusionismo, trucos con cartas u objetos y entretenimiento escénico.', NULL, '2026-06-24 22:06:58.361886+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5829d9be-37f4-4f24-bd3b-dd206e8bb4b7', NULL, 'arte_expresion', 'Malabarismo', 'Manipulación coordinada de múltiples objetos en el aire.', NULL, '2026-06-24 22:06:58.363198+00');
+INSERT INTO public.especialidades_definiciones VALUES ('c7a58058-8210-4662-8e65-b7fbe2e2ece9', NULL, 'espiritual', 'Mandalas', 'Pintura y diseño geométrico enfocado en la relajación.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('1382a130-4db9-41f4-8c6b-f314af01ea36', NULL, 'espiritual', 'Mándalas', 'Diseño y coloreado de mandalas como método de concentración y meditación.', NULL, '2026-06-24 22:06:58.429193+00');
+INSERT INTO public.especialidades_definiciones VALUES ('91ae594f-5702-4c63-a545-8966f33e3e2c', NULL, 'ciencia_tecnologia', 'Manejo de Drones', 'Pilotaje responsable de drones, aerodinámica y normativa vigente.', NULL, '2026-06-24 22:06:58.424761+00');
+INSERT INTO public.especialidades_definiciones VALUES ('41bc0380-bee5-4898-b8e5-3782f69bc615', NULL, 'arte_expresion', 'Manga', 'Estilo de dibujo japonés, entintado y narrativa visual característica.', NULL, '2026-06-24 22:06:58.351107+00');
+INSERT INTO public.especialidades_definiciones VALUES ('08f30313-b58e-4722-b778-c64b9b34f209', NULL, 'ciencia_tecnologia', 'Matemáticas', 'Resolución de acertijos matemáticos, lógica y aplicaciones numéricas cotidianas.', NULL, '2026-06-24 22:06:58.421303+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5162dd43-d824-4d54-85d8-9454260d7e86', NULL, 'arte_expresion', 'MC', 'Habilidades de animación, rima, improvisación y dominio del escenario.', NULL, '2026-06-24 22:06:58.343648+00');
+INSERT INTO public.especialidades_definiciones VALUES ('58234580-f910-49bd-8fcb-3020760e10de', NULL, 'ciencia_tecnologia', 'Mecánica', 'Funcionamiento de motores, engranajes y herramientas mecánicas.', NULL, '2026-06-24 22:06:58.416182+00');
+INSERT INTO public.especialidades_definiciones VALUES ('c6e8b71a-5913-4253-a399-dc6b97dd20f6', NULL, 'espiritual', 'Meditación', 'Técnicas de respiración, mindfulness y búsqueda del equilibrio interior.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('f6ac4f6e-cb82-4c97-a651-78b09ecb5e31', NULL, 'arte_expresion', 'Mimo', 'Teatro gestual, lenguaje corporal e historias sin palabras.', NULL, '2026-06-24 22:06:58.364625+00');
+INSERT INTO public.especialidades_definiciones VALUES ('dfc65f0b-111b-43d5-8048-812007b7b984', NULL, 'aire_libre', 'Mínimo Impacto', 'Principios de No Dejar Rastro en excursiones y campamentos.', NULL, '2026-06-24 22:06:58.455511+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5e31f855-5bc1-43f5-ae46-b47024d813f8', NULL, 'arte_expresion', 'Modelismo', 'Maquetación e impresión 3D a escala de objetos o campamentos.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('3d731af4-94fb-4a54-8136-c0e184901610', NULL, 'deportes', 'Montañismo', 'Técnicas de marcha en montaña, aclimatación y respeto por la altura.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5dac1d6a-d009-47b3-9a76-dfc23b36dbac', NULL, 'deportes', 'Mountain bike', 'Ciclismo en terrenos montañosos, descenso y superación de obstáculos.', NULL, '2026-06-24 22:06:58.309112+00');
+INSERT INTO public.especialidades_definiciones VALUES ('3bdd6803-c170-43bc-a520-1cddd5398b86', NULL, 'arte_expresion', 'Música', 'Aprende a tocar un instrumento o a entonar canciones del grupo.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('ca330e64-e88c-4fef-b381-e5f4a51077c8', NULL, 'deportes', 'Natación', 'Técnicas de nado, estilos, resistencia y salvamento acuático.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('69323986-06ce-4c3c-9d2c-141cdaab802c', NULL, 'servicio_comunidad', 'No + Bullyng', 'Promoción del respeto, empatía y prevención del acoso escolar y digital.', NULL, '2026-06-24 22:06:58.443203+00');
+INSERT INTO public.especialidades_definiciones VALUES ('a34a821f-7ce8-47e5-8df4-8918709e3a6e', NULL, 'servicio_comunidad', 'No Dejar Rastro', 'Principios éticos de mínimo impacto ecológico al aire libre.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d565b12c-65a2-4ecc-9d97-0e33bbc9a3be', NULL, 'aire_libre', 'Nudos', 'Técnicas de cabuyería, nudos útiles y su aplicación práctica.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5bf473ec-3b0f-4255-a20b-776015044ae7', NULL, 'servicio_comunidad', 'Nutrición', 'Elaboración de dietas balanceadas y hábitos de vida saludables.', NULL, '2026-06-24 22:06:58.449584+00');
+INSERT INTO public.especialidades_definiciones VALUES ('06cf1c74-ae49-4b9b-9aa5-9afc74b42446', NULL, 'aire_libre', 'Observación', 'Registro de flora, fauna y clima en bitácoras de campo.', NULL, '2026-06-24 22:06:58.460807+00');
+INSERT INTO public.especialidades_definiciones VALUES ('44f065e7-9ac0-4703-bc4e-5bc5c2490970', NULL, 'arte_expresion', 'Órgano', 'Ejecución del teclado electrónico con efectos y armonías avanzadas.', NULL, '2026-06-24 22:06:58.387484+00');
+INSERT INTO public.especialidades_definiciones VALUES ('537ff805-1c98-4f03-8439-df02b479e4cb', NULL, 'aire_libre', 'Orientación', 'Lectura de mapas, uso de la brújula, GPS y orientación por astros.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d3da0e97-14f6-46d7-a51d-8aa0e25ffaed', NULL, 'deportes', 'Orientación Terrestre', 'Lectura de brújula militar, azimut y navegación en terreno.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('2192a771-bc14-4e54-a4cc-2e4542bea6d9', NULL, 'arte_expresion', 'Origami', 'Creación de figuras mediante el plegado de papel sin usar tijeras ni pegamento.', NULL, '2026-06-24 22:06:58.366043+00');
+INSERT INTO public.especialidades_definiciones VALUES ('2e9971c7-e8b9-4fd5-b8d6-76a7ca466bc2', NULL, 'deportes', 'Pádel', 'Juego de palas, rebotes en paredes y dinámica de dobles.', NULL, '2026-06-24 22:06:58.32593+00');
+INSERT INTO public.especialidades_definiciones VALUES ('9a730e81-4160-47ff-8054-f597cd57534c', NULL, 'ciencia_tecnologia', 'Paleontología', 'Estudio de fósiles y de la vida en eras geológicas pasadas.', NULL, '2026-06-24 22:06:58.418414+00');
+INSERT INTO public.especialidades_definiciones VALUES ('c3413654-7b83-433c-94e3-88722cf1c478', NULL, 'deportes', 'Parkour', 'Disciplina de superación de obstáculos urbanos o naturales usando el cuerpo.', NULL, '2026-06-24 22:06:58.305245+00');
+INSERT INTO public.especialidades_definiciones VALUES ('74f64324-dc02-4b9c-8378-8a58431a2049', NULL, 'deportes', 'Patinaje', 'Desplazamiento sobre patines en línea o tradicionales y equilibrio.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5f9eeb81-2473-4ce7-8545-c68a1c8453ce', NULL, 'arte_expresion', 'Patrimonio', 'Estudio y conservación de monumentos, relatos e historia de tu localidad o país.', NULL, '2026-06-24 22:06:58.399633+00');
+INSERT INTO public.especialidades_definiciones VALUES ('31a7fb31-b3b6-4eab-ba30-9f1cd3e60acf', NULL, 'arte_expresion', 'Piano', 'Lectura musical, digitación y técnicas del teclado.', NULL, '2026-06-24 22:06:58.384319+00');
+INSERT INTO public.especialidades_definiciones VALUES ('e7508eaf-c181-48e9-9916-cedccf1d3735', NULL, 'arte_expresion', 'Pintura', 'Uso del color, pinceles y diversas técnicas sobre lienzo o papel.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('fa8e306b-08b5-434c-a93a-0890d1e18920', NULL, 'aire_libre', 'Pionerismo', 'Grandes amarres, diseño estructural de puentes o torres con troncos.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('b4307394-4f12-4bb5-a752-445f1dbfc34d', NULL, 'aire_libre', 'Pistas', 'Seguimiento de rastros naturales o artificiales en excursiones.', NULL, '2026-06-24 22:06:58.463509+00');
+INSERT INTO public.especialidades_definiciones VALUES ('cbf0169f-d1b5-45b5-b160-8036d337d625', NULL, 'deportes', 'Preparación Física', 'Entrenamiento integral para mejorar la fuerza, resistencia y salud corporal.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5625e270-d5c4-4113-b5d3-5c2c13d4cbf0', NULL, 'servicio_comunidad', 'Prevención de Riesgos', 'Identificación de peligros en el hogar, escuela o campamento y cómo evitarlos.', NULL, '2026-06-24 22:06:58.450539+00');
+INSERT INTO public.especialidades_definiciones VALUES ('89243d95-2824-46c1-9753-537f533f67f9', NULL, 'servicio_comunidad', 'Primeros Auxilios', 'Tratamiento de heridas leves, quemaduras, vendajes y RCP básico.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('46e33af8-1ffb-49f8-b2e7-d60439495eab', NULL, 'ciencia_tecnologia', 'Química', 'Experimentos caseros y comprensión de reacciones básicas.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('8880f185-7e5f-43cd-854e-58910f1243b6', NULL, 'servicio_comunidad', 'Reciclaje', 'Clasificación, reducción y reutilización creativa de cartón, vidrio, plásticos y metales.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('ba4aab22-a5bc-41a8-8833-14c2565b03fb', NULL, 'ciencia_tecnologia', 'Reparaciones', 'Taller de electricidad, plomería o reparaciones domésticas.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('a6e68376-288d-4226-84a5-bfa98e278065', NULL, 'servicio_comunidad', 'Reparaciones Domésticas', 'Mantención del hogar, pintura, gasfitería básica y carpintería.', NULL, '2026-06-24 22:06:58.447336+00');
+INSERT INTO public.especialidades_definiciones VALUES ('c44aba31-09cf-4c85-96c5-7e8b23fd3f3d', NULL, 'arte_expresion', 'Repostería', 'Preparación de postres, masas dulces, pastelería y técnicas de horneado.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('46b965da-0a31-47e3-ae93-9500981fa8a3', NULL, 'ciencia_tecnologia', 'Robótica', 'Programación y armado de robots sencillos con sensores y motores.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('5ee9bfad-cdb6-495c-a15f-87e66e67cb56', NULL, 'deportes', 'Rugby', 'Tácticas de juego, pases hacia atrás, tackles y espíritu de equipo.', NULL, '2026-06-24 22:06:58.328415+00');
+INSERT INTO public.especialidades_definiciones VALUES ('921fe863-6dea-4c20-9457-68b79163968e', NULL, 'deportes', 'Skate', 'Uso de la patineta, trucos, equilibrio y medidas de seguridad.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7ae36140-d19d-4118-be2d-4d24bc160e59', NULL, 'servicio_comunidad', 'Socorrismo', 'Rescate en agua, zonas de riesgo o evacuaciones planificadas.', NULL, '2026-06-23 07:23:22.092634+00');
+INSERT INTO public.especialidades_definiciones VALUES ('48857abb-48f0-4b80-861f-9fc3578dddf9', NULL, 'servicio_comunidad', 'Sostenibilidad', 'Prácticas ecológicas cotidianas para reducir la huella de carbono.', NULL, '2026-06-24 22:06:58.438406+00');
+INSERT INTO public.especialidades_definiciones VALUES ('6377e920-d2e6-4ba4-9580-7f80fbd2cb46', NULL, 'aire_libre', 'Supervivencia', 'Técnicas básicas para conseguir agua, refugio improvisado y fuego controlado.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('489671ea-06e7-4688-beb5-a567dc1a688e', NULL, 'deportes', 'Surf', 'Práctica de deslizamiento sobre olas usando una tabla, equilibrio y conocimiento del mar.', NULL, '2026-06-24 22:06:58.294986+00');
+INSERT INTO public.especialidades_definiciones VALUES ('8f1f0822-d9bc-46c5-ad85-a73e996a343c', NULL, 'arte_expresion', 'Teatro', 'Montaje escénico, dirección, expresión dramática y puesta en escena.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('d83be77d-7459-4e23-8a70-bb042107ad7f', NULL, 'arte_expresion', 'Tejido', 'Confección de prendas o accesorios usando agujas, crochet o telares.', NULL, '2026-06-24 22:06:58.371121+00');
+INSERT INTO public.especialidades_definiciones VALUES ('a50119e8-9500-4059-a11f-75585174e2e8', NULL, 'deportes', 'Tenis', 'Técnicas de raqueta, saques, golpes y reglas del juego en cancha.', NULL, '2026-06-24 22:06:58.324715+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7283f65d-7dd6-463b-abb4-e4b72a6d4b0a', NULL, 'deportes', 'Tenis de Mesa', 'Reflejos, golpes con efecto y agilidad mental con la paleta.', NULL, '2026-06-24 22:06:58.327317+00');
+INSERT INTO public.especialidades_definiciones VALUES ('a4295cfb-91cb-4d17-be82-05bd7c2d55bd', NULL, 'espiritual', 'Tradiciones de los Pueblos Originarios', 'Estudio de la espiritualidad, cosmovisión y conexión con la naturaleza de los pueblos nativos.', NULL, '2026-06-24 22:06:58.431432+00');
+INSERT INTO public.especialidades_definiciones VALUES ('901121b7-5d00-4499-85c7-70a3b4af2db6', NULL, 'espiritual', 'Tradiciones Indígenas', 'Conocimiento de cosmovisiones y respeto por pueblos originarios.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('03a3da96-65c1-4fda-b151-f288a492cb2a', NULL, 'aire_libre', 'Trekking', 'Senderismo responsable, técnicas de caminata y equipo técnico.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('8093fb9a-f526-4021-ae92-06599ce39594', NULL, 'arte_expresion', 'Vestuario', 'Diseño y selección de prendas de vestir para representaciones o uso temático.', NULL, '2026-06-24 22:06:58.373417+00');
+INSERT INTO public.especialidades_definiciones VALUES ('dd6690d2-d8dd-4543-8865-9aeeb3d71998', NULL, 'ciencia_tecnologia', 'Videojuegos', 'Historia de los videojuegos, diseño de niveles y análisis de jugabilidad.', NULL, '2026-06-24 22:06:58.427048+00');
+INSERT INTO public.especialidades_definiciones VALUES ('017d7c37-4807-47f2-b2e0-f47787f547ce', NULL, 'arte_expresion', 'Violín', 'Postura, uso del arco y afinación en el instrumento de cuerda frotada.', NULL, '2026-06-24 22:06:58.382952+00');
+INSERT INTO public.especialidades_definiciones VALUES ('7a51d4ea-79e9-40e9-8982-232c5e2a32ad', NULL, 'deportes', 'Vóleibol', 'Saques, recepciones, voleos, remates y juego en red.', NULL, '2026-06-24 22:06:58.329543+00');
+INSERT INTO public.especialidades_definiciones VALUES ('11365d80-2295-4f45-8bf3-823a69eda005', NULL, 'aire_libre', 'Woodcraft', 'Talla en madera, artesanías de campamento y uso seguro de cuchillo.', NULL, '2026-06-24 22:06:58.467854+00');
+INSERT INTO public.especialidades_definiciones VALUES ('86209f1b-d314-43cd-8f08-3154704d0742', NULL, 'espiritual', 'Yoga', 'Posturas físicas, estiramientos, equilibrio y respiración consciente.', NULL, '2026-06-23 07:23:22.088264+00');
+INSERT INTO public.especialidades_definiciones VALUES ('91fc0f66-bd64-44b6-924e-ec5815e21084', NULL, 'aire_libre', 'Zoología', 'Estudio de fauna local, huellas y conservación de biodiversidad.', NULL, '2026-06-23 07:23:22.092634+00');
 -- 7. ÍTEMS BASE DE TESORERÍA
 INSERT INTO public.tesoreria_items VALUES (11, 'I-1.1', 'Cuotas de registro', 'Ingreso', '1. INGRESOS');
 INSERT INTO public.tesoreria_items VALUES (12, 'I-1.2', 'Cuotas anuales ordinarias', 'Ingreso', '1. INGRESOS');
@@ -5374,23 +5123,601 @@ INSERT INTO public.tesoreria_items VALUES (61, 'E-6.1', 'Préstamos (Cancelació
 
 -- 8. CONFIGURACIÓN DE SITIO BASE (PLANTILLA GENÉRICA)
 INSERT INTO public.configuracion_sitio (categoria, clave, valor, descripcion) VALUES
-('branding', 'nombre_grupo', '"Grupo de Guías y Scouts"', 'Nombre completo del grupo'),
-('branding', 'nombre_corto', '"Mi Grupo Scout"', 'Nombre corto para headers y footers'),
-('branding', 'pretitulo', '"Guías y Scouts"', 'Texto sobre el nombre institucional'),
-('branding', 'slogan', '"Una nueva aventura cada sábado"', 'Slogan o lema del grupo'),
+('branding', 'copyright', '"Grupo de Guías y Scouts"', 'Nombre de la entidad para copyright'),
+('branding', 'logo_footer', '"/agsch.svg"', 'Logo en el footer'),
+('branding', 'logo_header', '"/agsch.svg"', 'Logo en la cabecera'),
+('branding', 'logo_sidebar', '"/agsch.svg"', 'Logo en el menú lateral'),
+('seo', 'title', '"Guías y Scouts - Siempre Guías, Siempre Scouts"', 'Título SEO del sitio'),
+('seo', 'description', '"Portal oficial del Grupo Guía y Scout. Educación para la vida, empoderamiento juvenil y aventuras al aire libre."', 'Descripción SEO del sitio'),
+('pwa', 'name', '"Guías y Scouts"', 'Nombre completo de la app PWA'),
+('pwa', 'short_name', '"Guías y Scouts"', 'Nombre corto de la app PWA'),
+('pwa', 'description', '"Portal oficial del Grupo Guía y Scout."', 'Descripción PWA'),
+('pwa', 'lang', '"es"', 'Idioma de la PWA'),
+('pwa', 'icon_192', '"/icon-192x192.png"', 'Ícono 192x192 de la PWA'),
+('pwa', 'icon_512', '"/icon-512x512.png"', 'Ícono 512x512 de la PWA'),
+('pwa', 'icon_1024', '"/icon-1024x1024.png"', 'Ícono 1024x1024 de la PWA'),
 ('branding', 'mision', '"Nuestra misión es contribuir a la educación de jóvenes para que participen en la construcción de un mundo mejor, donde las personas se desarrollen plenamente y jueguen un papel constructivo en la sociedad."', 'Texto de misión en el footer'),
 ('branding', 'motto', '"Educación para la vida • Empoderamiento juvenil • Un mundo mejor"', 'Motto en el pie de página'),
-('branding', 'logo_header', '"/images/logos/logo-nuamana.webp"', 'Logo en la cabecera'),
-('branding', 'logo_footer', '"/images/logos/Iconos-logo.svg"', 'Logo en el footer'),
-('branding', 'copyright', '"Grupo de Guías y Scouts"', 'Nombre de la entidad para copyright'),
-('social', 'instagram', '""', 'URL de Instagram'),
+('branding', 'nombre_corto', '"Mi Grupo"', 'Nombre corto para headers y footers'),
+('branding', 'nombre_grupo', '"Grupo de Guías y Scouts"', 'Nombre completo del grupo'),
+('branding', 'pretitulo', '"Guías y Scouts"', 'Texto sobre el nombre institucional'),
+('branding', 'slogan', '"Siempre Guia - Siempre Scout"', 'Slogan o lema del grupo'),
+('social', 'email', '"contacto@migruposcout.cl"', 'Correo electrónico de contacto oficial'),
 ('social', 'facebook', '""', 'URL de Facebook'),
-('social', 'youtube', '""', 'URL de YouTube'),
-('social', 'tiktok', '""', 'URL de TikTok'),
 ('social', 'google', '""', 'URL de ficha Google'),
+('social', 'instagram', '""', 'URL de Instagram'),
+('social', 'tiktok', '""', 'URL de TikTok'),
 ('social', 'whatsapp', '""', 'Número o link de WhatsApp'),
-('social', 'email', '"contacto@migruposcout.cl"', 'Correo electrónico de contacto oficial')
+('social', 'youtube', '""', 'URL de YouTube')
 ON CONFLICT (categoria, clave) DO UPDATE SET valor = EXCLUDED.valor, updated_at = NOW();
 
 -- 9. NOTA FINAL: LA TABLA 'articulos' INICIA 100% VACÍA LISTA PARA CREAR CONTENIDO PROPIO.
 
+
+
+-- CLONACIÓN AUTOMÁTICA DE PROGRESIÓN PARA NUEVAS UNIDADES
+CREATE OR REPLACE FUNCTION public.clonar_progresion_nueva_unidad()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_base_unidad_id integer;
+BEGIN
+  SELECT id INTO v_base_unidad_id
+  FROM public.unidades
+  WHERE rama = NEW.rama AND id <= 6
+  ORDER BY id ASC
+  LIMIT 1;
+
+  IF v_base_unidad_id IS NOT NULL AND NEW.id != v_base_unidad_id THEN
+    INSERT INTO public.progresion_etapas (unidad_id, nombre, orden, rango_edad, color_etapa, descripcion, imagen_url)
+    SELECT NEW.id, nombre, orden, rango_edad, color_etapa, descripcion, imagen_url
+    FROM public.progresion_etapas
+    WHERE unidad_id = v_base_unidad_id
+    ON CONFLICT (unidad_id, nombre) DO NOTHING;
+
+    INSERT INTO public.progresion_objetivos (area_id, unidad_id, etapa_id, rango_edad, texto_infantil, texto_terminal)
+    SELECT area_id, NEW.id, NULL, rango_edad, texto_infantil, texto_terminal
+    FROM public.progresion_objetivos
+    WHERE unidad_id = v_base_unidad_id;
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS trg_clonar_progresion_nueva_unidad ON public.unidades;
+CREATE TRIGGER trg_clonar_progresion_nueva_unidad
+AFTER INSERT ON public.unidades
+FOR EACH ROW
+EXECUTE FUNCTION public.clonar_progresion_nueva_unidad();
+
+-- Sincronizar secuencias de tablas con datos semilla
+SELECT pg_catalog.setval('public.unidades_id_seq', COALESCE((SELECT max(id) FROM public.unidades), 1), true);
+SELECT pg_catalog.setval('public.progresion_etapas_id_seq', COALESCE((SELECT max(id) FROM public.progresion_etapas), 1), true);
+SELECT pg_catalog.setval('public.progresion_areas_id_seq', COALESCE((SELECT max(id) FROM public.progresion_areas), 1), true);
+SELECT pg_catalog.setval('public.roles_id_seq', COALESCE((SELECT max(id) FROM public.roles), 1), true);
+
+-- ==============================================================================
+-- SEED: menu_items y paginas_contenido
+-- ==============================================================================
+INSERT INTO public.menu_items (id, parent_id, titulo, href, icono, orden, visible, roles_permitidos) VALUES
+('a0000000-0000-0000-0000-000000000001', NULL, 'Inicio', '/', 'IconoInicio', 1, true, '{}'),
+('a0000000-0000-0000-0000-000000000002', NULL, 'Acerca de', NULL, 'IconoAcercaDe', 2, true, '{}'),
+('a0000000-0000-0000-0000-000000000003', NULL, 'Lo que hacemos', NULL, 'IconoLoQueHacemos', 3, true, '{}'),
+('a0000000-0000-0000-0000-000000000004', NULL, 'Blog', '/blog', 'IconoBlog', 4, true, '{}'),
+('a0000000-0000-0000-0000-000000000005', NULL, 'Nuestras Unidades', NULL, 'IconoUnidades', 5, true, '{}'),
+('a0000000-0000-0000-0001-000000000001', 'a0000000-0000-0000-0000-000000000002', 'Quiénes Somos', '/acerca-de/quienes-somos', 'IconoAcercaDeQuienesSomos', 1, true, '{}'),
+('a0000000-0000-0000-0001-000000000002', 'a0000000-0000-0000-0000-000000000002', 'Nuestra Historia', '/acerca-de/nuestra-historia', 'IconoAcercaDeNuestraHistoria', 2, true, '{}'),
+('a0000000-0000-0000-0001-000000000003', 'a0000000-0000-0000-0000-000000000002', 'Misión y Visión', '/acerca-de/mision-y-vision', 'IconoAcercaDeMisionVision', 3, true, '{}'),
+('a0000000-0000-0000-0001-000000000004', 'a0000000-0000-0000-0000-000000000002', 'Nuestro Equipo', '/acerca-de/nuestro-equipo', 'IconoAcercaDeNuestroEquipo', 4, true, '{}'),
+('a0000000-0000-0000-0001-000000000005', 'a0000000-0000-0000-0000-000000000002', 'Nuestros Apoderados', '/acerca-de/nuestros-apoderados', 'IconoAcercaDeNuestrosApoderados', 5, true, '{}'),
+('a0000000-0000-0000-0001-000000000006', 'a0000000-0000-0000-0000-000000000002', 'Institución Patrocinante', '/acerca-de/institucion-patrocinante', 'IconoAcercaDeInstitucionPatrocinante', 6, true, '{}'),
+('a0000000-0000-0000-0002-000000000001', 'a0000000-0000-0000-0000-000000000003', 'Ley y Promesa', '/lo-que-hacemos/ley-y-promesa', 'IconoLoQueHacemos', 1, true, '{}'),
+('a0000000-0000-0000-0002-000000000002', 'a0000000-0000-0000-0000-000000000003', 'El Método Scout', '/lo-que-hacemos/el-metodo-scout', 'IconoLoQueHacemosMetodoScout', 2, true, '{}'),
+('a0000000-0000-0000-0002-000000000003', 'a0000000-0000-0000-0000-000000000003', 'Aprender Haciendo', '/lo-que-hacemos/aprender-haciendo', 'IconoLoQueHacemosAprenderHaciendo', 3, true, '{}'),
+('a0000000-0000-0000-0002-000000000004', 'a0000000-0000-0000-0000-000000000003', 'Sistema de Equipos', '/lo-que-hacemos/sistema-de-equipos', 'IconoLoQueHacemosSistemaEquipos', 4, true, '{}'),
+('a0000000-0000-0000-0002-000000000005', 'a0000000-0000-0000-0000-000000000003', 'Vida al Aire Libre', '/lo-que-hacemos/vida-al-aire-libre', 'IconoLoQueHacemosAireLibre', 5, true, '{}'),
+('a0000000-0000-0000-0002-000000000006', 'a0000000-0000-0000-0000-000000000003', 'Habilidades y Técnicas', '/lo-que-hacemos/habilidades-y-tecnicas', 'IconoLoQueHacemosHabilidadesTecnicas', 6, true, '{}'),
+('a0000000-0000-0000-0002-000000000007', 'a0000000-0000-0000-0000-000000000003', 'Vida Reflexiva', '/lo-que-hacemos/vida-reflexiva', 'IconoLoQueHacemosVidaReflexiva', 7, true, '{}'),
+('a0000000-0000-0000-0002-000000000008', 'a0000000-0000-0000-0000-000000000003', 'Programa y Actividades', '/lo-que-hacemos/programa-y-actividades', 'IconoLoQueHacemosProgramasActividades', 8, true, '{}')
+ON CONFLICT (id) DO UPDATE SET titulo = EXCLUDED.titulo, href = EXCLUDED.href, icono = EXCLUDED.icono, orden = EXCLUDED.orden, roles_permitidos = EXCLUDED.roles_permitidos;
+
+INSERT INTO public.paginas_contenido (categoria, slug, titulo, descripcion, imagen, contenido, icono, orden, visible, es_padre, menu_item_id, formato) VALUES
+('acerca-de', 'acerca-de', 'Acerca de', 'Información sobre nuestro grupo', '/agsch.svg', '## Acerca de', 'IconoAcercaDe', 0, true, true, 'a0000000-0000-0000-0000-000000000002', 'markdown'),
+('acerca-de', 'institucion-patrocinante', 'Institución Patrocinante', 'Nuestra actual institución patrocinante es el Colegio Los Navíos, ubicado en la comuna de La Florida', '/images/paginasFijas/ColegioLosNavios.png', '## INSTITUCIÓN PATROCINANTE
+
+Colegio Los Navíos
+
+### Detalles de la Institución
+
+**Nombre**: Colegio Los Navíos.
+
+**Ubicación**: Bahía Catalina 11781 y 11754, La Florida.
+
+**Director**: Mauricio Soto Guajardo.
+
+**Tipo**: Institución educativa inclusiva que imparte enseñanza pre-básica y básica
+
+### Filosofía Educativa
+
+El colegio Los Navíos busca:
+
+- Formar en los estudiantes actitudes basadas y asociadas a los valores del respeto, honestidad, perseverancia y solidaridad
+- Promover la sana convivencia escolar
+- Formar y educar estudiantes responsables y respetuosos
+- Desarrollar habilidades y competencias cognitivas, motrices y sociales
+- Facilitar la valoración positiva de sí mismos
+- Promover la continuidad escolar y adaptación a nuevos desafíos
+
+### Programas Educativos
+
+La institución cuenta con los siguientes programas:
+
+- Programas de orientación
+- Convivencia escolar
+- Prevención de drogas y alcohol
+- Educación de la afectividad y sexualidad
+- Cuidado del Medio Ambiente
+- Promoción de la vida sana
+- Talleres HPV', 'IconoAcercaDeInstitucionPatrocinante', 6, true, false, 'a0000000-0000-0000-0001-000000000006', 'markdown'),
+('acerca-de', 'mision-y-vision', 'Misión y Visión', 'Nuestra misión y visión esta dada por el marco que nos entrega la Asociación de Guías y Scouts de Chile', '/images/paginasFijas/LogoRRSS.svg', '## MISIÓN Y VISIÓN
+
+### MISIÓN
+
+Nuestra misión es contribuir a la educación de niños, niñas y jóvenes para que participen en la construcción de un mundo mejor, donde las personas se desarrollen plenamente y jueguen un papel constructivo en la sociedad.
+
+Mediante un sistema de valores basado en principios espirituales, sociales y personales, que se expresan en la Ley y la Promesa.
+
+Como grupo queremos fomentar el crecimiento de niñas, niños y jóvenes en un ambiente de confianza para ellos, donde puedan desarrollar sus propias habilidades y reforzar las que ya posean, entregarles valores como el cuidado por la naturaleza, la lealtad, la alegría, el optimismo, la cordialidad, el valorar el trabajo de los demás, la empatía y una espiritualidad sana entre otros.
+
+### VISIÓN
+
+Vemos al Movimiento como una fuerza social educativa vigente, valorado por la familia y la comunidad, fiel a su propósito, a sus principios, a sus valores y a su método, contribuyendo a satisfacer las necesidades de los jóvenes y de la sociedad.
+
+Lo vemos integrado por la mayor cantidad de niños, niñas y jóvenes de su historia, sin distinciones de ningún tipo, que participan con entusiasmo en la determinación de sus proyectos y de manera progresiva llegan a ser agentes de cambio, que promueven la protección del medioambiente y el desarrollo sostenible, y que contribuyen a crear en el país condiciones de equidad, inclusión y justicia social.
+
+Lo vemos apoyado por jóvenes y adultos de ambos sexos, comprometidos con su crecimiento como personas y dispuestos a servir, competentes como educadores voluntarios, que son testimonio de los valores del Movimiento y contribuyen de manera significativa al desarrollo de niñas, niños y jóvenes.', 'IconoAcercaDeMisionVision', 3, true, false, 'a0000000-0000-0000-0001-000000000003', 'markdown'),
+('acerca-de', 'nuestra-historia', 'Nuestra Historia', 'Nua Mana nace en 2005, de la reunión de un grupo de guiadoras y dirigentes que tenían un origen común', 'https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/Iconos_02-NuaManaHistorico.svg', '## NUESTRA HISTORIA
+
+Nuestra historia nace de la necesidad de un grupo de dirigentes y guiadoras, una idea que reúne a un grupo humano con diferentes intereses y habilidades las cuales convergen hacia un punto común, la formación de un nuevo grupo Guía y Scout, o el proyecto de iniciación del mismo en el segundo semestre del 2005, en estas reuniones este grupo humano definió que el hilo conductor del nuevo grupo serían las costumbres y tradiciones del pueblo Rapa Nui, es en base a esto que la fecha de fundación fue definida como el 23 de Septiembre debido a la importancia que le entrega el pueblo Rapa Nui a la llegada de la primavera.
+
+Este origen en común esta dado por la desaparición del grupo Guías y Scouts Santa Margarita de Escocia, uno de los grupos fundadores del Distrito Mapurayen en la Zona La Florida, de ese ahora extinto grupo salieron todas y todos los primeros guiadoras y dirigentes del grupo.
+
+### Nombre y fundación
+
+Una vez definido estos temas se iniciaron conversaciones con el Colegio Nuestra Señora de Guadalupe, el cual a través de su entonces director, Juan Carlos Allan, recibió nuestro proyecto en este colegio, en honor a lo mismo el grupo tomó el nombre de NUA MANA, que se puede interpretar como Madre Sagrada (Nua = Abuela / Mana = Poder) en alusión al nombre de la entidad patrocinante que una vez nos acogió, debido a lo mismo se le agregó un nuevo color al pañolin, el amarillo, que se suma al negro y rojo simboliza al Colegio que nos recibe, pero también el amarillo era el color dominante en el pañolín del grupo Santa Margarita de Escocia.
+
+<img style="float: right; margin-left: 10px; border-radius: 0.5rem;" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_nuestra-historia_1.jpg" alt="Planificación Anual con Guíadoras y Dirigentes en el monumento a los Scouts" />
+
+### Colores del Pañolín
+
+Los significados de los colores en nuestro pañolín, también forman parte de nuestra historia, el <span style="font-weight:bold; color:#cb3327">rojo</span> simboliza la pasión por el movimiento Guía y Scout que nos dio el impulso para iniciar este proyecto, pero al mismo tiempo simboliza los esfuerzos para seguir en este camino que hemos escogido, mientras que el __negro__ simboliza el ceremonial, la orientación de hacer las cosas con calma, sobriedad, seguridad y aplomo, mientras que el ya señalado <span style="font-weight:bold; color:#ffc41d">amarillo</span> hoy simboliza el hogar, el inicio o el origen del grupo. 
+
+### Actividad Inaugural y primeras unidades
+
+Así las cosas el Sábado 1º de abril del 2006 el grupo de Guías y Scouts Nua Mana realizó sus primeras actividades, conformando sus primeras 4 unidades la Bandada, la Manada, la Compañía y la Tropa las cuales posteriormente definieron sus nombres como Hanua Nua Mea (Arco iris), Ahí Niho Vænga (Colmillo de Fuego), Põ Nui Vaicava (Mar de Media Noche) y A''ata (Luz tras la Oscuridad) respectivamente.
+
+#### Fogón inaugural
+
+En este marco nuestro nu''u (grupo) realizó su primer Fogón Inaugural hacia Julio del 2006, donde la mística del encendido del Fogón estuvo marcada por el paso de un Manutara que dejo caer un huevo que contenía los pañolines de todos los integrantes de nuestro nu''u, esto como una forma de resaltar un inicio común del escultismo en nuestro Nua Mana, la elección del Manutara dentro del fogón inaugural se encuentra en la importancia del ave dentro de la cultura Rapa Nui, en particular para la actividad de Tangata Manu.
+
+## Primer Campamento
+
+Finalmente en nuestra historia tenemos que destacar el primer campamento grupal entre el 27 y el 29 de Octubre de 2006 en el campo escuela callejones, uno de los hecho importantes para nuestro nu''u ocurrido en este campamento fue la creación de la unidad Omotohi (Luna Llena) integrada por apoderados los cuales asisten a campamento como una unidad más y donde estos realizan sus propias actividades enmarcadas dentro del escultismo, esto como una forma de facilitar el conocimiento por parte de madres, padres y apoderados acerca de lo que produce y hace el escultismo para niños, niñas y jóvenes.
+
+## Lecciones importantes de Aprendizaje
+
+<img style="float: left; margin-right: 10px; border-radius: 0.5rem;" className="rounded-2xl" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_nuestra-historia.jpg" alt="Foto Grupal del Verano de 2008 en Pichilemu" />
+
+Un hecho de alta importancia que marco nuestra vida como grupo fue la inexistencia de un campamento de verano durante el verano de 2007, hecho del cual aprendimos importantes lecciones que aportaron al crecimiento del Nu''u.
+
+## Actividades en 2007
+
+Nuestra historia continúa, en Marzo de 2007, el primer sábado de este mes nuestro nu''u reinicio sus actividades para el año 2007, este año estuvo marcado por los campamentos coordinados por unidad realizados en el Cajón del Maipo, mientras las unidades menores fueron a la localidad de "Los Rulos", las unidades mayores hicieron lo propio en la localidad de "El Manzano".
+
+## Creación de la Ruta Hotu Matu''a
+
+Así también es importante destacar como parte de nuestra historia durante el 2007 la salida al Parque Mahuida donde se efectúo el primer paso a la entonces Ruta Hotu Matu''a (Primer Ariki (Rey) de Rapa Nui) actualmente avanzada Rapahango (Ser Mitológico de Rapa Nui). Con este paso desde la Compañía a la Avanzada (Ruta) se crea oficialmente la Ruta Hotu Matu''a.
+
+## Campamento de Guiadoras y Dirigentes
+
+En Septiembre de 2007 se hizo el primer campamento de Guiadoras y Dirigentes a la localidad de Viluma en Melipilla, con el objetivo de capacitarse y mejorar las relaciones en el Mahina Api (Luna Nueva). Como una forma de celebrar la Navidad Scout el Nua Mana celebró el evento en un centro de acogida para niños cercano al Colegio donde funcionamos.
+
+## Primer Campamento de Verano
+
+En el Verano de 2008 nuestro nu''u realizó su primer Campamento de Verano en la localidad de La Villa, al interior de Pichilemu… Somos Nua Mana, Nuestra Historia es Movimiento que continua hacia el futuro con grandes sueños y esperanzas.', 'IconoAcercaDeNuestraHistoria', 2, true, false, 'a0000000-0000-0000-0001-000000000002', 'markdown'),
+('acerca-de', 'nuestro-equipo', 'Nuestro Equipo', 'Un equipo de guiadoras y dirigentes con más de 20 años de experiencias en actividades Scouts', '/images/paginasFijas/NuestroEquipo.png', '## Nuestro Equipo
+
+Nuestro equipo de Guiadoras y Dirigentes cuenta con más de 18 años de experiencias vividas dentro del movimiento guía y scout, y al mismo tiempo con las energías y fuerzas de gente joven.
+
+Muchos de estos jóvenes también fueron beneficiarios en nuestro nu’u (grupo) y son fieles ejemplos del buen trabajo que hemos hecho a través de nuestra historia como grupo.
+
+### Guiadoras y Dirigentes
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/staffHistoria.jpg" alt="Celebración de los 18 años, Guiadoras y Dirigentes de muchas Épocas distintas" />
+
+Las Guiadoras y Dirigentes en nuestro equipo se han preocupado de tener una formación personal y educativa adecuada con las necesidades de los miembros beneficiarios.
+
+Es por ello que a lo largo del tiempo hemos contado con profesionales de la salud, la pedagogía, el turismo, la seguridad, las ciencias sociales y exactas y cada uno de ellos ha dejado una huella en este grupo humano para contar con un set de experiencias capaz de efectuar grandes tareas y actividades.
+
+Como parte de su formación Guía y Scout, los dirigentes de nuestro grupo cuentan también con procesos de formación propios de nuestra institucionalidad, y donde son formados en torno al método scout, y envueltos en un sistema de valores que se ven reflejados en nuestra ley scout.
+
+Esta formación les permite velar por el desarrollo personal de cada uno de los niños y jóvenes en nuestro grupo, facilitándoles generar la estimulación necesaria para que el niño o joven pueda crecer en torno a sus propios objetivos, y para ser ciudadanos y una fuerza positiva en nuestra sociedad.', 'IconoAcercaDeNuestroEquipo', 4, true, false, 'a0000000-0000-0000-0001-000000000004', 'markdown'),
+('acerca-de', 'nuestros-apoderados', 'Nuestras Madres, Padres y Apoderados', 'Trabajando juntos y activamente somos un gran equipo, nos apoyamos y crecemos en comunidad', '/images/paginasFijas/pag_nuestros-apoderados.png', '## NUESTROS APODERADOS
+
+*Trabajando juntos somos un gran equipo*
+
+Nuestros apoderados y apoderadas son parte activa en nuestro grupo, pues son ellos quienes conforman el Comité de Grupo, este organismo tiene como fin apoyar al desarrollo y la gestión del grupo, como también contribuir a generar una tarea educativa integrada y eficaz. Para lograr esto, nuestros apoderados a través del Comité de Grupo deben facilitar la colaboración en la educación de los niños y jóvenes en Nua Mana, facilitando el diálogo entre padres e hijos, intercambiando opiniones, y teniendo un mayor grado de conocimiento del Proyecto Educativo de la Asociación.
+
+### ¿Quiénes forman el Comité de Grupo?
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_nuestros-apoderados_1.jpg" alt="Apoderada apoyando en actividad económica para financiar el campamento" />
+
+Todos nuestros apoderados, madres, padres y apoderados en general de los miembros beneficiarios del grupo son parte del Comité, quienes en el Consejo de Grupo, junto a los dirigentes y guiadoras, tienen la meta de la educación integral de los niños y jóvenes.
+
+Nuestros apoderados y apoderadas eligen en el Comité de Grupo año a año a un presidente y un tesorero, así como un representante por cada rango de edad de las ramas menores (7 a 11 años), intermedias (11 a 15 años) y mayores (15 a 20 años), siempre que éstas no estén representadas en el presidente o tesorero.
+
+Aquellos dirigentes y guiadoras del grupo que fueran parte de nuestros apoderados, es decir, padres de jóvenes miembros de grupo, que ocupen los cargos de responsable de grupo, asistente de grupo, responsable de unidad y asistente de unidad no podrán acceder a cargos ni participar de las reuniones, en su calidad de padres o apoderados del comité de grupo.
+
+### Derechos del Comité de Grupo:
+
+1. Determinar, de acuerdo al artículo 69 del Estatuto y al artículo 158 del presente Título VI del Reglamento, el carácter confesional o pluriconfesional del grupo.
+2. Solicitar información al Consejo de Grupo sobre las actividades, el método del movimiento y el proyecto educativo que aplica la Asociación.
+3. Exigir al consejo de grupo guiadoras y dirigentes idóneos, competentes y suficientemente capacitados para la tarea educativa que se las ha encomendado, de acuerdo con la Política de Recursos Adultos.
+4. Elegir, de entre sus miembros, una directiva que acoja sus inquietudes, planifique su cooperación y sirva de permanente enlace entre el grupo y los padres.
+5. Mantener representantes de comité de grupo, con derecho a voz y voto, ante el Consejo de Grupo. El comité de grupo deberá elegir representantes ante el consejo de grupo, por cada rango de edad de las ramas menores, intermedias y mayores. Al ser el presidente y el tesorero representantes de algunos de estos rangos de edad, solo corresponde elegir para aquellos no representados.
+
+### Obligaciones del Comité de Grupo:
+
+1. Conocer el Método del Movimiento, informarse sobre el funcionamiento del Grupo, promover el diálogo con los dirigentes e interesarse por la labor que éstos desarrollan.
+2. Aportar al consejo de grupo, sin asumir funciones o atribuciones que le corresponden a éste.
+3. Apoyar en la tarea educativa de las guiadoras y dirigentes y otorgar los permisos y facilidades para que sus hijos puedan participar en el programa de las unidades y del grupo.
+4. Facilitar la formación de las guiadoras y dirigentes, prestándoles la ayuda que necesiten para concurrir a las actividades de capacitación y formación.
+5. Colaborar económicamente, mediante campañas o aportes, cuando la directiva del comité lo solicite.
+6. Formar una comisión Revisora de Cuentas al inicio de cada año compuesta por tres apoderados que no hayan ocupado ningún cargo en la directiva en el año a revisar, quienes emitirán un informe por escrito al respecto, en un plazo máximo de 3 meses.
+7. Solicitarle la renuncia por razones fundadas a los miembros de las directivas que hayan dejado sus funciones abandonadas o las estén desarrollando de una forma que no ayuda al funcionamiento del Comité ni de la Directiva.', 'IconoAcercaDeNuestrosApoderados', 5, true, false, 'a0000000-0000-0000-0001-000000000005', 'markdown'),
+('acerca-de', 'quienes-somos', 'Quienes Somos', 'Somos un grupo de Guías y Scouts que tiene más de 18 años de experiencias y aventuras, junto a niñas, niños y jóvenes', '/images/paginasFijas/pag_QuienesSomos.png', '## QUIENES SOMOS
+
+Somos un grupo de Guías y Scouts que tiene más de 20 años de experiencias y aventuras
+
+Quienes Somos un grupo de Guías y Scouts que tiene más de 18 años de experiencias y aventuras, junto a niñas, niños y jóvenes nos dedicamos a potenciar la capacidades propias de cada uno de ellas y ellos.
+
+Esto lo hacemos mediante diferentes y variadas actividades, que incluyen juegos, dinámicas y vivencias.
+
+### ¿QUIENES SOMOS LOS SCOUTS?
+
+Para responder una pregunta como quienes somos, debemos primero verlo desde una perspectiva global, los scouts somos entre otras cosas una gran hermandad en el mundo, el Movimiento Guía Scout está presente en 162 países, con una red de más de 50 millones de miembros.
+
+Entre ellos, 7 millones de adultos voluntarios apoyan las actividades locales, dando como resultado un inmenso efecto multiplicador de la Misión del Movimiento que es contribuir a la educación de niñas, niños y jóvenes mediante un sistema de valores, basado en nuestra Promesa y nuestra Ley, para contribuir a un mundo mejor donde las personas se sientan realizadas como individuos y jueguen un papel constructivo en la sociedad.
+
+> «Todo niño tiene el derecho a una aventura. La vida es acerca de atrapar las oportunidades. Estas son simples lecciones de vida que el escultismo enseña. Es todo acerca amistad, entretenimiento y aventura – Para la gente que normalmente no una oportunidad de aventura los Scouts son como una luz que brilla en sus comunidades»
+> 
+> - Bear Grylls, Jefe Scout
+
+### NOSOTROS SOMOS…
+
+- Aventureros.
+- Creadores del Futuro.
+- Innovadores.
+- Emprendedores.
+- Voluntarios.
+- Inclusivos.
+- Enfocados en la Comunidad.
+- Inspiradores.
+- Moldeados por los Jóvenes.
+- Marcamos la diferencia.
+
+### UNA AVENTURA QUE CAMBIA VIDAS
+
+El Escultismo cambia vidas. Pero quienes somos? Nosotros hacemos una diferencia positiva en nuestra comunidad mejorando las oportunidades de vida y resultados de los jóvenes de cualquier clase social. Tenemos la gran oportunidad de trabajar con jóvenes en el momento más importante de sus vidas entregándoles valores y habilidades durante este periodo de tiempo.
+
+### EL ESCULTISMO ES ACERCA DE OPORTUNIDADES
+
+Desde apoyo y amigos hasta nuevas habilidades y una confianza renovada, los scouts traen un espíritu optimista y práctico a su trabajo. Le damos la bienvenida a todos dentro del escultismo y creemos apasionadamente en lo que hacemos, de esta forma respondemos quienes somos.
+
+### LOS JÓVENES TIENEN GRANDES COSAS QUE OFRECER
+
+En las Guías y los Scouts, niños, niñas y jóvenes obtienen la oportunidad de descubrir sus potenciales, beneficiarse de un ambiente positivo de apoyo y hacer una diferencia, esa es la principal característica sobre quienes somos.
+
+Ya sea apoyando un negocio local en su comunidad, yendo a un viaje de canotaje con amigos, tomando un papel de relevancia en un show, o liderando un viaje con fuera de la ciudad, nosotros levantamos los espíritus, reconocemos los logros y elevamos las aspiraciones.
+
+Todo esto es posible debido a un gran equipo de adultos voluntarios y a nuestra institución patrocinante, los ejemplos a seguir, son una parte vital, queremos inspirar a una nueva generación llena con generosidad de espíritu y la determinación de hacer las cosas mejor para ellos y sus comunidades.', 'IconoAcercaDeQuienesSomos', 1, true, false, 'a0000000-0000-0000-0001-000000000001', 'markdown'),
+('lo-que-hacemos', 'aprender-haciendo', 'Aprender Haciendo', 'Esta es nuestra forma de hacer las cosas, mediante la acción y aprendiendo de la práctica.', '/images/paginasFijas/pag_Abrazamos.jpg', '## APRENDER HACIENDO
+
+Aprender haciendo es la [metodología](/lo-que-hacemos/el-metodo-scout) utilizada desde hace más 100 años en el escultismo, y que, a pesar de su longevidad cada día nos demuestra que es la mejor forma de aprender y de vivir nuestra vida.
+
+### ¿Cómo funciona esto?
+
+Puesto que, cuando Baden-Powell diseño el movimiento scout, lo hizo considerando que los aprendizajes se logran desde en la experiencia. Y tomando como referencia que [la vida al aire libre](/lo-que-hacemos/vida-al-aire-libre) sirve como forjador de carácter en el joven. Aprender haciendo significa que la niña, niño o joven aprende de sus vivencias dentro de los scouts, pero al mismo tiempo de su vida diaria.
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/articulo_LaCarpa_3.png" alt="Scouts armando una carpa" />
+
+### Explicación
+
+Es decir, que puede que no seas el mayor conocedor sobre escultismo, pero tu propia experiencia de vida te provee de conocimiento, que al momento de compartirlo con tu unidad se convierte en un aprendizaje para quienes te rodean y al mismo tiempo tú te nutres de la consciencia de tu entorno, permitiendo que como grupo crezcamos y nos proyectemos a ser cada día mejores.
+
+B.P. también se basa en el servicio y en una serie de valores como [la ley y la promesa](/lo-que-hacemos/ley-y-promesa) Scout, que a la larga se convierten en un código de conducta en nuestra vida, que fortalece al individuo y lo convierte en un ejemplo a seguir. Basándose en el potencial y el compromiso que el mismo ofrezca a el movimiento.
+
+### Aprender Haciendo
+
+Es así como a través del aprender haciendo se modela el carácter del niño, niña o joven, convirtiéndolo en un líder apto para asumir cualquier responsabilidad de la que se sabe capacitado para comprometerse y tener resultados que dan fe de la excelencia.
+
+Al haber completado su preparación el joven scout está listo para asumir cualquier reto ya que posee [habilidades](/lo-que-hacemos/habilidades-y-tecnicas) de [trabajo en equipo](/lo-que-hacemos/sistema-de-equipos), proactividad, perseverancia, honor y muchos otros [valores](/lo-que-hacemos/ley-y-promesa) que lo diferencian de la mayoría y que al mismo tiempo lo convierten en un agente de cambio que buscará construir siempre un mundo mejor.', 'IconoLoQueHacemosAprenderHaciendo', 3, true, false, 'a0000000-0000-0000-0002-000000000003', 'markdown'),
+('lo-que-hacemos', 'el-metodo-scout', 'El Método Scout', 'Esta es nuestra forma de hacer las cosas, mediante la acción y aprendiendo de la práctica.', '/images/paginasFijas/pag_metodoScout.jpg', '## EL MÉTODO SCOUT
+
+Para lograr nuestros objetivos recurrimos al método scout, que se define como un sistema de autoeducación progresiva, y que constituye un todo integrado en él donde se combinan diversos elementos.
+
+### Propósito del Movimiento Scout
+
+El propósito del Movimiento consiste en contribuir a la educación de los jóvenes para que participen en la construcción de un mundo mejor, donde las personas se desarrollen plenamente y jueguen un papel activo en la sociedad.
+
+El propósito del Movimiento se cumple aplicando el método scout, que guías y scouts practican. El método scout puede ser definido como un sistema de autoeducación progresiva y participativa, complementario de otros agentes educativos, que se funda en la interacción de diversos componentes articulados entre sí, varios provenientes de los [valores del Movimiento](/lo-que-hacemos/ley-y-promesa), y que pretende que el joven y la joven se convierta en el principal agente de su desarrollo, llegando a ser una persona autónoma, solidaria, responsable y comprometida.
+
+El apellido “scout” con relación al método podría conducir a entendimientos erróneos, en el sentido de que se refiere a los hombres o que solo es propio de ellos. La circunstancia que lo explica es histórica. El fundador de los scouts llamó método scout al método creado originalmente, y con posterioridad, al crearse el Movimiento Guía, se extendió su aplicación a las Ramas Femeninas, sin que por ese hecho, se le haya introducido modificación alguna, ni en el contenido ni en el nombre, por lo que hasta la fecha la expresión método scout comprende tanto el método usado por los scouts como por las guías.
+
+### El Método Scout
+
+El método es una trama colorida y armónica, que convoca componentes educativos de distinta naturaleza que operan como un todo articulado. Dependiendo de la perspectiva desde la cual se analice, en él se pueden identificar distintos componentes, considerándose los siguientes como los más relevantes:
+
+<img style="float: right; margin: 10px auto 10px auto" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_MetodoScout_esquema.png" alt="Esquema del método Scout" />
+
+#### Elementos del Método Scout
+
+- [__Sistema de Equipos__](/lo-que-hacemos/sistema-de-equipos), que promueve la participación en pequeños grupos.
+- [__Aprendizaje por la acción__](/lo-que-hacemos/aprender-haciendo), mediante la puesta en marcha de un programa de objetivos asumidos por los propios jóvenes y actividades que contribuyen a su logro, preparadas y realizadas con su activa participación.
+- __Orientación de adultos__ que acompañan el desarrollo y el aprendizaje y ofrecen su testimonio personal de vida.
+- __Marcos simbólicos__ apropiados a las distintas edades, que incentivan la imaginación, refuerzan la pertenencia y motivan el crecimiento personal.
+- [__Adhesión voluntaria a la Promesa y a la Ley__](/lo-que-hacemos/ley-y-promesa), propuestas que constituyen un programa de valores que los jóvenes personalizan y hacen suyo a medida que crecen.', 'IconoLoQueHacemosMetodoScout', 2, true, false, 'a0000000-0000-0000-0002-000000000002', 'markdown'),
+('lo-que-hacemos', 'habilidades-y-tecnicas', 'Habilidades y Técnicas', 'El desarrollo de habilidades y técnicas como parte de la educación a través de la acción.', '/images/paginasFijas/pag_habilidadesYTecnicas.jpg', '## HABILIDADES Y TÉCNICAS
+
+La [educación por la acción](/lo-que-hacemos/aprender-haciendo) implica actividades, habilidades y técnicas atrayentes que se aprenden ejecutándose. Además de ser medios privilegiados de aprendizaje al permitir que el joven adquiera experiencias personales y desarrolle su creatividad, estas habilidades y técnicas lo llevan a descubrir la realidad exterior, le dan a conocer sus propias afinidades y aptitudes y lo inician en su vocación.
+
+### Internas y Externas
+
+Al interesarse la formación scout por el joven en su integridad, su progresión se refiere a toda su vida como persona y no sólo a la actividad propiamente scout. De ahí surge la distinción entre actividades internas y externas ambas se entremezclan para aportar a la formación de niñas, niños y jóvenes, de ahí que el conjunto de experiencias aportan a la al aprendizaje de cada persona, el escultismo apoya esto medían su sistema de valores basados en [la ley y la promesa](/lo-que-hacemos/ley-y-promesa).
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_Cultivamos.jpg" alt="Aprendemos habilidades manuales y motricidad fina mediante el aprendizaje de nudos y amarres" />
+
+Internas son aquellas que se efectúan en la Unidad o fuera de ella por iniciativa de su programa de actividades; mientras que externas son aquellas que los jóvenes realizan fuera de su Unidad y sin vinculación directa con ella misma, como las actividades familiares, escolares, deportivas, recreativas, religiosas y otras que vinculan a los jóvenes con el ambiente en que se desenvuelven. La distinción tiene importancia sólo para la evaluación de la progresión de niños, niñas y jóvenes, ya que si bien las actividades externas no pueden ser intervenidas desde el Movimiento, los efectos que ellas producen deben ser considerados de un modo general en la evaluación de su progresión.
+
+### ¿Cuáles Habilidades y Técnicas?
+
+En todas las Ramas del Movimiento, junto con resolver un problema o aliviar un dolor, las actividades y proyectos de servicio son una forma de explorar la realidad, de conocerse a sí mismo, de descubrir otras dimensiones culturales, de aprender a respetar a los otros, de experimentar el reconocimiento del medio social, de estimular la iniciativa por cambiar y mejorar la vida en común, de valorar la paz como resultado de la justicia.
+
+Existen determinadas áreas o materias que habitualmente atraen sus iniciativas, a las que denominamos campos de acción, como es el caso de las manualidades, la cabuyería, las técnicas de orientación, los deportes, el arte, la música y muchos otros. Sin menoscabar la libertad de opción de los jóvenes, hay algunos de estos campos a los que el [método](/lo-que-hacemos/el-metodo-scout) considera campos de acción prioritarios, en los cuales se promueve la realización de actividades y proyectos, para desarrollar y aplicar las habilidades y técnicas, y cuya elección no es antojadiza, ya que obedece a cimientos históricos y conceptuales del Movimiento Guía y Scout.
+
+<img style="float: left; margin-right: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_habilidadesYTecnicas_1.jpg" alt="Aprendemos habilidades manuales y motricidad fina mediante el aprendizaje de nudos y amarres" />
+
+El Juego como medio de aprendizaje de habilidades y técnicas, con distintos énfasis y formas según las edades, las [actividades](/lo-que-hacemos/programa-y-actividades) en este campo de acción se manifiestan en todas las Ramas del Movimiento. El juego es un medio espontáneo de exploración de sí mismo, de los demás y del mundo. Jugar implica experimentar, probar hasta dónde se puede llegar, aventurar, esforzarse, celebrar. Jugar con otros incluye compartir, ayudarse, organizarse, saber ganar y saber perder, usando el juego como marco es donde se aplican las habilidades y técnicas.
+
+La aventura es una actitud permanente que se manifiesta en actividades y proyectos que posibilitan enfrentar desafíos, aprovechar nuevas oportunidades, probar los recursos ante lo desconocido y, en el proceso, descubrir el propio potencial. La aventura se vive a través de actividades desafiantes que le entreguen problemas para ser resueltos a las niñas, niños y jóvenes.
+
+[La vida en naturaleza](/lo-que-hacemos/vida-al-aire-libre) es el campo de acción que más ha contribuido desde un principio a perfilar la imagen que la opinión pública tiene del Movimiento, el [método](/lo-que-hacemos/el-metodo-scout) no sólo emplea [La vida en naturaleza](/lo-que-hacemos/vida-al-aire-libre) como un espacio privilegiado de sus [actividades y proyectos](/lo-que-hacemos/programa-y-actividades), sino que también invita a los jóvenes a integrar esta vivencia en sus hábitos frecuentes, procurando que su vida siempre retorne a los ritmos naturales, integrando en su estilo personal la sobriedad de vida que se desprende de esos ritmos.', 'IconoLoQueHacemosHabilidadesTecnicas', 6, true, false, 'a0000000-0000-0000-0002-000000000006', 'markdown'),
+('lo-que-hacemos', 'ley-y-promesa', 'Ley y Promesa', 'En la ley esta contenidos los valores del movimiento y en la promesa la adhesión voluntaria a los mismos.', '/images/paginasFijas/pag_leyYPromesa.jpg', '## LEY Y PROMESA
+
+Ley y Promesa son elementos fundamentales del [método scout](/lo-que-hacemos/el-metodo-scout), es la invitación para los jóvenes a aceptar libremente y vivir la Ley Guía y Scout, dando su Promesa, su palabra en la que confiamos de vivir guiados por los principios y valores que se expresan de manera comprensible en los artículos de la ley y los principios fundamentales del movimiento.
+
+Así, Ley y Promesa no sólo formulan principios, sino que por intermedio de estos elementos el joven establece, voluntariamente, un estilo de vida, un compromiso personal hacia un código de conducta determinado y acepta, ante un grupo de compañeros, la responsabilidad de ser fiel a la palabra dada.
+
+### Ley Guía y Scout
+
+1. La Guía y El Scout son personas digna de confianza
+2. La Guía y El Scout son leales.
+3. La Guía y El Scout sirven sin esperar recompensa.
+4. La Guía y El Scout comparten con todos.
+5. La Guía y El Scout son alegres y cordiales.
+6. La Guía y El Scout protegen la vida y la naturaleza.
+7. La Guía y El Scout son responsables y nada hacen a medias.
+8. La Guía y El Scout son optimistas.
+9. La Guía y El Scout cuidan las cosas y valoran el trabajo.
+10. La Guía y El Scout son coherentes en su pensamiento palabra y acción.
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/iconos_saludo.svg" alt="Saludo Scout" />
+
+### Promesa Guía y Scout
+
+La promesa scout es un compromiso personal que se asume libre y voluntariamente al participar del movimiento scout. La ley y promesa van de la mano, la promesa se trata de un compromiso único en el que quien hace la promesa se compromete con los valores y principios del escultismo. Originalmente fue diseñada por Robert Baden-Powell. A partir de la publicación de Escultismo para muchachos en 1908, todos los Scouts y las Guías alrededor del mundo han realizado la promesa de vivir los ideales de este movimiento.
+
+Yo (........), por mi honor prometo hacer cuanto de mi dependa para buscar a dios, amar a mi familia, ayudar a los demás, servir a mi país, trabajar por la paz y vivir la ley.
+
+El Movimiento invita a los jóvenes a adherir a un sistema de valores basado en principios espirituales, sociales y personales, que se expresan en la Ley y la Promesa.
+
+### La Ley y Promesa
+
+La Ley, con igual texto para guías y scouts, propone a los y las jóvenes ser dignos de confianza, leales, serviciales, abiertos a todos sin distinción alguna, amables, protectores de la vida y la naturaleza, amantes de la excelencia, alegres, respetuosos del trabajo humano y coherentes en sus pensamientos, palabras y acciones.
+
+La Promesa, que el joven y la joven formulan y renuevan en diferentes momentos de su crecimiento con independencia de su progresión, es un compromiso voluntario que asumen para convertir esos valores en parte integrante de sus vidas. La Promesa completa los valores contenidos en la Ley, destacando la búsqueda de Dios, el servicio al propio país y el trabajo por la paz, por ello ley y promesa van de la mano.
+
+Este sistema de valores construido en la ley y promesa es un conjunto de convicciones relevantes que se refieren al deber ser, y que son propuestas a los jóvenes para que las integren en su proyecto de vida.', 'IconoLoQueHacemos', 1, true, false, 'a0000000-0000-0000-0002-000000000001', 'markdown'),
+('lo-que-hacemos', 'lo-que-hacemos', 'Lo que hacemos', 'mediante actividades al aire libre y el aprendizaje por la acción buscamos formar personas responsables, solidarias y comprometidas con su comunidad.', '/agsch.svg', '## Lo que hacemos', 'IconoLoQueHacemos', 0, true, true, 'a0000000-0000-0000-0000-000000000003', 'markdown'),
+('lo-que-hacemos', 'programa-y-actividades', 'Programa y Actividades', 'El programa es el conjunto de actividades progresivas que niñas, niños y jóvenes eligen realizar.', '/images/paginasFijas/pag_Creamos.jpg', '## PROGRAMA Y ACTIVIDADES
+
+El [método scout](/lo-que-hacemos/el-metodo-scout) se expresa finalmente en un programa y actividades progresivas, con el fin de satisfacer la necesidad de un desarrollo gradual y armónico de los jóvenes. Además, es estimulante y desafiante, con el objeto de atraer a aquellos a quienes se dirige.
+
+El Programa es también una combinación equilibrada de actividades variadas, que se basan en los intereses y necesidades de los participantes.
+
+Entre tales actividades destacan los juegos, las técnicas y habilidades prácticas, el servicio a la comunidad y su desarrollo, [la vida al aire libre](/lo-que-hacemos/vida-al-aire-libre) y la [reflexión](/lo-que-hacemos/vida-reflexiva).
+
+### El Juego Educativo Como Parte del Programa y Actividades
+
+El juego y la aventura son los medios fundamentales a través de los cuales el niño y el joven se relacionan con la comunidad, y el cómo se manifiesta el programa y actividades. Desde el punto de vista educativo, les permite descubrir su propia identidad, introduciéndolos en el conocimiento de los demás y en la exploración del mundo.
+
+Para contribuir a que los jóvenes logren sus objetivos personales, el programa propone la realización de actividades. En los equipos, grupos de trabajo y Unidad, los jóvenes son los protagonistas de las actividades. Las proponen, las eligen por sí mismos, las preparan, desarrollan y evalúan con el apoyo de guiadoras y dirigentes, proceso que intensifica la participación de los jóvenes a medida que crecen: como es natural, un lobato propone menos que un pionero, mientras que un caminante no tiene objetivos intermedios, y diseña sus objetivos personales teniendo como pauta sólo los objetivos terminales.
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_programaYActividades_2.jpg" alt="Aprendemos habilidades manuales y motricidad fina mediante el aprendizaje de nudos y amarres" />
+
+En todos los casos, como se señaló, la participación de los jóvenes en un programa y actividades atrayentes constituye su puerta de entrada en el Movimiento. Esto es una expresión del [aprendizaje por la acción](/lo-que-hacemos/aprender-haciendo), uno de los componentes centrales del [método](/lo-que-hacemos/el-metodo-scout). La acción permite un aprendizaje por descubrimiento, que hace que los conocimientos, actitudes o [habilidades](habilidades-y-tecnicas) aprendidas se “encarnen” de manera profunda y permanente. El encuentro con situaciones problemáticas en la medida en que se actúa, sumado a la búsqueda y descubrimiento de las soluciones que ofrecen el programa y actividades, permiten que el [aprendizaje](/lo-que-hacemos/aprender-haciendo) sea más significativo.
+
+En una actividad se puede distinguir entre la actividad misma y la experiencia que cada joven adquiere de esa actividad. La actividad es [la acción que se desarrolla entre todos](sistema-de-equipos) y que genera diferentes situaciones. La experiencia es la maduración interna que cada joven obtiene de la acción desarrollada y de la diversidad de situaciones producidas. Lo verdaderamente educativo es la experiencia, ya que es una relación personal de cada niño, niña o joven con la realidad, lo que le permite analizar su comportamiento y, de manera paulatina, secuencial y acumulativa, adquirir y practicar las conductas que se ha propuesto en sus objetivos personales.
+
+Como la experiencia es una relación personal del joven con la realidad, guiadoras y dirigentes no pueden intervenirla, manipularla ni preverla con certeza; pero sí pueden actuar sobre las actividades para que éstas susciten o favorezcan experiencias conducentes al logro de los objetivos personales que los jóvenes se han propuesto.', 'IconoLoQueHacemosProgramasActividades', 8, true, false, 'a0000000-0000-0000-0002-000000000008', 'markdown'),
+('lo-que-hacemos', 'sistema-de-equipos', 'Sistema de Equipos', 'La pertenencia a pequeños grupos sociales acelera la socialización y permite que niñas, niños y jóvenes compartan objetivos', '/images/paginasFijas/pag_Logramos.jpg', '## SISTEMA DE EQUIPOS
+
+En el sistema de equipos un elemento clave es la pertenencia a pequeños grupos sociales. Estos grupos de iguales aceleran la socialización, identifican a sus miembros con los objetivos que le son propios, permiten el conocimiento profundo de otras personas y facilitan el aprecio mutuo, la libertad y espontaneidad, creando una atmósfera o espacio educativo privilegiado para crecer y desarrollarse.
+
+En “Orientaciones para la tarea del dirigente scout” (1919), Baden-Powell precisó que “el sistema de equipos es la característica esencial que diferencia a la educación scout de la que ofrecen todas las demás organizaciones similares.” La originalidad del fundador consiste en haber descubierto las oportunidades que los pequeños grupos presentan para el crecimiento personal y el desarrollo de la autonomía de los jóvenes.
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_SistemaEquipo.png" alt="El sistema de equipos potencia el cumplimiento de objetivos por difíciles que sean" />
+
+### El Éxito del Sistema de Equipos
+
+Las posibilidades de éxito en la aplicación del sistema de equipos son casi totales, siempre que se le utilice apropiadamente, esto es, como una forma de entregar la iniciativa y la responsabilidad a los jóvenes y no como una manera de simplificar la tarea de guiadoras o dirigentes o subdividir una Unidad administrativamente. BP también advirtió sobre estas posibles desviaciones: “…el principal propósito no es precisamente ahorrarle problemas al dirigente de Unidad, sino ofrecer al joven la ocasión de asumir responsabilidades, dado que éste es el mejor de los medios para desarrollar el carácter.” (BP, Orientaciones para la tarea del dirigente scout).
+
+El pequeño grupo facilita igualmente el descubrimiento y aceptación de la responsabilidad y prepara para el autocontrol, colaborando en la formación del carácter, en la adquisición de [habilidades](habilidades-y-tecnicas) y en la capacidad de participar, conociendo sus derechos y deberes.
+
+En este proceso, el educador adulto, manteniéndose como tal, se incorpora alegremente a la vida juvenil, dando testimonio de los valores que el Movimiento propone y ayudando a descubrir y revelar, nunca ejerciendo control. Este estilo de presencia facilita el diálogo y la cooperación entre generaciones.
+
+Así, la autoridad adulta existe como un servicio para la libertad de los jóvenes.', 'IconoLoQueHacemosSistemaEquipos', 4, true, false, 'a0000000-0000-0000-0002-000000000004', 'markdown'),
+('lo-que-hacemos', 'vida-al-aire-libre', 'Vida al Aire Libre', 'Por intermedio de la Vida al Aire Libre el joven desarrolla y equilibra su cuerpo, su salud y sus capacidades físicas', '/images/paginasFijas/pag_VidaAlAireLibre.jpg', '## VIDA AL AIRE LIBRE
+
+Por intermedio de la Vida al Aire Libre el joven desarrolla y equilibra su cuerpo, su salud y sus capacidades físicas, factores importantes para su futura calidad de vida
+
+Los desafíos de la naturaleza retornan al joven a los ritmos naturales y estimulan la creatividad, que la vida excesivamente organizada de las ciudades dificulta.
+
+Estos mismos desafíos crean vínculos poderosos entre los miembros del grupo y posibilitan una comprensión profunda de la vida en sociedad. La naturaleza es un ámbito en que la libertad puede ser ejercida espontáneamente y una profunda formadora de conceptos estéticos, al entregar un sentido natural de la belleza.
+
+<img style="float: right; margin-left: 10px; max-width:360px" src="https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/pag_VidaAlAireLibre_1.jpg" alt="La naturaleza como medio optimo para desarrollar las actividades guías y scouts" />
+
+### La Naturaleza
+
+La naturaleza también juega un papel fundamental en el [desarrollo espiritual](vida-reflexiva) de los jóvenes. No como una forma de adoración o un sustituto de la religión, sino como un testimonio de creación, un mensaje del Creador a través de su obra y una invitación a la co-creación.
+
+Este significativo valor de la naturaleza, confrontado con los daños que el hombre contemporáneo impone a su armonía, hace que el Movimiento Scout defienda y promueva la integridad del mundo natural y la vida al aire libre. Este concepto expresa la idea de conservación de la naturaleza y hace hincapié en que el espacio vital de la humanidad y de los organismos vivos constituyen un todo ecológico, un sistema interdependiente, y que un perjuicio a cualquier parte de él se comunica al sistema completo.
+
+Los desafíos que la naturaleza presenta en la vida al aire libre permiten a los jóvenes equilibrar su cuerpo, desarrollar sus capacidades físicas, mantener y fortalecer su salud, desplegar sus aptitudes creativas, ejercer espontáneamente su libertad, crear vínculos profundos con otros jóvenes, valorar el mundo, formar sus conceptos estéticos, descubrir y maravillarse ante el orden de la Creación.', 'IconoLoQueHacemosAireLibre', 5, true, false, 'a0000000-0000-0000-0002-000000000005', 'markdown'),
+('lo-que-hacemos', 'vida-reflexiva', 'Vida Reflexiva', 'La vida reflexiva es el medio en que las personas tenemos un real crecimiento, es cuando nos evaluamos.', '/images/paginasFijas/pag_VidaReflexiva.png', '## VIDA REFLEXIVA
+
+A través de la reflexión personal y su puesta en común a través de las numerosas instancias de consejo que el [método scout](el-metodo-scout) ofrece, son medios educativos propiciados y aplicados por el Movimiento.
+
+### ¿Cómo Motivamos una Vida Reflexiva?
+
+Con una reflexión motivada por la acción, y que con posterioridad al análisis retorna a una acción corregida y profundizado. Sólo en esa medida las demás actividades del programa se traducen en crecimiento y estabilidad personal.
+
+La reflexión sobre la acción, es estimulada con cada actividad, ya que todas son evaluadas por los niños y jóvenes en tanto actividad y en tanto la persona, todo sobre el marco de la [ley guía y scout](ley-y-promesa).', 'IconoLoQueHacemosVidaReflexiva', 7, true, false, 'a0000000-0000-0000-0002-000000000007', 'markdown')
+ON CONFLICT (categoria, slug) DO UPDATE SET titulo = EXCLUDED.titulo, descripcion = EXCLUDED.descripcion, imagen = EXCLUDED.imagen, contenido = EXCLUDED.contenido, icono = EXCLUDED.icono, orden = EXCLUDED.orden, visible = EXCLUDED.visible, es_padre = EXCLUDED.es_padre, menu_item_id = EXCLUDED.menu_item_id, formato = EXCLUDED.formato;
+
+
+-- ============================================================================
+-- SEGURO SCOUT DE ACCIDENTES PERSONALES
+-- ============================================================================
+
+INSERT INTO public.configuracion_sitio (categoria, clave, valor, descripcion)
+VALUES 
+  ('seguro_scout', 'contacto_nacional', '{
+    "nombre": "Betsabé Irigoyen",
+    "cargo": "Encargada Nacional de Seguros AGSCh",
+    "correo": "birigoyen@guiasyscoutschile.cl",
+    "correo_secundario": "seguros@guiasyscoutschile.cl",
+    "telefono": "",
+    "plazo_dias_notificacion": 8,
+    "aseguradora": "MAPFRE Seguros"
+  }'::jsonb, 'Contacto oficial y parámetros del Seguro Scout de Accidentes Personales')
+ON CONFLICT (categoria, clave) DO UPDATE SET valor = EXCLUDED.valor;
+
+CREATE TABLE IF NOT EXISTS public.accidentes_seguro (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    perfil_id UUID NOT NULL REFERENCES public.perfiles(id) ON DELETE RESTRICT,
+    apoderado_id UUID REFERENCES public.perfiles(id) ON DELETE SET NULL,
+    actividad_id UUID REFERENCES public.actividades_programadas(id) ON DELETE SET NULL,
+    responsable_id UUID REFERENCES public.perfiles(id) ON DELETE SET NULL,
+    
+    -- Datos del Siniestro
+    fecha_accidente TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+    lugar_accidente TEXT NOT NULL,
+    descripcion_accidente TEXT NOT NULL,
+    testigos TEXT,
+    
+    -- Atención Médica
+    centro_asistencial TEXT,
+    medico_tratante TEXT,
+    diagnostico_inicial TEXT,
+    
+    -- Estado del Proceso
+    estado TEXT NOT NULL DEFAULT 'atencion_inicial' CHECK (
+        estado IN ('atencion_inicial', 'documentos_generados', 'notificado_agsch', 'ingresado_mapfre', 'reembolsado', 'cerrado')
+    ),
+    fecha_limite_notificacion DATE NOT NULL DEFAULT (CURRENT_DATE + 8),
+    fecha_notificacion_agsch TIMESTAMP WITH TIME ZONE,
+    correo_destinatario_notificacion TEXT DEFAULT 'birigoyen@guiasyscoutschile.cl',
+    numero_siniestro_mapfre TEXT,
+    monto_reclamado NUMERIC(12, 2) DEFAULT 0,
+    monto_reembolsado NUMERIC(12, 2) DEFAULT 0,
+    
+    -- Archivos adjuntos y comprobantes
+    constancia_agsch_url TEXT,
+    formulario_mapfre_url TEXT,
+    comprobantes JSONB DEFAULT '[]'::jsonb,
+    
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+);
+
+ALTER TABLE public.accidentes_seguro ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS accidentes_seguro_read ON public.accidentes_seguro;
+CREATE POLICY accidentes_seguro_read ON public.accidentes_seguro FOR SELECT
+  USING (
+    es_admin_sitio() 
+    OR es_staff()
+    OR perfil_id = auth.uid() 
+    OR apoderado_id = auth.uid()
+    OR es_apoderado_de(auth.uid(), perfil_id)
+  );
+
+DROP POLICY IF EXISTS accidentes_seguro_write ON public.accidentes_seguro;
+CREATE POLICY accidentes_seguro_write ON public.accidentes_seguro FOR ALL
+  USING (
+    es_admin_sitio() 
+    OR es_staff()
+  )
+  WITH CHECK (
+    es_admin_sitio() 
+    OR es_staff()
+  );
+
+-- ============================================================================
+-- ASIGNACION MULTI-UNIDAD PARA DIRIGENTES Y GUIADORAS
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.perfiles_unidades (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    perfil_id UUID NOT NULL REFERENCES public.perfiles(id) ON DELETE CASCADE,
+    unidad_id INTEGER NOT NULL REFERENCES public.unidades(id) ON DELETE CASCADE,
+    es_principal BOOLEAN DEFAULT false,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    CONSTRAINT perfiles_unidades_perfil_unidad_key UNIQUE (perfil_id, unidad_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_perfiles_unidades_perfil_id ON public.perfiles_unidades(perfil_id);
+CREATE INDEX IF NOT EXISTS idx_perfiles_unidades_unidad_id ON public.perfiles_unidades(unidad_id);
+
+ALTER TABLE public.perfiles_unidades ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "perfiles_unidades_select" ON public.perfiles_unidades;
+CREATE POLICY "perfiles_unidades_select"
+    ON public.perfiles_unidades
+    FOR SELECT
+    TO authenticated
+    USING (true);
+
+DROP POLICY IF EXISTS "perfiles_unidades_write" ON public.perfiles_unidades;
+CREATE POLICY "perfiles_unidades_write"
+    ON public.perfiles_unidades
+    FOR ALL
+    TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.perfiles p
+            WHERE p.id = auth.uid()
+            AND p.rol_id IN (1, 2, 3)
+        )
+    )
+    WITH CHECK (
+        EXISTS (
+            SELECT 1 FROM public.perfiles p
+            WHERE p.id = auth.uid()
+            AND p.rol_id IN (1, 2, 3)
+        )
+    );
+
+GRANT ALL ON TABLE public.perfiles_unidades TO authenticated;
+GRANT ALL ON TABLE public.perfiles_unidades TO service_role;

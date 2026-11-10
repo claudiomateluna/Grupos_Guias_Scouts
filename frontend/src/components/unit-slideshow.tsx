@@ -3,67 +3,101 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 
-const UnitSlideShow = () => {
-  const units = [
-    {
-      name: 'Manada',
-      displayName: 'Ahi Niho Vaenga',
-      image: '/images/logos/iconos_UnidadesManada.webp',
-      alt: 'Manada Ahi Niho Vaenga'
-    },
-    {
-      name: 'Compañía',
-      displayName: 'Po Nui Vaicava',
-      image: '/images/logos/iconos_UnidadesCia.webp',
-      alt: 'Compañía Po Nui Vaicava'
-    },
-    {
-      name: 'Tropa',
-      displayName: "A'ata",
-      image: '/images/logos/iconos_UnidadesTropa.webp',
-      alt: "Tropa A'ata"
-    },
-    {
-      name: 'Avanzada',
-      displayName: 'Rapahango',
-      image: '/images/logos/iconos_UnidadesAvanzada.webp',
-      alt: 'Avanzada Rapahango'
-    },
-    {
-      name: 'Clan',
-      displayName: 'Ahu Akivi',
-      image: '/images/logos/iconos_UnidadesClan.webp',
-      alt: 'Clan Ahu Akivi'
-    }
-  ];
+interface UnitSlideItem {
+  name: string;
+  displayName: string;
+  image: string | null;
+  alt: string;
+}
 
+const UNIT_ORDER: Record<string, number> = {
+  'bandada': 1,
+  'manada': 2,
+  'compañía': 3,
+  'compania': 3,
+  'tropa': 4,
+  'avanzada': 5,
+  'clan': 6,
+};
+
+const units: UnitSlideItem[] = [
+  {
+    name: 'Bandada',
+    displayName: 'Golondrinas',
+    image: '/images/logos/iconos_golondrinas.svg',
+    alt: 'Bandada'
+  },
+  {
+    name: 'Manada',
+    displayName: 'Lobatos',
+    image: '/images/logos/iconos_lobatos.svg',
+    alt: 'Manada'
+  },
+  {
+    name: 'Compañía',
+    displayName: 'Guías',
+    image: '/images/logos/iconos_guias.svg',
+    alt: 'Compañía'
+  },
+  {
+    name: 'Tropa',
+    displayName: 'Scouts',
+    image: '/images/logos/iconos_scouts.svg',
+    alt: 'Tropa'
+  },
+  {
+    name: 'Avanzada',
+    displayName: 'Pioneros y Pioneras',
+    image: '/images/logos/iconos_pioneres.svg',
+    alt: 'Avanzada'
+  },
+  {
+    name: 'Clan',
+    displayName: 'Caminantes',
+    image: '/images/logos/iconos_caminantes.svg',
+    alt: 'Clan'
+  }
+];
+
+const UnitSlideShow = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  // Empieza con los datos hardcoded (fallback inmediato, sin flash vacío);
-  // la DB (corregida) siempre los sobreescribe cuando el fetch responde.
-  const [unitNames, setUnitNames] = useState(units);
+  const [unitNames, setUnitNames] = useState<UnitSlideItem[]>(units);
 
   useEffect(() => {
     supabase.from('unidades')
-      .select('id, nombre, nombre_unidad, logo_unidad_url')
-      .order('id')
+      .select('id, nombre, nombre_unidad, logo_unidad_url, activa')
+      .eq('activa', true)
       .then(({ data }) => {
         if (!data || data.length === 0) return;
-        setUnitNames(data.map((row, i) => ({
-          name: row.nombre,
-          displayName: row.nombre_unidad || row.nombre,
-          image: row.logo_unidad_url || units[i]?.image || '',
-          alt: row.nombre_unidad ? `${row.nombre} ${row.nombre_unidad}` : row.nombre,
-        })));
+        const mapped = data.map((row) => {
+          const match = units.find(u => u.name.toLowerCase() === row.nombre?.toLowerCase());
+          return {
+            name: row.nombre,
+            displayName: row.nombre_unidad || match?.displayName || row.nombre,
+            image: row.logo_unidad_url || match?.image || null,
+            alt: row.nombre_unidad ? `${row.nombre} ${row.nombre_unidad}` : row.nombre,
+          };
+        });
+
+        // Orden institucional scout: Bandada -> Manada -> Compañía -> Tropa -> Avanzada -> Clan
+        mapped.sort((a, b) => {
+          const orderA = UNIT_ORDER[a.name.toLowerCase()] ?? 99;
+          const orderB = UNIT_ORDER[b.name.toLowerCase()] ?? 99;
+          return orderA - orderB;
+        });
+
+        setUnitNames(mapped);
       });
   }, []);
 
   useEffect(() => {
+    if (unitNames.length === 0) return;
     const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % units.length);
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % unitNames.length);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [units.length]);
+  }, [unitNames.length]);
 
   return (
     <div className="relative overflow-hidden rounded-lg">
@@ -76,11 +110,17 @@ const UnitSlideShow = () => {
             key={index} 
             className="flex-shrink-0 w-full flex flex-col items-center justify-center p-4"
           >
-            <img
-              src={unit.image}
-              alt={unit.alt}
-              className="w-48 h-48 object-contain mb-4"
-            />
+            {unit.image ? (
+              <img
+                src={unit.image}
+                alt={unit.alt}
+                className="w-48 h-48 object-contain mb-4"
+              />
+            ) : (
+              <div className="w-48 h-48 flex items-center justify-center mb-4 bg-foclr1/10 rounded-full">
+                <span className="text-4xl">⚜️</span>
+              </div>
+            )}
             <div className="text-center">
               <p className="font-display font-black text-foclr4 dark:text-fodclr4 uppercase tracking-tighter text-[2em] leading-none">{unit.name}</p>
               <p className="font-display text-foclr5 dark:text-fodclr5 font-bold text-lg">{unit.displayName}</p>

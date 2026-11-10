@@ -8,13 +8,13 @@
   --clr1: #FFFFFF; /* Fondo */
   --clr2: #1d1d1d; /* Texto Principal */
   --clr3: #95a5a6; /* Texto Secundario */
-  --clr4: #cb3327; /* Énfasis Principal */
-  --clr5: #ffc41d; /* Énfasis Secundario */
+  --clr4: #001558; /* Énfasis Principal */
+  --clr5: #FEB135; /* Énfasis Secundario */
   --clr6: #3eb34b; /* Énfasis Terciario */
   --clr7: #e9ecef; /* Bordes Principal */
   --clr8: #d4d4d8; /* Bordes Secundario */
   --clr9: #FFFFFF; /* Fondo Scrollbar */
-  --clr10: #cb3327; /* Scrollbar */
+  --clr10: #001558; /* Scrollbar */
 
   /* Base (10 roles) — dark */
   --dclr1: #121212; --dclr2: #b0b0b0; --dclr3: #8a8a8a; --dclr4: #ef4b3a;
@@ -23,17 +23,17 @@
 
   /* Tarjetas (6 roles) — light */
   --tclr1: #FFFFFF; --tclr2: #f8f9fa; --tclr3: #2c3e50;
-  --tclr4: #cb3327; --tclr5: #2c3e50; --tclr6: #333333;
+  --tclr4: #001558; --tclr5: #2c3e50; --tclr6: #333333;
 
   /* Tarjetas (6 roles) — dark */
   --tdclr1: #1e1e1e; --tdclr2: #26262b; --tdclr3: #d0d0d0;
   --tdclr4: #ef4b3a; --tdclr5: #33506f; --tdclr6: #b0b0b0;
 
   /* Header (13 roles) — light */
-  --hclr1: #cb3327; --hclr2: #ffc41d; --hclr3: #95a5a6;
-  --hclr4: #cb3327; --hclr5: #1d1d1d; --hclr6: #f8f9fa;
-  --hclr7: #cb3327; --hclr8: #333333; --hclr9: #cb3327; --hclr10: #2c3e50;
-  --hclr11: #cb3327; --hclr12: #2c3e50; --hclr13: #cb3327;
+  --hclr1: #001558; --hclr2: #FEB135; --hclr3: #95a5a6;
+  --hclr4: #001558; --hclr5: #1d1d1d; --hclr6: #f8f9fa;
+  --hclr7: #001558; --hclr8: #333333; --hclr9: #001558; --hclr10: #FFFFFF;
+  --hclr11: #001558; --hclr12: #FFFFFF; --hclr13: #FFFFFF;
 
   /* Header (13 roles) — dark */
   --hdclr1: #FFFFFF; --hdclr2: #ffcf33; --hdclr3: #8a8a8a;
@@ -43,9 +43,9 @@
 
   /* Menú (11 roles) — light */
   --mclr1: #FFFFFF; --mclr2: #95a5a6; --mclr3: #2c3e50;
-  --mclr4: #cb3327; --mclr5: #cb3327; --mclr6: #cb3327;
-  --mclr7: #1d1d1d; --mclr8: #cb3327; --mclr9: #1d1d1d;
-  --mclr10: #e9ecef; --mclr11: #cb3327;
+  --mclr4: #001558; --mclr5: #001558; --mclr6: #001558;
+  --mclr7: #1d1d1d; --mclr8: #001558; --mclr9: #1d1d1d;
+  --mclr10: #e9ecef; --mclr11: #001558;
 
   /* Menú (11 roles) — dark */
   --mdclr1: #33506f; --mdclr2: #ef4b3a; --mdclr3: #b0b0b0;
@@ -55,7 +55,7 @@
 
   /* CategoryPromoBanner (9 roles) — light */
   --cbclr1: #edf2f7; --cbclr2: #e2e8f0; --cbclr3: #cbd5e0;
-  --cbclr4: #2c3e50; --cbclr5: #4a5568; --cbclr6: #cb3327;
+  --cbclr4: #2c3e50; --cbclr5: #4a5568; --cbclr6: #001558;
   --cbclr7: #2c3e50; --cbclr8: #e9ecef; --cbclr9: #FFFFFF;
 
   /* CategoryPromoBanner (9 roles) — dark */
@@ -65,18 +65,18 @@
 
   /* BlogSlideshow (9 roles) — light */
   --bsclr1: #e9ecef; --bsclr2: #b0b0b0; --bsclr3: #95a5a6;
-  --bsclr4: #cb3327; --bsclr5: #1d1d1d; --bsclr6: #1d1d1d;
-  --bsclr7: #cb3327; --bsclr8: #FFFFFF; --bsclr9: #e9ecef;
+  --bsclr4: #001558; --bsclr5: #1d1d1d; --bsclr6: #1d1d1d;
+  --bsclr7: #001558; --bsclr8: #FFFFFF; --bsclr9: #e9ecef;
 
   /* BlogSlideshow (9 roles) — dark */
   --bsdclr1: #121212; --bsdclr2: #b0b0b0; --bsdclr3: #95a5a6;
-  --bsdclr4: #cb3327; --bsdclr5: #121212; --bsdclr6: #121212;
+  --bsdclr4: #001558; --bsdclr5: #121212; --bsdclr6: #121212;
   --bsdclr7: #ef4b3a; --bsdclr8: #FFFFFF; --bsdclr9: #3c3c3c;
 
   /* Testimonials (8 roles) — light */
-  --tsclr1: #e9ecef; --tsclr2: #cb3327; --tsclr3: #1d1d1d;
+  --tsclr1: #e9ecef; --tsclr2: #001558; --tsclr3: #1d1d1d;
   --tsclr4: #FFFFFF; --tsclr5: #1d1d1d; --tsclr6: #95a5a6;
-  --tsclr7: #cb3327; --tsclr8: #e9ecef;
+  --tsclr7: #001558; --tsclr8: #e9ecef;
 
   /* Testimonials (8 roles) — dark */
   --tsdclr1: #3c3c3c; --tsdclr2: #ef4b3a; --tsdclr3: #b0b0b0;
@@ -84,9 +84,9 @@
   --tsdclr7: #ef4b3a; --tsdclr8: #3c3c3c;
 
   /* VisitSection (9 roles) — light */
-  --vsclr1: #FFFFFF; --vsclr2: #cb3327; --vsclr3: #FFFFFF;
+  --vsclr1: #FFFFFF; --vsclr2: #001558; --vsclr3: #FFFFFF;
   --vsclr4: #f8f9fa; --vsclr5: #33a345; --vsclr6: #333333;
-  --vsclr7: #FFFFFF; --vsclr8: #e9ecef; --vsclr9: #ffc41d;
+  --vsclr7: #FFFFFF; --vsclr8: #e9ecef; --vsclr9: #FEB135;
 
   /* VisitSection (9 roles) — dark */
   --vsdclr1: #121212; --vsdclr2: #ef4b3a; --vsdclr3: #1e1e1e;
@@ -94,9 +94,9 @@
   --vsdclr7: #121212; --vsdclr8: #3c3c3c; --vsdclr9: #ffcf33;
 
   /* FAQ (8 roles) — light */
-  --fclr1: #e9ecef; --fclr2: #cb3327; --fclr3: #95a5a6;
-  --fclr4: #FFFFFF; --fclr5: #cb3327; --fclr6: #1d1d1d;
-  --fclr7: #e9ecef; --fclr8: #cb3327;
+  --fclr1: #e9ecef; --fclr2: #001558; --fclr3: #95a5a6;
+  --fclr4: #FFFFFF; --fclr5: #001558; --fclr6: #1d1d1d;
+  --fclr7: #e9ecef; --fclr8: #001558;
 
   /* FAQ (8 roles) — dark */
   --fdclr1: #3c3c3c; --fdclr2: #ef4b3a; --fdclr3: #8a8a8a;
@@ -104,10 +104,10 @@
   --fdclr7: #3c3c3c; --fdclr8: #ef4b3a;
 
   /* SecondaryHeader (14 roles) — light */
-  --shclr1: #cb3327; --shclr2: #ffc41d; --shclr3: #95a5a6;
-  --shclr4: #cb3327; --shclr5: #1d1d1d; --shclr6: #f8f9fa;
-  --shclr7: #cb3327; --shclr8: #333333; --shclr9: #cb3327; --shclr10: #2c3e50;
-  --shclr11: #cb3327; --shclr12: #2c3e50; --shclr13: #cb3327; --shclr14: #cb3327;
+  --shclr1: #001558; --shclr2: #FEB135; --shclr3: #95a5a6;
+  --shclr4: #001558; --shclr5: #1d1d1d; --shclr6: #f8f9fa;
+  --shclr7: #001558; --shclr8: #333333; --shclr9: #001558; --shclr10: #2c3e50;
+  --shclr11: #001558; --shclr12: #2c3e50; --shclr13: #001558; --shclr14: #001558;
 
   /* SecondaryHeader (14 roles) — dark */
   --shdclr1: #FFFFFF; --shdclr2: #ffcf33; --shdclr3: #8a8a8a;
@@ -116,21 +116,21 @@
   --shdclr11: #ef4b3a; --shdclr12: #33506f; --shdclr13: #ef4b3a; --shdclr14: #ef4b3a;
 
   /* Footer (10 roles) — light */
-  --foclr1: #FFFFFF; --foclr2: #cb3327; --foclr3: #cb3327;
-  --foclr4: #cb3327; --foclr5: #cb3327; --foclr6: #1d1d1d;
-  --foclr7: #cb3327; --foclr8: #FFFFFF; --foclr9: #cb3327; --foclr10: #cb3327;
+  --foclr1: #FFFFFF; --foclr2: #FFFFFF; --foclr3: #FFFFFF;
+  --foclr4: #001558; --foclr5: #001558; --foclr6: #1d1d1d;
+  --foclr7: #1c1e22; --foclr8: #FFFFFF; --foclr9: #001558; --foclr10: #001558;
 
   /* Footer (10 roles) — dark */
-  --fodclr1: #121212; --fodclr2: #ef4b3a; --fodclr3: #ef4b3a;
+  --fodclr1: #121212; --fodclr2: #121212; --fodclr3: #121212;
   --fodclr4: #b0b0b0; --fodclr5: #ffcf33; --fodclr6: #b0b0b0;
   --fodclr7: #121212; --fodclr8: #FFFFFF; --fodclr9: #ef4b3a; --fodclr10: #ef4b3a;
 
   /* Panel (14 roles) — light */
   --pclr1: #FFFFFF; --pclr2: #f8f9fa; --pclr3: #e9ecef;
-  --pclr4: #2c3e50; --pclr5: #cb3327; --pclr6: #3eb34b;
-  --pclr7: #95a5a6; --pclr8: #cb3327; --pclr9: #f8f9fa;
+  --pclr4: #2c3e50; --pclr5: #001558; --pclr6: #3eb34b;
+  --pclr7: #95a5a6; --pclr8: #001558; --pclr9: #f8f9fa;
   --pclr10: #2c3e50; --pclr11: #333333; --pclr12: #FFFFFF;
-  --pclr13: #e9ecef; --pclr14: #cb3327;
+  --pclr13: #e9ecef; --pclr14: #001558;
 
   /* Panel (14 roles) — dark */
   --pdclr1: #1e1e1e; --pdclr2: #26262b; --pdclr3: #2a2a2a;
@@ -141,25 +141,25 @@
 
   /* Blog (21 roles) — light */
   --blclr1: #FFFFFF; /* 1: Color de fondo */
-  --blclr2: #cb3327; /* 2: Breadcrumb */
-  --blclr3: #cb3327; /* 3: Categorías */
+  --blclr2: #001558; /* 2: Breadcrumb */
+  --blclr3: #001558; /* 3: Categorías */
   --blclr4: #1d1d1d; /* 4: Título Articulo */
   --blclr5: #2c3e50; /* 5: Título Clasificación */
   --blclr6: #6c757d; /* 6: Texto Clasificación */
-  --blclr7: #cb3327; /* 7: Justificación Áreas */
+  --blclr7: #001558; /* 7: Justificación Áreas */
   --blclr8: #333333; /* 8: Texto Justificación */
   --blclr9: #1d1d1d; /* 9: Texto Articulo */
-  --blclr10: #cb3327; /* 10: Enlaces en Articulo */
+  --blclr10: #001558; /* 10: Enlaces en Articulo */
   --blclr11: #2c3e50; /* 11: Títulos en Articulo */
-  --blclr12: #cb3327; /* 12: Título Obj. Terminal */
+  --blclr12: #001558; /* 12: Título Obj. Terminal */
   --blclr13: #333333; /* 13: Texto Obj. Terminal */
   --blclr14: #95a5a6; /* 14: Texto Superior Obj. Edu. */
   --blclr15: #1d1d1d; /* 15: Texto Obj. Edu. */
   --blclr16: #33a345; /* 16: Título Cómo se cumple */
   --blclr17: #333333; /* 17: Texto Cómo se cumple */
-  --blclr18: #cb3327; /* 18: Título Variaciones */
+  --blclr18: #001558; /* 18: Título Variaciones */
   --blclr19: #333333; /* 19: Texto Variaciones */
-  --blclr20: #ffc41d; /* 20: Título Recomendaciones */
+  --blclr20: #FEB135; /* 20: Título Recomendaciones */
   --blclr21: #333333; /* 21: Texto Recomendaciones */
 
   /* Blog (21 roles) — dark */

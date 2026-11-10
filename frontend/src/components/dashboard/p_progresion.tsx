@@ -78,7 +78,18 @@ const DashmodProgresion = React.memo(function DashmodProgresion({ perfil, userPe
   // Roles (must be before hooks that depend on them)
   const isOwner = userPerfil.id === perfil.id
   const isParent = userPerfil.id === perfil.apoderado_id
-  const isLeader = isDirectivo(userPerfil) && (isAdmin(userPerfil) || userPerfil.unidad_id === perfil.unidad_id)
+  const leaderUnitIds = useMemo(() => {
+    const ids = new Set<number>()
+    if (userPerfil.unidad_id) ids.add(Number(userPerfil.unidad_id))
+    userPerfil.perfiles_unidades?.forEach(pu => ids.add(Number(pu.unidad_id)))
+    return ids
+  }, [userPerfil.unidad_id, userPerfil.perfiles_unidades])
+
+  const isLeader = isDirectivo(userPerfil) && (
+    isAdmin(userPerfil) || 
+    !userPerfil.unidad_id || 
+    (perfil.unidad_id != null && leaderUnitIds.has(Number(perfil.unidad_id)))
+  )
   const inactive = isInactive(userPerfil)
 
   // Lógica de Unidad y Tema
@@ -94,7 +105,7 @@ const DashmodProgresion = React.memo(function DashmodProgresion({ perfil, userPe
 
   // Colores de la Unidad
   const dbColors = (typeof perfil.unidades?.colores === 'object' ? perfil.unidades?.colores : {}) as Record<string, string>
-  const themePrimary = dbColors.primario || '#cb3327'
+  const themePrimary = dbColors.primario || '#001558'
   const themeSecondary = dbColors.secundario || '#ffffff'
   const themeTextDark = dbColors.textoDark || '#1b1b1b'
   const colorHighlight = themePrimary
@@ -193,6 +204,14 @@ const DashmodProgresion = React.memo(function DashmodProgresion({ perfil, userPe
   const [showObjEvalModal, setShowObjEvalModal] = useState(false)
   const [activeObjForEval, setActiveObjForEval] = useState<ProgresionObjetivo | null>(null)
   const [tempEvalValue, setTempEvalValue] = useState<number | null>(null)
+  const [evalModalRole, setEvalModalRole] = useState<'self' | 'leader' | 'parent'>('leader')
+
+  const handleOpenObjEvalModal = useCallback((obj: ProgresionObjetivo, currentVal?: number | null, role: 'self' | 'leader' | 'parent' = 'leader') => {
+    setActiveObjForEval(obj)
+    setTempEvalValue(currentVal ?? null)
+    setEvalModalRole(role)
+    setShowObjEvalModal(true)
+  }, [])
 
   // --- Estados de Formulario de Evidencia/Evaluación de Meta ---
 
@@ -515,8 +534,8 @@ const fetchInitialData = useCallback(async () => {
                   <select 
                     value={etapaActual?.id || ''} 
                     onChange={(e) => handleSetEtapaDefault(e.target.value)}
-                    className="bg-pclr1 dark:bg-pdclr1 font-bold text-[0.9em] p-2 rounded-xl outline-none cursor-pointer uppercase tracking-tight w-full shadow-inner min-w-[150px]"
-                    style={{ color: themeTextDark }}
+                    className="bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 font-bold text-[0.9em] p-2 rounded-xl outline-none cursor-pointer uppercase tracking-tight w-full shadow-inner min-w-[150px]"
+                    // style={{ color: themeTextDark }}
                   >
                     <option value="">Seleccionar...</option>
                     {todasEtapas.map(e => (
@@ -631,6 +650,7 @@ const fetchInitialData = useCallback(async () => {
     return (
       <ProgresionCeremonias
         ceremonias={cer.ceremonias}
+        perfil={perfil}
         userPerfil={userPerfil}
         themePrimary={themePrimary}
         themeSecondary={themeSecondary}
@@ -643,6 +663,7 @@ const fetchInitialData = useCallback(async () => {
   }
 
   const renderEspecialidadesSection = () => {
+    const isDirectivoViewingSelf = isOwner && isDirectivo(perfil)
     return (
       <ProgresionEspecialidades
         perfil={perfil}
@@ -650,6 +671,8 @@ const fetchInitialData = useCallback(async () => {
         themePrimary={themePrimary}
         themeSecondary={themeSecondary}
         isOwner={isOwner}
+        isLeader={isLeader}
+        onlyTutorias={isDirectivoViewingSelf}
         inactive={inactive}
         definicionesEspecialidades={esp.definicionesEspecialidades}
         especialidadesPersonales={esp.especialidadesPersonales}
@@ -686,6 +709,8 @@ const fetchInitialData = useCallback(async () => {
         themePrimary={themePrimary}
         themeSecondary={themeSecondary}
         isOwner={isOwner}
+        isLeader={isLeader}
+        onlyTutorias={true}
         inactive={inactive}
         definicionesEspecialidades={esp.definicionesEspecialidades}
         especialidadesPersonales={esp.especialidadesPersonales}
@@ -888,7 +913,7 @@ const fetchInitialData = useCallback(async () => {
                       </div>
 
                       <p className="font-bold text-[0.95em] text-pclr4 dark:text-pdclr4 mb-2">
-                        {meta.progresion_objetivos?.texto_terminal}
+                        {meta.progresion_objetivos?.texto_infantil || meta.progresion_objetivos?.texto_terminal}
                       </p>
 
                       <div className="mt-3 p-3 bg-pclr3 dark:bg-pdclr3 rounded-xl border dark:border-pclr1">
@@ -1071,7 +1096,7 @@ const fetchInitialData = useCallback(async () => {
                     .filter(obj => !agendaObjetivos.some(meta => meta.objetivo_id === obj.id))
                     .map(obj => (
                       <option key={obj.id} value={obj.id}>
-                        [{obj.progresion_areas?.nombre || 'General'}] {obj.texto_terminal}
+                        [{obj.progresion_areas?.nombre || 'General'}] {obj.texto_infantil || obj.texto_terminal}
                       </option>
                     ))
                   }
@@ -1892,6 +1917,7 @@ const fetchInitialData = useCallback(async () => {
         handleSelfEvalValue={handleSelfEvalValue}
         handleLeaderEvalValue={handleLeaderEvalValue}
         handleParentEvalValue={handleParentEvalValue}
+        onOpenEvalModal={handleOpenObjEvalModal}
         isManada={isManada}
         isCompania={isCompania}
         isTropa={isTropa}
@@ -2357,7 +2383,7 @@ const fetchInitialData = useCallback(async () => {
 
       {/* Modal de Evaluación de Objetivo (1 a 8) */}
       {showObjEvalModal && activeObjForEval && (() => {
-        const objText = activeObjForEval.texto_terminal || activeObjForEval.texto_infantil;
+        const objText = activeObjForEval.texto_infantil || activeObjForEval.texto_terminal;
         const areaId = activeObjForEval.area_id;
         const areaObj = areas.find(a => a.id === areaId);
         const areaName = areaObj ? areaObj.nombre : 'Área de Desarrollo';
@@ -2367,12 +2393,12 @@ const fetchInitialData = useCallback(async () => {
             toast.warning('Por favor, selecciona una calificación del 1 al 8.');
             return;
           }
-          if (isOwner) {
+          if (evalModalRole === 'self') {
             await handleSelfEvalValue(activeObjForEval.id, tempEvalValue);
-          } else if (isLeader) {
-            await handleLeaderEvalValue(activeObjForEval.id, tempEvalValue);
-          } else if (isParent) {
+          } else if (evalModalRole === 'parent') {
             await handleParentEvalValue(activeObjForEval.id, tempEvalValue);
+          } else {
+            await handleLeaderEvalValue(activeObjForEval.id, tempEvalValue);
           }
           setShowObjEvalModal(false);
           setActiveObjForEval(null);
@@ -2385,7 +2411,7 @@ const fetchInitialData = useCallback(async () => {
               
               <div className="p-4 pb-3 space-y-2 border-b border-pclr13 dark:border-pdclr13">
                 <span className="text-[0.8em] font-black uppercase tracking-wider text-pclr4 dark:text-pdclr4 block">
-                  {isOwner ? 'Autoevaluación de Objetivo' : isParent ? 'Evaluación de Apoderado' : `Evaluando a ${perfil.nombres}`}
+                  {evalModalRole === 'self' ? 'Autoevaluación de Objetivo' : evalModalRole === 'parent' ? 'Evaluación de Apoderado' : `Evaluando a ${perfil.nombres}`}
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-0.5 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 rounded-full text-[0.8em] font-bold uppercase">
@@ -2395,6 +2421,7 @@ const fetchInitialData = useCallback(async () => {
                 <h3 className="text-lg font-bold text-pclr4 dark:text-pdclr4 leading-tight mt-1">
                   {objText}
                 </h3>
+                
                 <p className="text-[0.8em] text-pclr7 italic">
                   {isOwner 
                     ? `Selecciona el nivel que mejor represente tu desarrollo en esta ${termObjSingular}.`
@@ -2712,7 +2739,7 @@ const fetchInitialData = useCallback(async () => {
                     <ul className="space-y-2">
                       {achieved.map(obj => (
                         <li key={obj.id} className="p-3 bg-pclr3 dark:bg-pdclr3 rounded-xl border dark:border-pclr1 text-[0.85em] font-medium leading-relaxed">
-                          ✅ {obj.texto_terminal}
+                          ✅ {obj.texto_infantil || obj.texto_terminal}
                         </li>
                       ))}
                     </ul>

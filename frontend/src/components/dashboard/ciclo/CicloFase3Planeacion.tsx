@@ -51,9 +51,10 @@ export default function CicloFase3Planeacion({
   const [currentMonth, setCurrentMonth] = useState(new Date())
 
   const handleProjectWizardOpen = async (titulo: string) => {
-    if (perfil.unidad_id == null) return
+    const currentUnitId = cicloActivo?.unidad_id ?? perfil?.unidad_id
+    if (currentUnitId == null) return
     try {
-      const existingProj = await projectService.getProjectByTitleAndUnit(titulo, perfil.unidad_id)
+      const existingProj = await projectService.getProjectByTitleAndUnit(titulo, currentUnitId)
       if (existingProj) {
         setWizardProyecto(existingProj)
       } else {
@@ -287,12 +288,12 @@ export default function CicloFase3Planeacion({
                     )}
                     
                     <div className="flex gap-4 items-center">
-                      {perfil?.unidad_id != null && (perfil.unidad_id === UNIT_IDS.AVANZADA || perfil.unidad_id === UNIT_IDS.CLAN) && !p.es_grupal_global && (
+                      {(cicloActivo?.unidad_id ?? perfil?.unidad_id) != null && ((cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.AVANZADA || (cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.CLAN) && !p.es_grupal_global && (
                         <button
                           onClick={() => handleProjectWizardOpen(p.titulo)}
                           className="text-[0.8em] font-black uppercase text-pclr4 dark:text-pdclr4 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-colors border-none bg-transparent"
                         >
-                          📋 Proyecto {perfil.unidad_id === UNIT_IDS.AVANZADA ? 'Empresa' : '12 Pasos'}
+                          📋 Proyecto {(cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.AVANZADA ? 'Empresa' : '12 Pasos'}
                         </button>
                       )}
 

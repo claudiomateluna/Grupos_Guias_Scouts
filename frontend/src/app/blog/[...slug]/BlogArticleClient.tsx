@@ -491,7 +491,7 @@ function BlogCatchAllContent({ slugPath }: { slugPath?: string }) {
                     const profile = res.perfiles
                     const unitLabel = res.unidad_resena || 'Scout';
                     const age = res.edad_resena || 0;
-                    const uColor = res.unidad_color_resena || '#cb3327';
+                    const uColor = res.unidad_color_resena || '#001558';
                     const uLogo = res.unidad_logo_resena;
                     
                     const displayName = res.es_anonimo ? 'ANÓNIMO' : `${profile?.nombres} ${profile?.apellidos}`;

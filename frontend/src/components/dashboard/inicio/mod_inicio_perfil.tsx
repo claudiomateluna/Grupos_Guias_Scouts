@@ -47,6 +47,28 @@ export default function DashModPerfil({
   const [showDropdown, setShowDropdown] = useState(false)
   const [internalRoles, setInternalRoles] = useState<{ id: number; name: string }[]>(roles || [])
   const [internalUnidades, setInternalUnidades] = useState<Unidad[]>(unidades || [])
+  const [unidadesAsignadasIds, setUnidadesAsignadasIds] = useState<number[]>([])
+
+  // Cargar asignaciones multi-unidad si el perfil a editar es Dirigente o Guiadora
+  useEffect(() => {
+    if (!isOpen) return
+    const targetId = editingPupilo ? editingPupilo.id : perfil.id
+    if (!targetId) return
+
+    supabase
+      .from('perfiles_unidades')
+      .select('unidad_id, es_principal')
+      .eq('perfil_id', targetId)
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setUnidadesAsignadasIds(data.map(d => d.unidad_id))
+        } else if (editData.unidad_id) {
+          setUnidadesAsignadasIds([editData.unidad_id])
+        } else {
+          setUnidadesAsignadasIds([])
+        }
+      })
+  }, [isOpen, editingPupilo?.id, perfil.id, editData.unidad_id])
 
   useEffect(() => {
     if (roles && roles.length > 0) {
@@ -140,6 +162,40 @@ export default function DashModPerfil({
 
   if (!isOpen) return null
 
+  
+  const handleUnidadChange = (unidadIdStr: string) => {
+    const newUid = unidadIdStr ? parseInt(unidadIdStr) : null;
+    let nextEditData = { ...editData, unidad_id: newUid };
+
+    // Si el usuario es NNJ (roles 9, 10, 11, 12, 13, 15), mapear automáticamente el rol según la rama de la unidad
+    if (newUid && isNNJ(editData as Perfil)) {
+      const selectedUnit = internalUnidades?.find(u => u.id === newUid);
+      if (selectedUnit) {
+        const ramaLower = (selectedUnit.rama || selectedUnit.nombre || '').toLowerCase();
+        let targetRolId: number | null = null;
+        if (ramaLower.includes('bandada') || ramaLower.includes('golondrina')) {
+          targetRolId = RolId.Golondrina; // 15
+        } else if (ramaLower.includes('manada') || ramaLower.includes('lobato')) {
+          targetRolId = RolId.NNJ1; // 9
+        } else if (ramaLower.includes('compa') || ramaLower.includes('guia')) {
+          targetRolId = RolId.NNJ2; // 10
+        } else if (ramaLower.includes('tropa') || ramaLower.includes('scout')) {
+          targetRolId = RolId.NNJ3; // 11
+        } else if (ramaLower.includes('avanzada') || ramaLower.includes('pioner')) {
+          targetRolId = RolId.NNJ4; // 12
+        } else if (ramaLower.includes('clan') || ramaLower.includes('caminante')) {
+          targetRolId = RolId.NNJ5; // 13
+        }
+
+        if (targetRolId) {
+          nextEditData.rol_id = targetRolId;
+        }
+      }
+    }
+
+    setEditData(nextEditData);
+  };
+
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
@@ -208,6 +264,54 @@ export default function DashModPerfil({
           }))
         )
         if (contactsError) throw contactsError
+      }
+
+      // 3. Sincronizar asignaciones en perfiles_unidades
+      const esDirigenteOGuiadora = editData.rol_id === RolId.Dirigente || editData.rol_id === RolId.Guiadora || editData.rol_id === 2 || editData.rol_id === 3
+      if (esDirigenteOGuiadora) {
+        const allUnits = Array.from(new Set([
+          ...(editData.unidad_id ? [editData.unidad_id] : []),
+          ...unidadesAsignadasIds
+        ]))
+
+        if (allUnits.length > 0) {
+          await supabase
+            .from('perfiles_unidades')
+            .delete()
+            .eq('perfil_id', targetId)
+            .not('unidad_id', 'in', `(${allUnits.join(',')})`)
+
+          for (const uid of allUnits) {
+            await supabase
+              .from('perfiles_unidades')
+              .upsert({
+                perfil_id: targetId,
+                unidad_id: uid,
+                es_principal: uid === editData.unidad_id
+              }, { onConflict: 'perfil_id,unidad_id' })
+          }
+        } else {
+          await supabase.from('perfiles_unidades').delete().eq('perfil_id', targetId)
+        }
+      } else {
+        // NNJ, Apoderados y otros: garantizar estrictamente 1 sola unidad
+        if (editData.unidad_id) {
+          await supabase
+            .from('perfiles_unidades')
+            .delete()
+            .eq('perfil_id', targetId)
+            .neq('unidad_id', editData.unidad_id)
+
+          await supabase
+            .from('perfiles_unidades')
+            .upsert({
+              perfil_id: targetId,
+              unidad_id: editData.unidad_id,
+              es_principal: true
+            }, { onConflict: 'perfil_id,unidad_id' })
+        } else {
+          await supabase.from('perfiles_unidades').delete().eq('perfil_id', targetId)
+        }
       }
 
       toast.success('¡Ficha actualizada correctamente!')
@@ -282,13 +386,15 @@ export default function DashModPerfil({
                   <label className="text-[0.8em] uppercase opacity-40 font-black">Unidad de Pertenencia</label>
                   <select 
                     value={editData.unidad_id || ''} 
-                    onChange={(e) => setEditData({...editData, unidad_id: e.target.value ? parseInt(e.target.value) : null})}
+                    onChange={(e) => handleUnidadChange(e.target.value)}
                     disabled={!canManage}
-                    className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 text-[0.9em] disabled:opacity-50"
+                    className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 text-[0.9em] disabled:opacity-50 cursor-pointer"
                   >
                     <option value="">SIN UNIDAD / GRUPO GENERAL</option>
                     {internalUnidades?.map(u => (
-                      <option key={u.id} value={u.id}>{u.nombre.toUpperCase()}</option>
+                      <option key={u.id} value={u.id}>
+                        {u.nombre.toUpperCase()}{u.nombre_unidad && u.nombre_unidad !== u.nombre ? ` - "${u.nombre_unidad}"` : ''}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -316,6 +422,60 @@ export default function DashModPerfil({
                   </div>
                 )}
               </div>
+
+              {/* ASIGNACIÓN MULTI-UNIDAD: Exclusivo para Dirigentes (2) y Guiadoras (3) */}
+              {(editData.rol_id === RolId.Dirigente || editData.rol_id === RolId.Guiadora || editData.rol_id === 2 || editData.rol_id === 3) && (
+                <div className="p-3.5 rounded-2xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[0.8em] uppercase font-black text-[#cb3327] flex items-center gap-1.5">
+                      <span>⚜️</span>
+                      <span>Otras unidades a cargo (Multi-Unidad)</span>
+                    </label>
+                    <span className="text-[0.7em] text-pclr6 dark:text-pdclr6 italic">
+                      Temporal o permanente
+                    </span>
+                  </div>
+                  <p className="text-[0.75em] text-pclr6 dark:text-pdclr6 leading-tight">
+                    Marca las unidades adicionales para que este dirigente o guiadora pueda revisar su nómina, fichas médicas y salidas:
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                    {internalUnidades?.map(u => {
+                      const isPrincipal = u.id === editData.unidad_id
+                      const isChecked = isPrincipal || unidadesAsignadasIds.includes(u.id)
+                      return (
+                        <label
+                          key={u.id}
+                          className={`flex items-center gap-2 p-2 rounded-xl border text-[0.8em] font-bold cursor-pointer transition-all ${
+                            isPrincipal
+                              ? 'bg-pclr8/20 border-[#cb3327] text-[#cb3327] cursor-not-allowed opacity-90'
+                              : isChecked
+                              ? 'bg-pclr1 dark:bg-pdclr1 border-[#cb3327] text-pclr12 dark:text-pdclr12 shadow-sm'
+                              : 'bg-pclr3/50 dark:bg-pdclr3/50 border-transparent text-pclr7 dark:text-pdclr7 hover:bg-pclr1'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            disabled={isPrincipal || !canManage}
+                            onChange={(e) => {
+                              if (isPrincipal) return
+                              if (e.target.checked) {
+                                setUnidadesAsignadasIds(prev => [...prev, u.id])
+                              } else {
+                                setUnidadesAsignadasIds(prev => prev.filter(id => id !== u.id))
+                              }
+                            }}
+                            className="accent-[#cb3327] rounded"
+                          />
+                          <span className="truncate">
+                            {u.nombre.toUpperCase()} {isPrincipal ? '(Principal)' : ''}
+                          </span>
+                        </label>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1"><label className="text-[0.9em] uppercase opacity-40 font-black">Colegio</label><input type="text" value={editData.colegio || ''} onChange={(e) => setEditData({...editData, colegio: e.target.value})} className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 text-[0.9em]" /></div>
                 <div className="space-y-1"><label className="text-[0.9em] uppercase opacity-40 font-black">Nivel Ed.</label><select value={editData.nivel_educacional || ''} onChange={(e) => setEditData({...editData, nivel_educacional: e.target.value})} className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 text-[0.9em]"><option value="">S/I</option><option value="Educación Básica">Educación Básica</option><option value="Educación Media">Educación Media</option><option value="Educación Superior">Educación Superior</option></select></div>

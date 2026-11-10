@@ -64,6 +64,18 @@ export async function fetchDashboardData(userId: string): Promise<DashboardData>
       errorOccurred = true
     } else {
       profile = data
+      try {
+        const { data: pUnits } = await supabase
+          .from('perfiles_unidades')
+          .select('*, unidades(*)')
+          .eq('perfil_id', userId)
+        profile.perfiles_unidades = pUnits || []
+        profile.unidades_adicionales = (pUnits || []).map(pu => pu.unidad_id)
+      } catch (puErr) {
+        console.warn('Fallo al consultar perfiles_unidades:', puErr)
+        profile.perfiles_unidades = []
+        profile.unidades_adicionales = []
+      }
     }
   } catch {
     errorOccurred = true

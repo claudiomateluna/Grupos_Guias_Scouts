@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { loadSiteConfig } from '@/lib/site-config';
 
 function escapeHtml(str: string): string {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -29,6 +30,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Servicio de correo no configurado' }, { status: 500 });
     }
 
+    // Cargar configuración de branding del grupo
+    const siteConfig = await loadSiteConfig();
+    const nombreGrupo = siteConfig?.branding?.nombre_grupo || 'Grupo de Guías y Scouts';
+    const nombreCorto = siteConfig?.branding?.nombre_corto || 'Mi Grupo Scout';
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scout.cl';
+    let siteDomain = 'scout.cl';
+    try {
+      siteDomain = new URL(siteUrl).hostname;
+    } catch {
+      siteDomain = 'scout.cl';
+    }
+
+    const fromEmail = process.env.RESEND_FROM_EMAIL || `${nombreCorto} <contacto@${siteDomain}>`;
+
     // Formatear rol para visualización amigable
     const rolFormat: Record<string, string> = {
       'dirigente': 'Dirigente',
@@ -38,7 +53,8 @@ export async function POST(request: Request) {
       'guia': 'Guía',
       'scout': 'Scout',
       'pionera (o)': 'Pionera (o)',
-      'caminante': 'Caminante'
+      'caminante': 'Caminante',
+      'golondrina': 'Golondrina'
     };
     const friendlyRol = rolFormat[rol] || rol;
 
@@ -46,8 +62,8 @@ export async function POST(request: Request) {
     const emailHtml = `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; padding: 30px; border: 1px solid #e4e4e7; border-radius: 20px; background-color: #ffffff; color: #1b1b1b;">
         <div style="text-align: center; margin-bottom: 25px;">
-          <h2 style="color: #cb3327; margin: 0; font-size: 1.6em; text-transform: uppercase; letter-spacing: -0.5px;">
-            Guías y Scouts Nua Mana
+          <h2 style="color: #001558; margin: 0; font-size: 1.6em; text-transform: uppercase; letter-spacing: -0.5px;">
+            ${escapeHtml(nombreGrupo)}
           </h2>
           <span style="font-size: 0.85em; color: #71717a; text-transform: uppercase; font-weight: bold; tracking: 1px;">
             Notificación de Registro
@@ -61,7 +77,7 @@ export async function POST(request: Request) {
         </p>
         
         <p style="font-size: 0.95em; line-height: 1.6; color: #3f3f46; margin-bottom: 20px;">
-          Tu cuenta ha sido creada exitosamente en la plataforma de Guías y Scouts Nua Mana. A continuación, te recordamos los datos para acceder al sistema:
+          Tu cuenta ha sido creada exitosamente en la plataforma de ${escapeHtml(nombreGrupo)}. A continuación, te recordamos los datos para acceder al sistema:
         </p>
         
         <div style="background-color: #f4f4f5; padding: 20px; border-radius: 16px; margin: 25px 0; border: 1px solid #e4e4e7;">
@@ -97,8 +113,8 @@ export async function POST(request: Request) {
         
         <div style="text-align: center; font-size: 0.85em; color: #a1a1aa; line-height: 1.5;">
           <strong>Siempre Listos para Servir</strong><br>
-          Guías y Scouts Nua Mana<br>
-          <a href="https://nuamana.cl" style="color: #cb3327; text-decoration: none; font-weight: bold;">nuamana.cl</a>
+          ${escapeHtml(nombreGrupo)}<br>
+          <a href="${escapeHtml(siteUrl)}" style="color: #001558; text-decoration: none; font-weight: bold;">${escapeHtml(siteDomain)}</a>
         </div>
       </div>
     `;
@@ -110,9 +126,9 @@ export async function POST(request: Request) {
         'Authorization': `Bearer ${resendApiKey}`
       },
       body: JSON.stringify({
-        from: 'Nua Mana <contacto@nuamana.cl>',
+        from: fromEmail,
         to: [email],
-        subject: '¡Tu cuenta ha sido creada con éxito! - Nua Mana',
+        subject: `¡Tu cuenta ha sido creada con éxito! - ${nombreCorto}`,
         html: emailHtml
       })
     });

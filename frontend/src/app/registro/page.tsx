@@ -28,7 +28,7 @@ const aplicarMascaraTelefono = (val: string) => {
 // --- ESQUEMA DE VALIDACIÓN ---
 const registroSchema = z.object({
   claveAutorizacion: z.string().min(1, 'La clave es requerida').refine(val => val === (process.env.NEXT_PUBLIC_REGISTRATION_KEY || '2005'), { message: 'Clave incorrecta' }),
-  rol: z.enum(['lobato (a)', 'guia', 'scout', 'pionera (o)', 'caminante', 'dirigente', 'guiadora', 'apoderado']),
+  rol: z.enum(['golondrina', 'lobato (a)', 'guia', 'scout', 'pionera (o)', 'caminante', 'dirigente', 'guiadora', 'apoderado']),
   nombres: z.string().min(2, 'Requerido'),
   apellidos: z.string().min(2, 'Requerido'),
   nombreSocial: z.string().optional(),
@@ -179,7 +179,7 @@ function RegistroContent() {
   const religiones = ['No Conocido', 'No Específica', 'No Tiene', 'Agnostico', 'Catolico', 'Evangelico', 'Protestante', 'Bautista', 'Últimos Dias', 'Testigo Jehova', 'Budista', 'Cristiana', 'Luterana', 'Creyente', 'Anglicana', 'Adventista', 'Metodista', 'Ortodoxo', 'Are Krishna', 'Musulman', 'Islam', 'Sunita', 'Chiita', 'Bahai', 'Rastafari', 'Deista', 'Hinduista', 'Sijes', 'Taoista', 'Sintoista', 'Jainista', 'Confusiano', 'Zoroastriano', 'Vedista', 'Brahmanista', 'Wicca', 'Druida', 'Asatru', 'Judio', 'Otra']
   const colegios = ['No Conocido', 'Colegio Los Navíos', 'Colegio Alma Mater', 'Colegio Arzobispo Crescente Errázuriz', 'Colegio Bahía Darwin', 'Colegio Christian Garden', 'Colegio Cardenal José María Caro', 'Colegio Los Pensamientos', 'Colegio Maria Elena', 'Colegio Poeta Neruda', 'Colegio Polivalente Jorge Huneeus Zegers', 'Colegio San Alberto Magno', 'Colegio San Marcelo', 'Colegio Santo Tomás', 'Colegio Técnico Profesional Aprender', 'Escuela Básica Profesora Aurelia Rojas Burgos', 'Escuela Benjamín Subercaseaux', 'Liceo Bicentenario Nuestra Señora de Guadalupe', 'Liceo Técnico Profesional Patricio Aylwin Azócar', 'Saint Christian College', 'Otro']
   const relaciones = ['No Aplica', 'Madre', 'Padre', 'Hermana (o)', 'Tía (o)', 'Abuela (o)', 'Sobrina (o)', 'Hija (o)', 'Otra']
-  const unidades = ['No Aplica', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad']
+  const unidades = ['No Aplica', 'Bandada', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad']
   
   const zonasDistritos: Record<string, string[]> = {
     'Cajón del Maipo': ['Camilo Henríquez', 'Las Vizcachas', 'Puente Alto Poniente'],
@@ -247,8 +247,8 @@ function RegistroContent() {
       if (!auth.user) throw new Error("No se pudo crear la cuenta de usuario.")
 
       // 2. Mapear roles y unidades
-      const rolMap: Record<string, number> = { 'dirigente': 2, 'guiadora': 3, 'apoderado': 8, 'lobato (a)': 9, 'guia': 10, 'scout': 11, 'pionera (o)': 12, 'caminante': 13 }
-      const unidadMap: Record<string, number> = { 'Manada': 1, 'Compañía': 2, 'Tropa': 3, 'Avanzada': 4, 'Clan': 5 }
+      const rolMap: Record<string, number> = { 'dirigente': 2, 'guiadora': 3, 'apoderado': 8, 'golondrina': 15, 'lobato (a)': 9, 'guia': 10, 'scout': 11, 'pionera (o)': 12, 'caminante': 13 }
+      const unidadMap: Record<string, number> = { 'Bandada': 6, 'Manada': 1, 'Compañía': 2, 'Tropa': 3, 'Avanzada': 4, 'Clan': 5 }
 
       // 3. Crear Perfil en la tabla 'perfiles' (Usando el email REAL del paso 7)
       const { error: pE } = await supabase.from('perfiles').insert([{
@@ -387,7 +387,7 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Qué tipo de usuario eres?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Elige el tipo de usuario que estás registrando en nuestro sitio web.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {['lobato (a)', 'guia', 'scout', 'pionera (o)', 'caminante', 'dirigente', 'guiadora', 'apoderado'].map(r => (
+                  {['golondrina', 'lobato (a)', 'guia', 'scout', 'pionera (o)', 'caminante', 'dirigente', 'guiadora', 'apoderado'].map(r => (
                     <label key={r} className={`flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all ${rol === r ? 'border-clr4 bg-clr4' : 'border-clr7 dark:border-dclr7 hover:border-clr4'}`}>
                       <input type="radio" value={r} {...register('rol')} className="hidden" />
                       <span className="font-bold uppercase text-[0.8em] tracking-widest text-clr4 dark:text-dclr4">{r}</span>
@@ -592,7 +592,7 @@ function RegistroContent() {
                   ))}
                   <button type="button" onClick={() => appendPupilo({})} className="w-full py-4 border-2 border-dashed border-clr7 dark:border-dclr7 rounded-[2rem] text-clr3 font-bold uppercase text-[0.8em] tracking-widest hover:text-clr4 transition-all">+ Agregar Pupilo</button>
                 </div>
-                <p className={infoBoxStyle}>Indica los datos de la pupila (o) tu relación o parentesco con el pupilo, y la unidad a la que pertenece.<br></br><br></br>Seleccione la unidad a la que pertenece la niña, niño o joven de acuerdo a la edad del mismo.<br></br><br></br><b>Manada</b> - niños y niñas entre 7 y 11 años (unidad mixta).<br></br><b>Compañía</b> - niñas y jóvenes mujeres entre 11 y 15 años (unidad femenina).<br></br><b>Tropa</b> - niños y jóvenes entre 11 y 15 años (unidad masculina).<br></br><b>Avanzada</b> - jóvenes entre 15 y 17 años (unidad mixta).<br></br><b>Clan</b> - jóvenes entre 17 y 20 años (unidad mixta).<br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios</span></p>
+                <p className={infoBoxStyle}>Indica los datos de la pupila (o) tu relación o parentesco con el pupilo, y la unidad a la que pertenece.<br></br><br></br>Seleccione la unidad a la que pertenece la niña, niño o joven de acuerdo a la edad del mismo.<br></br><br></br><b>Bandada</b> - niñas entre 7 y 11 años (rama Golondrinas).<br></br><b>Manada</b> - niños y niñas entre 7 y 11 años (unidad mixta).<br></br><b>Compañía</b> - niñas y jóvenes mujeres entre 11 y 15 años (unidad femenina).<br></br><b>Tropa</b> - niños y jóvenes entre 11 y 15 años (unidad masculina).<br></br><b>Avanzada</b> - jóvenes entre 15 y 17 años (unidad mixta).<br></br><b>Clan</b> - jóvenes entre 17 y 20 años (unidad mixta).<br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios</span></p>
               </div>
             )}
 

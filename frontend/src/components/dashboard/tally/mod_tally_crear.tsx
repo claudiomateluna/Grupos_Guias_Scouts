@@ -13,12 +13,13 @@ interface DashModBitacoraCrearProps {
   isOpen: boolean
   onClose: () => void
   perfil: Perfil
+  unidadId?: number | null
   onSuccess: () => void
   editingBitacora?: any
   defaultData?: BitacoraPreData
 }
 
-export default function DashModBitacoraCrear({ isOpen, onClose, perfil, onSuccess, editingBitacora, defaultData }: DashModBitacoraCrearProps) {
+export default function DashModBitacoraCrear({ isOpen, onClose, perfil, unidadId, onSuccess, editingBitacora, defaultData }: DashModBitacoraCrearProps) {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -31,7 +32,8 @@ export default function DashModBitacoraCrear({ isOpen, onClose, perfil, onSucces
     imagenes: [] as string[]
   })
   
-  const unitName = getBitacoraName(perfil?.unidad_id)
+  const targetUnidadId = unidadId || perfil?.unidad_id
+  const unitName = getBitacoraName(targetUnidadId)
 
   useEffect(() => {
     if (isOpen) {
@@ -107,7 +109,7 @@ export default function DashModBitacoraCrear({ isOpen, onClose, perfil, onSucces
         fecha_suceso: formData.fecha_suceso,
         excluir_dirigentes: formData.excluir_dirigentes,
         imagenes: formData.imagenes,
-        unidad_id: perfil.unidad_id,
+        unidad_id: targetUnidadId,
         autor_id: perfil.id
       }
 

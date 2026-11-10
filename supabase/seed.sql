@@ -1,0 +1,4 @@
+-- Seed file for Grupos_Guias_Scouts (Plantilla de Desarrollo)
+-- Este archivo se encuentra intencionalmente limpio de usuarios de prueba.
+-- Para inicializar un nuevo grupo scout, registre el primer usuario administrador 
+-- a través del flujo de registro (/registro) o añada aquí los datos iniciales requeridos.

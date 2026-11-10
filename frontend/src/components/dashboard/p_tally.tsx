@@ -9,6 +9,7 @@ const PAGE_SIZE = 12
 
 interface DashTallyProps {
   perfil: any
+  unidadId?: number | null
   refreshKey?: number
   onNuevaEntrada: () => void
   onEditEntrada: (entrada: any) => void
@@ -16,16 +17,17 @@ interface DashTallyProps {
   onDelete: (id: string) => void
 }
 
-export default function DashTally({ perfil, refreshKey = 0, onNuevaEntrada, onEditEntrada, onVerEntrada, onDelete }: DashTallyProps) {
+export default function DashTally({ perfil, unidadId, refreshKey = 0, onNuevaEntrada, onEditEntrada, onVerEntrada, onDelete }: DashTallyProps) {
   const [bitacoras, setBitacoras] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [totalCount, setTotalCount] = useState(0)
   
-  const unitName = getBitacoraName(perfil?.unidad_id)
-  const unitDesc = getBitacoraDescription(perfil?.unidad_id)
-  const unitColor = perfil?.unidades?.colores?.primario || '#cb3327'
+  const targetUnidadId = unidadId || perfil?.unidad_id
+  const unitName = getBitacoraName(targetUnidadId)
+  const unitDesc = getBitacoraDescription(targetUnidadId)
+  const unitColor = perfil?.unidades?.colores?.primario || '#001558'
   const inactive = isInactive(perfil)
 
   const fetchBitacoras = async (offset = 0, append = false) => {
@@ -36,9 +38,15 @@ export default function DashTally({ perfil, refreshKey = 0, onNuevaEntrada, onEd
       const from = offset
       const to = offset + PAGE_SIZE - 1
 
-      const { data, error, count } = await supabase
+      let query = supabase
         .from('bitacoras_unidad')
         .select('*, autor:perfiles(nombres, apellidos)', { count: 'exact' })
+
+      if (targetUnidadId) {
+        query = query.eq('unidad_id', targetUnidadId)
+      }
+
+      const { data, error, count } = await query
         .order('fecha_suceso', { ascending: false })
         .range(from, to)
       
@@ -62,7 +70,7 @@ export default function DashTally({ perfil, refreshKey = 0, onNuevaEntrada, onEd
 
   useEffect(() => {
     fetchBitacoras(0, false)
-  }, [perfil?.unidad_id, refreshKey])
+  }, [targetUnidadId, refreshKey])
 
   const loadMore = useCallback(() => {
     if (!loadingMore && hasMore) {

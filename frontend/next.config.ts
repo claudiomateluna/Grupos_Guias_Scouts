@@ -30,7 +30,8 @@ const blogCacheHeaders = [
 ]
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  /* Standalone build for lightweight VPS container deployments */
+  output: 'standalone',
   reactCompiler: false,
   turbopack: {
     root: process.cwd(),

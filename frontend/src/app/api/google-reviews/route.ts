@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   const placeId = process.env.NEXT_PUBLIC_GOOGLE_PLACE_ID;
@@ -74,7 +76,7 @@ export async function GET() {
     // Both Google APIs failed — return empty reviews instead of an error
     // so the component renders gracefully without retries.
     return NextResponse.json({ reviews: [], source: 'unavailable' });
-  } catch (error: any) {
+  } catch {
     // Network or parsing error — return empty reviews, not 500.
     return NextResponse.json({ reviews: [], source: 'error' });
   }

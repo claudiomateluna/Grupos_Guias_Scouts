@@ -10,10 +10,11 @@ interface DashModCicloCrearProps {
   isOpen: boolean
   onClose: () => void
   perfil: Perfil
+  unidadId?: number | null
   onSuccess: () => void
 }
 
-export default function DashModCicloCrear({ isOpen, onClose, perfil, onSuccess }: DashModCicloCrearProps) {
+export default function DashModCicloCrear({ isOpen, onClose, perfil, unidadId, onSuccess }: DashModCicloCrearProps) {
   const [loading, setLoading] = useState(false)
   const [formData, setFormData] = useState({
     nombre: '',
@@ -28,7 +29,7 @@ export default function DashModCicloCrear({ isOpen, onClose, perfil, onSuccess }
     try {
       const { error } = await supabase.from('ciclos_unidad').insert([{
         ...formData,
-        unidad_id: perfil.unidad_id,
+        unidad_id: unidadId ?? perfil.unidad_id,
         creado_por: perfil.id,
         fase_actual: 1
       }])

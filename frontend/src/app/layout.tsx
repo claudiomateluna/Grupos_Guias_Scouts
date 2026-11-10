@@ -27,44 +27,60 @@ const robotoSlab = Roboto_Slab({
   weight: ["300", "400", "700", "900"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL('https://nuamana.cl'),
-  title: "Guías y Scouts Nua Mana - Una Nueva Aventura",
-  description: "Portal oficial del Grupo Guía y Scout Nua Mana. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.",
-  manifest: "/manifest.webmanifest",
-  icons: {
-    icon: [
-      { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
-    ],
-    shortcut: '/icon-192x192.png',
-    apple: [
-      { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-    ],
-  },
-  openGraph: {
-    title: "Guías y Scouts Nua Mana",
-    description: "Portal oficial del Grupo Guía y Scout Nua Mana. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.",
-    url: 'https://nuamana.cl',
-    siteName: 'Nua Mana',
-    locale: 'es_CL',
-    type: 'website',
-    images: [{ url: '/images/logos/logo-nuamana.webp', width: 1200, height: 630 }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "Nua Mana",
-  },
-  // Google Search Console ownership check — replace with the token GSC gives
-  // you and it is rendered as <meta name="google-site-verification"> everywhere.
-  verification: {
-    google: 'google-site-verification=zD79zluRDEjJA3pdzOMrpF8MiSwygm7GvUS2rySdh0M',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await loadSiteConfig();
+  const siteDomain = process.env.NEXT_PUBLIC_SITE_DOMAIN || 'migrupoguiascout.cl';
+  const siteUrl = `https://${siteDomain}`;
+
+  // El título se obtiene desde Global -> SEO -> Title en Administración, con fallback al nombre institucional
+  const title = config.seo?.title || (config.branding?.nombre_grupo ? `${config.branding.nombre_grupo} - ${config.branding.slogan}` : 'Guías y Scouts');
+  const description = config.seo?.description || config.branding?.mision || 'Portal oficial del Grupo Guía y Scout. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.';
+  const siteName = config.branding?.nombre_corto || config.branding?.nombre_grupo || 'Guías y Scouts';
+  const logo = config.branding?.logo_header || '/agsch.svg';
+  const icon192 = config.pwa?.icon_192 || '/icon-192x192.png';
+  const icon512 = config.pwa?.icon_512 || '/icon-512x512.png';
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: `%s | ${siteName}`,
+    },
+    description,
+    manifest: '/manifest.webmanifest',
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: icon192, sizes: '192x192', type: 'image/png' },
+        { url: icon512, sizes: '512x512', type: 'image/png' },
+      ],
+      shortcut: '/favicon.ico',
+      apple: [
+        { url: icon192, sizes: '192x192', type: 'image/png' },
+      ],
+    },
+    openGraph: {
+      title,
+      description,
+      url: siteUrl,
+      siteName,
+      locale: 'es_CL',
+      type: 'website',
+      images: [{ url: logo, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [logo],
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'default',
+      title: siteName,
+    },
+  };
+}
 
 export async function generateViewport(): Promise<Viewport> {
   const config = await loadSiteConfig();
@@ -82,6 +98,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const config = await loadSiteConfig();
+  const siteDomain = process.env.NEXT_PUBLIC_SITE_DOMAIN || 'migrupoguiascout.cl';
+  const siteUrl = `https://${siteDomain}`;
+  const siteTitle = config.seo?.title || config.branding?.nombre_grupo || 'Guías y Scouts';
 
   // Scout network affiliations (Schema.org memberOf) — admin-editable via
   // Footer → Marca → "Afiliaciones Scout (memberOf)".
@@ -110,20 +129,20 @@ export default async function RootLayout({
         <JsonLd data={{
           '@context': 'https://schema.org',
           '@type': 'EducationalOrganization',
-          '@id': 'https://nuamana.cl/#organization',
+          '@id': `${siteUrl}/#organization`,
           'name': config.branding.nombre_grupo,
-          'legalName': config.branding.legal_name || 'Grupo de Guías y Scouts Nua Mana',
-          'url': 'https://nuamana.cl',
+          'legalName': config.branding.legal_name || config.branding.nombre_grupo || 'Grupo de Guías y Scouts',
+          'url': siteUrl,
           'logo': {
             '@type': 'ImageObject',
-            'url': `https://nuamana.cl${config.branding.logo_header}`,
+            'url': `${siteUrl}${config.branding.logo_header || '/agsch.svg'}`,
             'width': 512,
             'height': 512,
           },
-          'image': `https://nuamana.cl${config.branding.logo_sidebar || config.branding.logo_header}`,
-          'description': config.seo?.description || 'Portal oficial del Grupo Guía y Scout Nua Mana.',
+          'image': `${siteUrl}${config.branding.logo_sidebar || config.branding.logo_header || '/agsch.svg'}`,
+          'description': config.seo?.description || config.branding?.mision || 'Portal oficial del Grupo Guía y Scout.',
           'slogan': config.branding.slogan,
-          'email': config.visit?.email || 'contacto@nuamana.cl',
+          'email': config.visit?.email || `contacto@${siteDomain}`,
           'telephone': config.branding.telefono || undefined,
           'address': {
             '@type': 'PostalAddress',
@@ -197,10 +216,10 @@ export default async function RootLayout({
         <JsonLd data={{
           '@context': 'https://schema.org',
           '@type': 'WebSite',
-          '@id': 'https://nuamana.cl/#website',
-          'name': 'Guías y Scouts Nua Mana',
-          'url': 'https://nuamana.cl',
-          'publisher': { '@id': 'https://nuamana.cl/#organization' },
+          '@id': `${siteUrl}/#website`,
+          'name': siteTitle,
+          'url': siteUrl,
+          'publisher': { '@id': `${siteUrl}/#organization` },
           'inLanguage': 'es',
         }} />
         {/* SSR theme overrides: emitted before ThemeProvider/children so the

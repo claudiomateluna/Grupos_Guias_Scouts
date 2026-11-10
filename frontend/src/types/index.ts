@@ -73,6 +73,8 @@ export interface UnidadSimbolosData {
 export interface Unidad {
   id: number
   nombre: string
+  rama?: string | null
+  slug?: string | null
   nombre_unidad?: string | null
   descripcion?: string | null
   colores?: UnidadColores | string | null
@@ -85,6 +87,7 @@ export interface Unidad {
   descripcion_larga?: string | null
   ciclo_data?: UnidadCicloData | null
   simbolos_data?: UnidadSimbolosData | null
+  activa?: boolean
 }
 
 // -- Perfil (con joins de Supabase) -----------------------------------------
@@ -143,8 +146,19 @@ export interface Perfil {
   // Joins
   roles?: Rol | null
   unidades?: Unidad | null
+  perfiles_unidades?: PerfilUnidad[]
+  unidades_adicionales?: number[]
   contactos_emergencia?: ContactoEmergencia[]
   apoderado?: Pick<Perfil, 'id' | 'nombres' | 'apellidos' | 'telefono' | 'email'> | null
+}
+
+export interface PerfilUnidad {
+  id?: string
+  perfil_id: string
+  unidad_id: number
+  es_principal?: boolean
+  created_at?: string
+  unidades?: Unidad | null
 }
 
 // -- Contactos de emergencia ------------------------------------------------

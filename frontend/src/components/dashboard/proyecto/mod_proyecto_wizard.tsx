@@ -94,13 +94,15 @@ interface ProyectoWizardProps {
   isOpen: boolean
   onClose: () => void
   perfil: Perfil
+  unidadId?: number | null
   proyecto?: ProyectoData | null
   esGrupal: boolean
   onSuccess: () => void
   initialStep?: number
 }
 
-export default function DashModProyectoWizard({ isOpen, onClose, perfil, proyecto, esGrupal, onSuccess, initialStep }: ProyectoWizardProps) {
+export default function DashModProyectoWizard({ isOpen, onClose, perfil, unidadId, proyecto, esGrupal, onSuccess, initialStep }: ProyectoWizardProps) {
+  const targetUnidadId = unidadId ?? perfil?.unidad_id
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [miembros, setMiembros] = useState<Perfil[]>([])
@@ -111,13 +113,13 @@ export default function DashModProyectoWizard({ isOpen, onClose, perfil, proyect
   const [otrosProyectosActividades, setOtrosProyectosActividades] = useState<OtroProyectoActividad[]>([])
 
   // Colores de la Unidad
-  const miUnidad = unidades.find(u => u.id === perfil?.unidad_id)
+  const miUnidad = unidades.find(u => u.id === targetUnidadId)
   const rawColores: Record<string, string> | null | undefined = typeof (miUnidad?.colores) === 'object' && miUnidad?.colores !== null
     ? miUnidad.colores as Record<string, string>
     : typeof (perfil?.unidades?.colores) === 'object' && perfil?.unidades?.colores !== null
       ? perfil.unidades.colores as Record<string, string>
       : null
-  const themePrimary = rawColores?.primario || '#cb3327'
+  const themePrimary = rawColores?.primario || '#001558'
   const themeSecondary = rawColores?.secundario || '#ffffff'
   const themeTextDark = rawColores?.textoDark || '#1b1b1b'
 
@@ -407,7 +409,7 @@ export default function DashModProyectoWizard({ isOpen, onClose, perfil, proyect
     // 5. Cargar actividades grupales y del ciclo de programa
     try {
       const [grupalesList, cyclePropsList] = await Promise.all([
-        projectService.getGroupAgreements(perfil.unidad_id!),
+        targetUnidadId ? projectService.getGroupAgreements(targetUnidadId) : Promise.resolve([]),
         cycle ? projectService.getCycleProposals(cycle.id) : Promise.resolve([])
       ])
 
@@ -434,7 +436,7 @@ export default function DashModProyectoWizard({ isOpen, onClose, perfil, proyect
 
     // 6. Cargar actividades de otros proyectos (individuales y colectivos) de la unidad
     try {
-      const otherProjs = await projectService.getOtherProjects(perfil.unidad_id!)
+      const otherProjs = targetUnidadId ? await projectService.getOtherProjects(targetUnidadId) : []
       const currentProjId = proyecto?.id || '00000000-0000-0000-0000-000000000000'
       const filteredProjs = otherProjs.filter(p => p.id !== currentProjId)
 
@@ -587,9 +589,9 @@ export default function DashModProyectoWizard({ isOpen, onClose, perfil, proyect
     try {
       const payload: Record<string, unknown> = {
         titulo: formData.titulo,
-        unidad_id: perfil.unidad_id,
+        unidad_id: targetUnidadId,
         es_grupal: esGrupal,
-        campo_prioritario: perfil.unidad_id === UNIT_IDS.CLAN ? formData.campo_prioritario : null,
+        campo_prioritario: targetUnidadId === UNIT_IDS.CLAN ? formData.campo_prioritario : null,
         paso1_que_haremos: formData.paso1_que_haremos,
         paso2_por_que_diagnostico: formData.paso2_por_que_diagnostico,
         paso2_por_que_justificacion: formData.paso2_por_que_justificacion,

@@ -14,6 +14,13 @@ export interface PerfilOffline {
   unidades?: { nombre: string } | null;
 }
 
+export interface PerfilUnidadOffline {
+  id: string;
+  perfil_id: string;
+  unidad_id: number;
+  es_principal?: boolean;
+}
+
 export interface FichaMedicaOffline {
   perfil_id: string;
   grupo_sangre: string | null;
@@ -166,6 +173,7 @@ export interface ProgresionAreaOffline {
 
 class NuaManaOfflineDB extends Dexie {
   perfiles!: Table<PerfilOffline, string>;
+  perfiles_unidades!: Table<PerfilUnidadOffline, string>;
   fichas_medicas!: Table<FichaMedicaOffline, string>;
   contactos_emergencia!: Table<ContactoEmergenciaOffline, string>;
   autorizaciones!: Table<AutorizacionOffline, string>;
@@ -240,6 +248,27 @@ class NuaManaOfflineDB extends Dexie {
 
     this.version(6).stores({
       perfiles: 'id, rut, unidad_id',
+      fichas_medicas: 'perfil_id',
+      contactos_emergencia: 'id, perfil_id',
+      autorizaciones: 'id, perfil_id, actividad_id',
+      actividades_programadas: 'id, fecha_inicio, fecha_fin, unidad_id',
+      progresion_avance: 'id, perfil_id, objetivo_id',
+      progresion_objetivos: 'id, unidad_id',
+      progresion_etapas: 'id, unidad_id',
+      progresion_areas: 'id',
+      ciclo_activo: 'id, unidad_id',
+      propuestas: 'id, ciclo_id, seleccionada',
+      articulos_actividades: 'id, slug',
+      campamento_menus: 'id, actividad_id, updated_at',
+      campamento_recetas: 'id, nombre, categoria',
+      campamento_plantillas: 'id, tipo_comida, updated_at',
+      campamento_preparaciones: 'id, fecha_inicio, updated_at',
+      outbox_queue: '++id, tabla, timestamp'
+    });
+
+    this.version(7).stores({
+      perfiles: 'id, rut, unidad_id',
+      perfiles_unidades: 'id, perfil_id, unidad_id',
       fichas_medicas: 'perfil_id',
       contactos_emergencia: 'id, perfil_id',
       autorizaciones: 'id, perfil_id, actividad_id',

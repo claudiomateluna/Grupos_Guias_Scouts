@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { uploadToStorage } from '@/lib/storage-utils';
 import type { Unidad, UnidadCicloData, UnidadSimbolosData, UnidadSimboloItem, UnidadCicloFase } from '@/types';
+import { CreateUnitModal } from '@/components/admin/CreateUnitModal';
 
 type UnitSubTab = 'general' | 'colores' | 'ciclo' | 'simbolos' | 'medios';
 
@@ -64,6 +65,7 @@ export default function UnitManager() {
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<number>(1);
   const [activeSubTab, setActiveSubTab] = useState<UnitSubTab>('general');
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState<{
@@ -390,6 +392,63 @@ export default function UnitManager() {
     }
   };
 
+  const handleToggleActiva = async (unit: Unidad) => {
+    const nuevoEstado = unit.activa === false ? true : false;
+    try {
+      const { error } = await supabase
+        .from('unidades')
+        .update({ activa: nuevoEstado })
+        .eq('id', unit.id);
+
+      if (error) throw error;
+      toast.success(
+        nuevoEstado
+          ? `Unidad "${unit.nombre}" activada (visible en el sitio y menús)`
+          : `Unidad "${unit.nombre}" desactivada (oculta del menú y registros)`
+      );
+      await fetchUnidades();
+    } catch (err: any) {
+      toast.error(`Error al actualizar estado: ${err.message || err}`);
+    }
+  };
+
+  const handleDeleteUnit = async (unit: Unidad) => {
+    if (unit.id <= 6) {
+      toast.error('Las 6 unidades base del sistema no pueden eliminarse físicamente para proteger la malla curricular y los objetivos. Podés desactivarla.');
+      return;
+    }
+
+    try {
+      const [{ count: miembrosCount }, { count: actasCount }, { count: tesoreriaCount }] = await Promise.all([
+        supabase.from('perfiles').select('*', { count: 'exact', head: true }).eq('unidad_id', unit.id),
+        supabase.from('actas').select('*', { count: 'exact', head: true }).eq('unidad_id', unit.id),
+        supabase.from('tesoreria_movimientos').select('*', { count: 'exact', head: true }).eq('unidad_id', unit.id),
+      ]);
+
+      const totalDeps = (miembrosCount || 0) + (actasCount || 0) + (tesoreriaCount || 0);
+      if (totalDeps > 0) {
+        toast.error(
+          `No se puede eliminar la unidad "${unit.nombre}" porque tiene ${miembrosCount || 0} miembros, ${actasCount || 0} actas o movimientos de tesorería asociados. Podés desactivarla para ocultarla.`
+        );
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `¿Estás seguro de que deseas eliminar permanentemente la unidad "${unit.nombre}${unit.nombre_unidad ? ` - ${unit.nombre_unidad}` : ''}"? Esta acción borrará la unidad y sus progresiones clonadas.`
+      );
+      if (!confirmed) return;
+
+      const { error } = await supabase.from('unidades').delete().eq('id', unit.id);
+      if (error) throw error;
+
+      toast.success(`Unidad "${unit.nombre}" eliminada con éxito`);
+      await fetchUnidades();
+      setSelectedId(1);
+    } catch (err: any) {
+      toast.error(`Error al eliminar unidad: ${err.message || err}`);
+    }
+  };
+
   // Helper functions for Fases
   const addFase = () => {
     const fases = [...(formData.ciclo_data.fases || [])];
@@ -458,20 +517,37 @@ export default function UnitManager() {
     <div className="space-y-6">
       {/* Selector de Unidad Superior */}
       <div className="flex gap-2 flex-wrap border-b border-clr7 dark:border-dclr7 pb-4">
+        <button
+          type="button"
+          onClick={() => setIsCreateModalOpen(true)}
+          className="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest bg-clr7 dark:bg-dclr7 text-clr1 hover:brightness-110 transition-all flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+          title="Crear una nueva unidad scout"
+        >
+          <span className="text-sm font-bold">+</span>
+          <span>Nueva Unidad</span>
+        </button>
         {unidades.map((u) => {
-          const isActive = u.id === selectedId;
+          const isSelected = u.id === selectedId;
+          const isUnitActive = u.activa !== false;
           return (
             <button
               key={u.id}
               type="button"
               onClick={() => setSelectedId(u.id)}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-                isActive
+              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-1.5 ${
+                isSelected
                   ? 'bg-clr4 text-clr1 shadow-md scale-105'
-                  : 'bg-clr1 dark:bg-dclr1 text-clr3 hover:text-clr4 border border-clr7 dark:border-dclr7'
+                  : isUnitActive
+                    ? 'bg-clr1 dark:bg-dclr1 text-clr3 hover:text-clr4 border border-clr7 dark:border-dclr7'
+                    : 'bg-clr7/20 dark:bg-dclr7/20 text-clr3/60 border border-dashed border-clr7 dark:border-dclr7 opacity-75'
               }`}
             >
-              {u.nombre} {u.nombre_unidad ? `"${u.nombre_unidad}"` : ''}
+              <span>{u.nombre} {u.nombre_unidad ? `"${u.nombre_unidad}"` : ''}</span>
+              {!isUnitActive && (
+                <span className="text-[0.75em] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold lowercase tracking-normal">
+                  inactiva
+                </span>
+              )}
             </button>
           );
         })}
@@ -479,6 +555,63 @@ export default function UnitManager() {
 
       {activeUnit && (
         <div className="space-y-6 animate-in fade-in duration-300">
+          {/* Barra de control y estado de la unidad activa */}
+          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-clr1 dark:bg-dclr1 border border-clr7 dark:border-dclr7 rounded-2xl shadow-sm">
+            <div className="flex items-center gap-3">
+              <span className="text-xl">
+                {activeUnit.activa !== false ? '🟢' : '⏸️'}
+              </span>
+              <div>
+                <div className="text-xs font-black uppercase tracking-wider text-clr4 dark:text-dclr4">
+                  Estado de la Unidad:{' '}
+                  {activeUnit.activa !== false ? (
+                    <span className="text-emerald-600 dark:text-emerald-400 font-black">Activa y Operativa</span>
+                  ) : (
+                    <span className="text-amber-600 dark:text-amber-400 font-black">Inactiva (Oculta)</span>
+                  )}
+                </div>
+                <p className="text-[0.75em] text-clr3 font-medium">
+                  {activeUnit.activa !== false
+                    ? 'Visible en "Nuestras Unidades", slideshow del pie de página y registro de miembros.'
+                    : 'Oculta en la navegación pública y formularios. La malla de progresión y objetivos siguen intactos.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleToggleActiva(activeUnit)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                  activeUnit.activa !== false
+                    ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20'
+                    : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20'
+                }`}
+                title={activeUnit.activa !== false ? 'Desactivar para ocultar del sitio' : 'Activar para mostrar en el sitio'}
+              >
+                {activeUnit.activa !== false ? '⏸️ Desactivar Unidad' : '▶️ Activar Unidad'}
+              </button>
+
+              {activeUnit.id > 6 ? (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteUnit(activeUnit)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/20 transition-all cursor-pointer"
+                  title="Eliminar unidad secundaria permanentemente"
+                >
+                  🗑️ Eliminar
+                </button>
+              ) : (
+                <span
+                  className="text-[0.75em] px-2 py-1 rounded-lg bg-clr7/20 dark:bg-dclr7/20 text-clr3 font-bold uppercase tracking-wider"
+                  title="Las unidades base del sistema están blindadas contra borrado físico"
+                >
+                  🛡️ Unidad Base
+                </span>
+              )}
+            </div>
+          </div>
+
           {/* Sub-Tabs de navegación interna */}
           <div className="flex gap-2 flex-wrap bg-clr7/20 dark:bg-dclr7/20 p-1.5 rounded-2xl border border-clr7 dark:border-dclr7">
             <button
@@ -918,12 +1051,13 @@ export default function UnitManager() {
                     <div
                       className="w-20 h-20 rounded-full p-2 border-2 shadow-lg flex items-center justify-center shrink-0"
                       style={{ 
-                        backgroundColor: formData.primario,
-                        borderColor: formData.secundario 
+                        backgroundColor: formData.fondo || '#fcfbf9',
+                        borderColor: formData.primario,
+                        boxShadow: `0 0 0 2px ${formData.secundario === '#FFFFFF' ? `${formData.primario}33` : formData.secundario}, 0 10px 15px -3px rgba(0, 0, 0, 0.2)`
                       }}
                     >
                       <img
-                        src={formData.logo_unidad_url || '/images/logos/LogoColor.svg'}
+                        src={formData.logo_unidad_url || formData.logo_rama_url || '/images/logos/LogoColor.svg'}
                         alt="Logo"
                         className="max-w-full max-h-full object-contain"
                       />
@@ -1439,6 +1573,15 @@ export default function UnitManager() {
           </div>
         </div>
       )}
+
+      <CreateUnitModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onUnitCreated={async (newUnit) => {
+          await fetchUnidades();
+          setSelectedId(newUnit.id);
+        }}
+      />
     </div>
   );
 }

@@ -55,10 +55,6 @@ const VAR_ORDER = [
   'dclr1', 'dclr2', 'dclr3', 'dclr4', 'dclr5', 'dclr6', 'dclr7', 'dclr8', 'dclr9', 'dclr10',
   'tclr1', 'tclr2', 'tclr3', 'tclr4', 'tclr5', 'tclr6',
   'tdclr1', 'tdclr2', 'tdclr3', 'tdclr4', 'tdclr5', 'tdclr6',
-  'hclr1', 'hclr2', 'hclr3', 'hclr4', 'hclr5', 'hclr6', 'hclr7', 'hclr8', 'hclr9', 'hclr10', 'hclr11', 'hclr12', 'hclr13',
-  'hdclr1', 'hdclr2', 'hdclr3', 'hdclr4', 'hdclr5', 'hdclr6', 'hdclr7', 'hdclr8', 'hdclr9', 'hdclr10', 'hdclr11', 'hdclr12', 'hdclr13',
-  'mclr1', 'mclr2', 'mclr3', 'mclr4', 'mclr5', 'mclr6', 'mclr7', 'mclr8', 'mclr9', 'mclr10', 'mclr11',
-  'mdclr1', 'mdclr2', 'mdclr3', 'mdclr4', 'mdclr5', 'mdclr6', 'mdclr7', 'mdclr8', 'mdclr9', 'mdclr10', 'mdclr11',
 ] as const;
 
 export function generateThemeCSS(theme: ThemeColorsConfig): string {

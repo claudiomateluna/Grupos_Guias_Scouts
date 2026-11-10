@@ -22,7 +22,7 @@ const DEFAULT: PromoColorsConfig = {
   cbclr3: '#cbd5e0', cbdclr3: '#4a5568',
   cbclr4: '#2c3e50', cbdclr4: '#f7fafc',
   cbclr5: '#4a5568', cbdclr5: '#e2e8f0',
-  cbclr6: '#cb3327', cbdclr6: '#ef4b3a',
+  cbclr6: '#001558', cbdclr6: '#ef4b3a',
   cbclr7: '#2c3e50', cbdclr7: '#33506f',
   cbclr8: '#e9ecef', cbdclr8: '#3c3c3c',
   cbclr9: '#FFFFFF', cbdclr9: '#121212',
@@ -59,7 +59,7 @@ describe('promoHexToCSS', () => {
   });
 
   it('returns rgba with 90% opacity', () => {
-    expect(promoHexToCSS('#cb3327', 90, '#000000')).toBe('rgba(203,51,39,0.9)');
+    expect(promoHexToCSS('#001558', 90, '#000000')).toBe('rgba(203,51,39,0.9)');
   });
 
   it('uses fallback hex when hex is undefined', () => {
@@ -71,7 +71,7 @@ describe('promoHexToCSS', () => {
   });
 
   it('handles uppercase hex', () => {
-    expect(promoHexToCSS('#CB3327', 50, '#000000')).toBe('rgba(203,51,39,0.5)');
+    expect(promoHexToCSS('#001558', 50, '#000000')).toBe('rgba(203,51,39,0.5)');
   });
 
   it('returns correct rgba for a green color', () => {
@@ -89,19 +89,19 @@ describe('promoHexToCSS', () => {
 
 describe('promoResolve', () => {
   it('returns light hex in light mode', () => {
-    expect(promoResolve('#cb3327', 100, '#121212', 100, false, '#000000')).toBe('#cb3327');
+    expect(promoResolve('#001558', 100, '#121212', 100, false, '#000000')).toBe('#001558');
   });
 
   it('returns dark hex in dark mode', () => {
-    expect(promoResolve('#cb3327', 100, '#121212', 100, true, '#000000')).toBe('#121212');
+    expect(promoResolve('#001558', 100, '#121212', 100, true, '#000000')).toBe('#121212');
   });
 
   it('applies light opacity in light mode', () => {
-    expect(promoResolve('#cb3327', 50, '#121212', 80, false, '#000000')).toBe('rgba(203,51,39,0.5)');
+    expect(promoResolve('#001558', 50, '#121212', 80, false, '#000000')).toBe('rgba(203,51,39,0.5)');
   });
 
   it('applies dark opacity in dark mode', () => {
-    expect(promoResolve('#cb3327', 50, '#121212', 80, true, '#000000')).toBe('rgba(18,18,18,0.8)');
+    expect(promoResolve('#001558', 50, '#121212', 80, true, '#000000')).toBe('rgba(18,18,18,0.8)');
   });
 
   it('uses fallback when hex is undefined', () => {
@@ -206,7 +206,7 @@ describe('promoTextColor', () => {
 
 describe('promoNumberColor', () => {
   it('returns light accent color in light mode', () => {
-    expect(promoNumberColor(DEFAULT, false)).toBe('#cb3327');
+    expect(promoNumberColor(DEFAULT, false)).toBe('#001558');
   });
 
   it('returns dark accent color in dark mode', () => {
@@ -214,7 +214,7 @@ describe('promoNumberColor', () => {
   });
 
   it('falls back to defaults when no config', () => {
-    expect(promoNumberColor({}, false)).toBe('#cb3327');
+    expect(promoNumberColor({}, false)).toBe('#001558');
     expect(promoNumberColor({}, true)).toBe('#ef4b3a');
   });
 

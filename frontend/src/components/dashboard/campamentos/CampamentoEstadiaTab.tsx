@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import React, { useState } from 'react'
 import type { CotizacionLugarItem } from '@/types/campamento-preparacion'
@@ -183,7 +183,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                       <span className="text-[0.8em] uppercase text-pclr7 dark:text-pdclr7 font-semibold block">
                         Costo Total ({diasTotales} días, {totalAsistentes} asis.)
                       </span>
-                      <span className="font-black text-[1.25em] text-[#cb3327]">
+                      <span className="font-black text-[1.25em] text-[#001558]">
                         ${costoTotalCalculado.toLocaleString('es-CL')}
                       </span>
                     </div>
@@ -335,7 +335,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     type="checkbox"
                     checked={editandoLugar.tiene_agua_potable}
                     onChange={e => setEditandoLugar({ ...editandoLugar, tiene_agua_potable: e.target.checked })}
-                    className="rounded text-[#cb3327]"
+                    className="rounded text-[#001558]"
                   />
                   <span>Tiene agua potable certificada</span>
                 </label>
@@ -344,7 +344,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     type="checkbox"
                     checked={editandoLugar.tiene_banos_letrinas}
                     onChange={e => setEditandoLugar({ ...editandoLugar, tiene_banos_letrinas: e.target.checked })}
-                    className="rounded text-[#cb3327]"
+                    className="rounded text-[#001558]"
                   />
                   <span>Tiene baños o letrinas habilitadas</span>
                 </label>
@@ -353,7 +353,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     type="checkbox"
                     checked={editandoLugar.tiene_luz_electrica}
                     onChange={e => setEditandoLugar({ ...editandoLugar, tiene_luz_electrica: e.target.checked })}
-                    className="rounded text-[#cb3327]"
+                    className="rounded text-[#001558]"
                   />
                   <span>Tiene electricidad o generador</span>
                 </label>
@@ -369,7 +369,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.9em] shadow-sm transition"
+                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.9em] shadow-sm transition"
                 >
                   Guardar Terreno
                 </button>

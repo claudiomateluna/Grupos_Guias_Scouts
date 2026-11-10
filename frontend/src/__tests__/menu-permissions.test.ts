@@ -245,17 +245,22 @@ describe('HARDCODED_MENU_TREE', () => {
 
   it('mirrors the Nuestras Unidades submenu with image paths as icono', () => {
     expect(HARDCODED_MENU_TREE[4].children.map((c) => c.titulo)).toEqual([
-      'Manada (Ahi Niho Vænga)',
-      'Compañía (Põ Nui Vaikava)',
-      "Tropa (A'ata)",
-      'Avanzada (Rapahango)',
-      'Clan (Ahu Akivi)',
+      'Bandada',
+      'Manada',
+      'Compañía',
+      'Tropa',
+      'Avanzada',
+      'Clan',
     ]);
     expect(HARDCODED_MENU_TREE[4].children[0]).toMatchObject({
+      href: '/unidad/bandada',
+      icono: '/images/logos/iconos_golondrinas.svg',
+    });
+    expect(HARDCODED_MENU_TREE[4].children[1]).toMatchObject({
       href: '/unidad/manada',
       icono: '/images/logos/iconos_lobatos.svg',
     });
-    expect(HARDCODED_MENU_TREE[4].children[4]).toMatchObject({
+    expect(HARDCODED_MENU_TREE[4].children[5]).toMatchObject({
       href: '/unidad/clan',
       icono: '/images/logos/iconos_caminantes.svg',
     });
@@ -264,7 +269,7 @@ describe('HARDCODED_MENU_TREE', () => {
   it('forms a valid tree: roots have parent_id null, children reference their parent id', () => {
     expect(HARDCODED_MENU_TREE.every((n) => n.parent_id === null)).toBe(true);
     const childCount = HARDCODED_MENU_TREE.reduce((acc, n) => acc + n.children.length, 0);
-    expect(childCount).toBe(6 + 8 + 5); // 19 children across the 3 submenus
+    expect(childCount).toBe(6 + 8 + 6); // 19 children across the 3 submenus
     for (const root of HARDCODED_MENU_TREE) {
       for (const child of root.children) {
         expect(child.parent_id).toBe(root.id);

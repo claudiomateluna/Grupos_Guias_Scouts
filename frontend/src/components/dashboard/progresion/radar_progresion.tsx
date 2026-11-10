@@ -27,7 +27,7 @@ interface RadarDataPoint {
   fullMark: number
 }
 
-export default function RadarProgresion({ perfilId, unidadColor = '#cb3327' }: RadarProgresionProps) {
+export default function RadarProgresion({ perfilId, unidadColor = '#001558' }: RadarProgresionProps) {
   const [data, setData] = useState<RadarDataPoint[]>([])
   const [loading, setLoading] = useState(true)
 

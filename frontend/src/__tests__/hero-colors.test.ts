@@ -14,7 +14,7 @@ import {
 // ---------------------------------------------------------------------------
 
 const DEFAULT: HeroColorConfig = {
-  heclr1: '#cb3327', heclr2: '#cb3327', heclr3: '#cb3327',
+  heclr1: '#001558', heclr2: '#001558', heclr3: '#001558',
   hedclr1: '#121212', hedclr2: '#1e1e1e', hedclr3: '#121212',
   heclr4: '#ffd700', hedclr4: '#ffd700',
   heclr5: '#ffffff', hedclr5: '#ffffff',
@@ -28,23 +28,23 @@ const DEFAULT: HeroColorConfig = {
 
 describe('heroHexToCSS', () => {
   it('returns plain hex when opacity is undefined', () => {
-    expect(heroHexToCSS('#cb3327', undefined, '#000000')).toBe('#cb3327');
+    expect(heroHexToCSS('#001558', undefined, '#000000')).toBe('#001558');
   });
 
   it('returns plain hex when opacity is 100', () => {
-    expect(heroHexToCSS('#cb3327', 100, '#000000')).toBe('#cb3327');
+    expect(heroHexToCSS('#001558', 100, '#000000')).toBe('#001558');
   });
 
   it('returns rgba when opacity is 50', () => {
-    expect(heroHexToCSS('#cb3327', 50, '#000000')).toBe('rgba(203,51,39,0.5)');
+    expect(heroHexToCSS('#001558', 50, '#000000')).toBe('rgba(203,51,39,0.5)');
   });
 
   it('returns transparent rgba when opacity is 0', () => {
-    expect(heroHexToCSS('#cb3327', 0, '#000000')).toBe('rgba(203,51,39,0)');
+    expect(heroHexToCSS('#001558', 0, '#000000')).toBe('rgba(203,51,39,0)');
   });
 
   it('returns rgba with 90% opacity', () => {
-    expect(heroHexToCSS('#cb3327', 90, '#000000')).toBe('rgba(203,51,39,0.9)');
+    expect(heroHexToCSS('#001558', 90, '#000000')).toBe('rgba(203,51,39,0.9)');
   });
 
   it('uses fallback hex when hex is undefined', () => {
@@ -56,7 +56,7 @@ describe('heroHexToCSS', () => {
   });
 
   it('handles uppercase hex', () => {
-    expect(heroHexToCSS('#CB3327', 50, '#000000')).toBe('rgba(203,51,39,0.5)');
+    expect(heroHexToCSS('#001558', 50, '#000000')).toBe('rgba(203,51,39,0.5)');
   });
 
   // Triangulation: different color values
@@ -79,19 +79,19 @@ describe('heroHexToCSS', () => {
 
 describe('heroResolve', () => {
   it('returns light hex in light mode', () => {
-    expect(heroResolve('#cb3327', 100, '#121212', 100, false, '#000000')).toBe('#cb3327');
+    expect(heroResolve('#001558', 100, '#121212', 100, false, '#000000')).toBe('#001558');
   });
 
   it('returns dark hex in dark mode', () => {
-    expect(heroResolve('#cb3327', 100, '#121212', 100, true, '#000000')).toBe('#121212');
+    expect(heroResolve('#001558', 100, '#121212', 100, true, '#000000')).toBe('#121212');
   });
 
   it('applies light opacity in light mode', () => {
-    expect(heroResolve('#cb3327', 50, '#121212', 80, false, '#000000')).toBe('rgba(203,51,39,0.5)');
+    expect(heroResolve('#001558', 50, '#121212', 80, false, '#000000')).toBe('rgba(203,51,39,0.5)');
   });
 
   it('applies dark opacity in dark mode', () => {
-    expect(heroResolve('#cb3327', 50, '#121212', 80, true, '#000000')).toBe('rgba(18,18,18,0.8)');
+    expect(heroResolve('#001558', 50, '#121212', 80, true, '#000000')).toBe('rgba(18,18,18,0.8)');
   });
 
   it('uses fallback when hex is undefined', () => {
@@ -106,7 +106,7 @@ describe('heroResolve', () => {
 describe('buildHeroGradient', () => {
   it('builds light gradient with default config (all opacity 100)', () => {
     const g = buildHeroGradient(DEFAULT, false);
-    expect(g).toBe('linear-gradient(to bottom, #cb3327, #cb3327, #cb3327)');
+    expect(g).toBe('linear-gradient(to bottom, #001558, #001558, #001558)');
   });
 
   it('builds dark gradient with default config', () => {
@@ -116,9 +116,9 @@ describe('buildHeroGradient', () => {
 
   it('uses rgba when light gradient opacity is 90/40/70', () => {
     const cfg: HeroColorConfig = {
-      heclr1: '#cb3327', heclr1_opacity: 90,
-      heclr2: '#cb3327', heclr2_opacity: 40,
-      heclr3: '#cb3327', heclr3_opacity: 70,
+      heclr1: '#001558', heclr1_opacity: 90,
+      heclr2: '#001558', heclr2_opacity: 40,
+      heclr3: '#001558', heclr3_opacity: 70,
     };
     const g = buildHeroGradient(cfg, false);
     expect(g).toBe(
@@ -140,7 +140,7 @@ describe('buildHeroGradient', () => {
 
   it('falls back to default colors when config is empty', () => {
     const g = buildHeroGradient({}, false);
-    expect(g).toBe('linear-gradient(to bottom, #cb3327, #cb3327, #cb3327)');
+    expect(g).toBe('linear-gradient(to bottom, #001558, #001558, #001558)');
   });
 
   it('falls back to default dark colors when config is empty', () => {
@@ -152,10 +152,10 @@ describe('buildHeroGradient', () => {
     const cfg: HeroColorConfig = {
       heclr1: '#ff0000',
       heclr3: '#0000ff',
-      // heclr2 undefined → falls back to #cb3327
+      // heclr2 undefined → falls back to #001558
     };
     const g = buildHeroGradient(cfg, false);
-    expect(g).toBe('linear-gradient(to bottom, #ff0000, #cb3327, #0000ff)');
+    expect(g).toBe('linear-gradient(to bottom, #ff0000, #001558, #0000ff)');
   });
 });
 

@@ -108,7 +108,7 @@ export const RecetaMultiBuscador: React.FC<Props> = ({
           <button
             type="button"
             onClick={onCrearReceta}
-            className="text-[0.8em] text-[#cb3327] hover:underline font-medium whitespace-nowrap"
+            className="text-[0.8em] text-[#001558] hover:underline font-medium whitespace-nowrap"
           >
             + Nueva
           </button>
@@ -149,7 +149,7 @@ export const RecetaMultiBuscador: React.FC<Props> = ({
               if (!abierto) setAbierto(true)
             }}
             placeholder={placeholder}
-            className="w-full px-3 py-2 text-[0.95em] border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 placeholder:text-pclr7 dark:placeholder:text-pdclr7 focus:outline-hidden focus:ring-2 focus:ring-[#cb3327]/30 focus:border-pclr8 dark:focus:border-pdclr8 transition"
+            className="w-full px-3 py-2 text-[0.95em] border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 placeholder:text-pclr7 dark:placeholder:text-pdclr7 focus:outline-hidden focus:ring-2 focus:ring-[#001558]/30 focus:border-pclr8 dark:focus:border-pdclr8 transition"
           />
           {busqueda && (
             <button

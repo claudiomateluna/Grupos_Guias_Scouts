@@ -24,20 +24,20 @@ const SOCIAL_ICONS: Record<string, React.ComponentType<{ className?: string }>> 
 };
 
 const FALLBACK = {
-  logo_footer: '/images/logos/Iconos-logo.svg',
-  nombre_grupo: 'Guías y Scouts Nua Mana',
-  slogan: 'una nueva aventura',
+  logo_footer: '/images/logos/agsch.svg',
+  nombre_grupo: 'Grupo de Guías y Scouts',
+  slogan: 'Siempre Guia - Siempre Scout',
   mision: 'Nuestra misión es contribuir a la educación de jóvenes para que participen en la construcción de un mundo mejor, donde las personas se desarrollen plenamente y jueguen un papel constructivo en la sociedad.',
-  copyright: 'Guías y Scouts Nua Mana',
+  copyright: 'Grupo de Guías y Scouts',
   motto: 'Educación para la vida • Empoderamiento juvenil • Un mundo mejor',
   social: [
-    { href: 'https://instagram.com/gruponuamana/', key: 'instagram' },
-    { href: 'https://facebook.com/gruponuamana', key: 'facebook' },
-    { href: 'https://youtube.com/@gruponuamana', key: 'youtube' },
-    { href: 'https://tiktok.com/@gruponuamana', key: 'tiktok' },
-    { href: 'https://google.com/search?q=Guías+y+Scouts+Nua+Mana', key: 'google' },
-    { href: 'mailto:contacto@nuamana.cl', key: 'email' },
-    { href: 'https://wa.me/56966896001', key: 'whatsapp' },
+    { href: '', key: 'instagram' },
+    { href: '', key: 'facebook' },
+    { href: '', key: 'youtube' },
+    { href: '', key: 'tiktok' },
+    { href: '', key: 'google' },
+    { href: 'mailto:contacto@migruposcout.cl', key: 'email' },
+    { href: '', key: 'whatsapp' },
   ] as const,
   sede_nombre: 'Sede San José',
   direccion: 'San José de la Estrella 1004<br/>La Granja, Santiago, Chile',
@@ -147,6 +147,11 @@ const NuaManaFooter = () => {
           </p>
           <p className="text-[0.8em] font-body dark:text-fodclr5 uppercase tracking-widest">
             {motto}
+          </p>
+        </div>
+        <div className="text-center mt-4">
+          <p className="text-[0.7em] font-body dark:text-fodclr5 uppercase tracking-widest">
+            Basado en la PWA de <a href="https://www.nuamana.cl" target="_blank" rel="noopener noreferrer" className="underline hover:text-foclr9 dark:hover:text-fodclr9 transition-colors">Nua Mana</a> obten la tuya en Github: <a href="https://github.com/nuamana/pwa" target="_blank" rel="noopener noreferrer" className="underline hover:text-foclr9 dark:hover:text-fodclr9 transition-colors">PWA Grupos Guias Scouts</a>
           </p>
         </div>
       </div>

@@ -137,6 +137,23 @@ export default function BlogListing({
   const metaValue = filters.metaValue
   const objEdFilter = filters.objEd
 
+  const [searchQuery, setSearchQuery] = useState(search || '')
+
+  useEffect(() => {
+    setSearchQuery(search || '')
+  }, [search])
+
+  const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    updateURL('q', searchQuery.trim())
+    ;(document.activeElement as HTMLElement)?.blur()
+  }
+
+  const handleClearSearch = () => {
+    setSearchQuery('')
+    updateURL('q', '')
+  }
+
   return (
     <div className="min-h-screen bg-blclr1 dark:bg-bldclr1 font-body transition-colors">
       <SecondaryHeader />
@@ -152,20 +169,76 @@ export default function BlogListing({
 
         {/* BARRA DE FILTROS */}
         <div className="bg-blclr1 dark:bg-bldclr1 rounded-3xl border border-blclr13 dark:border-bldclr13 p-2 mb-2 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-2">
-          <input
-            type="text" placeholder="🔍 Buscar..."
-            className="p-2 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[1em] focus:outline-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-bold"
-            defaultValue={search} onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && updateURL('q', e.currentTarget.value)}
-          />
-          <select className="p-2 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[0.8em] focus:outline-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-bold" value={selCat} onChange={(e) => updateURL('category', e.target.value)}>
+          <form
+            role="search"
+            onSubmit={handleSearchSubmit}
+            className="relative flex items-center w-full"
+          >
+            <input
+              type="search"
+              enterKeyHint="search"
+              placeholder="Buscar..."
+              className="w-full py-2.5 pl-3.5 pr-20 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[1em] focus:outline-none focus:ring-2 focus:ring-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-medium min-h-[44px]"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Buscar en el blog"
+            />
+            <div className="absolute right-1.5 flex items-center gap-1">
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="Limpiar búsqueda"
+                  className="w-8 h-8 flex items-center justify-center text-blclr6 dark:text-bldclr6 hover:text-blclr4 dark:hover:text-bldclr4 text-[0.9em] rounded-full transition-colors active:scale-95"
+                >
+                  ✕
+                </button>
+              )}
+              <button
+                type="submit"
+                aria-label="Ejecutar búsqueda"
+                className="w-9 h-9 flex items-center justify-center rounded-xl bg-blclr10 text-blclr1 hover:opacity-90 active:scale-95 transition-all shadow-sm shrink-0"
+              >
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+              </button>
+            </div>
+          </form>
+          <select
+            className="py-2.5 px-3 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[1em] focus:outline-none focus:ring-2 focus:ring-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-medium min-h-[44px]"
+            value={selCat}
+            onChange={(e) => updateURL('category', e.target.value)}
+            aria-label="Filtrar por categoría"
+          >
             <option value="todas">Todas las Categorías</option>
             {allCategorias.map(c => <option key={c.id} value={c.id.toString()}>{c.nombre} ({c.count})</option>)}
           </select>
-          <select className="p-2 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[0.8em] focus:outline-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-bold" value={selUnidad} onChange={(e) => updateURL('unidades', e.target.value)}>
+          <select
+            className="py-2.5 px-3 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[1em] focus:outline-none focus:ring-2 focus:ring-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-medium min-h-[44px]"
+            value={selUnidad}
+            onChange={(e) => updateURL('unidades', e.target.value)}
+            aria-label="Filtrar por unidad"
+          >
             <option value="">Unidad (Todas)</option>
             {UNIDADES.map(u => <option key={u} value={u}>{u.toUpperCase()}</option>)}
           </select>
-          <select className="p-2 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[0.8em] focus:outline-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-bold" value={selArea} onChange={(e) => updateURL('areas', e.target.value)}>
+          <select
+            className="py-2.5 px-3 rounded-2xl border bg-blclr1 dark:bg-bldclr1 text-[1em] focus:outline-none focus:ring-2 focus:ring-blclr10 transition-colors border-blclr13 dark:border-bldclr13 font-medium min-h-[44px]"
+            value={selArea}
+            onChange={(e) => updateURL('areas', e.target.value)}
+            aria-label="Filtrar por área"
+          >
             <option value="">Área (Todas)</option>
             {AREAS.map(a => <option key={a} value={a}>{a.toUpperCase()}</option>)}
           </select>
@@ -175,11 +248,57 @@ export default function BlogListing({
         {showFilterChips && (
           <div className="flex flex-wrap gap-2 mb-8 px-2 items-center">
             <span className="text-[0.8em] font-bold text-blclr6 dark:text-bldclr6 uppercase tracking-widest mr-2">Filtrando por:</span>
-            {tagFilter && <span className="bg-blclr12 text-blclr1 px-3 py-1 rounded-full text-[0.8em] font-bold flex items-center gap-2 shadow-sm">#{tagFilter} <button onClick={() => updateURL('tag', '')} className="hover:text-blclr9">✕</button></span>}
-            {metaKey && metaValue && <span className="bg-blclr16 text-blclr1 px-3 py-1 rounded-full text-[0.8em] font-bold flex items-center gap-2 shadow-sm">{metaKey}: {metaValue} <button onClick={() => { updateURL('meta_key', ''); updateURL('meta_value', '') }} className="hover:text-blclr9">✕</button></span>}
-            {objEdFilter && <span className="bg-blclr14 text-blclr1 px-3 py-1 rounded-full text-[0.8em] font-bold flex items-center gap-2 shadow-sm truncate max-w-[300px]">🎯 {objEdFilter} <button onClick={() => updateURL('obj_ed', '')} className="hover:text-blclr14">✕</button></span>}
-            {search && <span className="bg-blclr10 text-blclr1 px-3 py-1 rounded-full text-[0.8em] font-bold flex items-center gap-2 shadow-sm">búsqueda: {search} <button onClick={() => updateURL('q', '')} className="hover:text-blclr9">✕</button></span>}
-            <button onClick={() => router.push('/blog')} className="text-[0.8em] font-bold text-blclr4 dark:text-bldclr4 hover:underline uppercase ml-2">Limpiar todo</button>
+            {tagFilter && (
+              <span className="bg-blclr12 text-blclr1 px-3 py-1.5 rounded-full text-[0.8em] font-bold flex items-center gap-1.5 shadow-sm">
+                #{tagFilter}
+                <button
+                  type="button"
+                  onClick={() => updateURL('tag', '')}
+                  aria-label="Remover filtro de etiqueta"
+                  className="p-0.5 hover:opacity-75 active:scale-90 transition-transform"
+                >✕</button>
+              </span>
+            )}
+            {metaKey && metaValue && (
+              <span className="bg-blclr16 text-blclr1 px-3 py-1.5 rounded-full text-[0.8em] font-bold flex items-center gap-1.5 shadow-sm">
+                {metaKey}: {metaValue}
+                <button
+                  type="button"
+                  onClick={() => { updateURL('meta_key', ''); updateURL('meta_value', '') }}
+                  aria-label="Remover filtro de metadato"
+                  className="p-0.5 hover:opacity-75 active:scale-90 transition-transform"
+                >✕</button>
+              </span>
+            )}
+            {objEdFilter && (
+              <span className="bg-blclr14 text-blclr1 px-3 py-1.5 rounded-full text-[0.8em] font-bold flex items-center gap-1.5 shadow-sm truncate max-w-[280px]">
+                <span className="truncate">🎯 {objEdFilter}</span>
+                <button
+                  type="button"
+                  onClick={() => updateURL('obj_ed', '')}
+                  aria-label="Remover filtro de objetivo"
+                  className="p-0.5 hover:opacity-75 active:scale-90 transition-transform shrink-0"
+                >✕</button>
+              </span>
+            )}
+            {search && (
+              <span className="bg-blclr10 text-blclr1 px-3 py-1.5 rounded-full text-[0.8em] font-bold flex items-center gap-1.5 shadow-sm">
+                búsqueda: {search}
+                <button
+                  type="button"
+                  onClick={handleClearSearch}
+                  aria-label="Remover filtro de búsqueda"
+                  className="p-0.5 hover:opacity-75 active:scale-90 transition-transform"
+                >✕</button>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => { setSearchQuery(''); router.push('/blog') }}
+              className="text-[0.8em] font-bold text-blclr4 dark:text-bldclr4 hover:underline uppercase ml-2 min-h-[44px] flex items-center"
+            >
+              Limpiar todo
+            </button>
           </div>
         )}
 

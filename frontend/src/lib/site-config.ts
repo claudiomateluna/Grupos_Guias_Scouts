@@ -58,25 +58,25 @@ function getSupabase() {
 
 export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
   branding: {
-    nombre_grupo: 'Guías y Scouts Nua Mana',
-    nombre_corto: 'Nua Mana',
+    nombre_grupo: 'Grupo Guías y Scouts',
+    nombre_corto: 'Mi Grupo',
     pretitulo: 'Guías y Scouts',
-    slogan: 'una nueva aventura',
+    slogan: 'Siempre Guia - Siempre Scout',
     mision: 'Nuestra misión es contribuir a la educación de jóvenes para que participen en la construcción de un mundo mejor, donde las personas se desarrollen plenamente y jueguen un papel constructivo en la sociedad.',
     motto: 'Educación para la vida • Empoderamiento juvenil • Un mundo mejor',
-    logo_header: '/images/logos/logo-nuamana.webp',
-    logo_footer: '/images/logos/Iconos-logo.svg',
-    logo_sidebar: '/images/logos/LogoColor.svg',
-    copyright: 'Guías y Scouts Nua Mana',
-    telefono: '+56 9 6689 6001',
-    zona: 'La Florida',
-    distrito: 'Mapurayen',
+    logo_header: '/agsch.svg',
+    logo_footer: '/images/logos/agsch.svg',
+    logo_sidebar: '/agsch.svg',
+    copyright: 'Grupo Guías y Scouts',
+    telefono: '+56 9 9999 9999',
+    zona: 'Santiago Sur',
+    distrito: 'La Granja',
     parent_organization_name: 'Asociación de Guías y Scouts de Chile',
     parent_organization_url: 'https://guiasyscoutsdechile.org/',
-    legal_name: 'Grupo de Guías y Scouts Nua Mana',
-    funder_name: 'Sede Social San José de la Estrella',
+    legal_name: 'Grupo Guías y Scouts',
+    funder_name: 'República 97',
     funder_url: '',
-    founding_date: '2005-09-23',
+    founding_date: '1909-05-22',
     omms_name: 'Organización Mundial del Movimiento Scout',
     omms_url: 'https://www.scout.org/',
     osi_name: 'Organización Scout Interamericana',
@@ -84,21 +84,21 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     wagggs_url: 'https://www.wagggs.org/',
   },
   social: {
-    instagram: 'https://instagram.com/gruponuamana/',
-    facebook: 'https://facebook.com/gruponuamana',
-    youtube: 'https://youtube.com/@gruponuamana',
-    tiktok: 'https://tiktok.com/@gruponuamana',
-    google: 'https://google.com/search?q=Guías+y+Scouts+Nua+Mana',
-    whatsapp: 'https://wa.me/56966896001',
-    email: 'mailto:contacto@nuamana.cl',
+    instagram: 'https://instagram.com/guiasyscoutsdechile/',
+    facebook: 'https://facebook.com/GuiasyScoutsDeChile',
+    youtube: 'https://youtube.com/@GuiasyScoutsChile',
+    tiktok: 'https://tiktok.com/@GuiasyScoutsChile',
+    google: 'https://google.com/search?q=Guías+y+Scouts+De+Chile',
+    whatsapp: 'https://wa.me/56999999999',
+    email: 'mailto:contacto@migrupo.cl',
   },
   contact: {
-    sede_nombre: 'Sede San José',
-    direccion: 'San José de la Estrella 1004<br/>La Granja, Santiago, Chile',
+    sede_nombre: 'República 97',
+    direccion: 'República 97<br/>Santiago, Chile',
     maps_embed: 'https://maps.google.com/maps?q=Guias%20y%20Scouts%20Nua%20Mana&t=&z=17&ie=UTF8&iwloc=&output=embed',
-    ciudad: 'La Granja',
+    ciudad: 'Santiago',
     region: 'Región Metropolitana',
-    codigo_postal: '8801144',
+    codigo_postal: '8370040',
     pais: 'CL',
   },
   hero: {
@@ -113,9 +113,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     top_count: 3,
     bottom_count: 3,
     // Gradient overlay (3 light + 3 dark)
-    heclr1: '#cb3327',
-    heclr2: '#cb3327',
-    heclr3: '#cb3327',
+    heclr1: '#FFFFFF',
+    heclr2: '#ffd700',
+    heclr3: '#001558',
     hedclr1: '#121212',
     hedclr2: '#1e1e1e',
     hedclr3: '#121212',
@@ -142,7 +142,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     hedclr12: '#a5b4fc',
     hedclr13: '#f9a8d4',
     // Overlay opacities (translucent by design — let the background image show through)
-    heclr1_opacity: 90, heclr2_opacity: 40, heclr3_opacity: 70,
+    heclr1_opacity: 80, heclr2_opacity: 20, heclr3_opacity: 30,
     hedclr1_opacity: 80, hedclr2_opacity: 40, hedclr3_opacity: 80,
     heclr4_opacity: 100, heclr5_opacity: 100,
     hedclr4_opacity: 100, hedclr5_opacity: 100,
@@ -155,10 +155,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     titulo_seccion: '¿Qué hacemos?',
     subtitulo: 'Descubre las actividades que realizamos en Nua Mana para el desarrollo integral de las niñas, niños y jóvenes.',
     items: [
-      { title: 'LOGRAMOS', description: 'Empoderamiento Juvenil', image: '/images/inicio/pag_Logramos.jpg', link: '/lo-que-hacemos/sistema-de-equipos' },
-      { title: 'CREAMOS', description: 'Ciudadan@s Activ@s', image: '/images/inicio/pag_Creamos.jpg', link: '/lo-que-hacemos/programa-y-actividades' },
-      { title: 'CULTIVAMOS', description: 'Valores y Habilidades', image: '/images/inicio/pag_Cultivamos.jpg', link: '/lo-que-hacemos/habilidades-y-tecnicas' },
-      { title: 'ABRAZAMOS', description: 'Educación para la Paz', image: '/images/inicio/pag_Abrazamos.jpg', link: '/lo-que-hacemos/aprender-haciendo' },
+      { title: 'LOGRAMOS', description: 'Empoderamiento Juvenil', image: '/images/inicio/pag_Logramos.webp', link: '/lo-que-hacemos/sistema-de-equipos' },
+      { title: 'CREAMOS', description: 'Ciudadan@s Activ@s', image: '/images/inicio/pag_Creamos.webp', link: '/lo-que-hacemos/programa-y-actividades' },
+      { title: 'CULTIVAMOS', description: 'Valores y Habilidades', image: '/images/inicio/pag_Cultivamos.webp', link: '/lo-que-hacemos/habilidades-y-tecnicas' },
+      { title: 'ABRAZAMOS', description: 'Educación para la Paz', image: '/images/inicio/pag_Abrazamos.webp', link: '/lo-que-hacemos/aprender-haciendo' },
     ],
     // Color roles (9 light + 9 dark + 9 light opacity + 9 dark opacity = 36)
     // 1. Título Sección
@@ -169,13 +169,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     feclr2_opacity: 100, fedclr2_opacity: 100,
     // 3. Fondo Inicial (from- gradiente)
     feclr3: '#edf2f7', fedclr3: '#1a202c',
-    feclr3_opacity: 100, fedclr3_opacity: 100,
+    feclr3_opacity: 10, fedclr3_opacity: 10,
     // 4. Fondo Intermedio (via- gradiente)
     feclr4: '#e2e8f0', fedclr4: '#2d3748',
-    feclr4_opacity: 100, fedclr4_opacity: 100,
+    feclr4_opacity: 30, fedclr4_opacity: 30,
     // 5. Fondo Terminal (to- gradiente)
     feclr5: '#cbd5e0', fedclr5: '#4a5568',
-    feclr5_opacity: 100, fedclr5_opacity: 100,
+    feclr5_opacity: 90, fedclr5_opacity: 90,
     // 6. Títulos de Elementos
     feclr6: '#2d3748', fedclr6: '#f7fafc',
     feclr6_opacity: 100, fedclr6_opacity: 100,
@@ -206,21 +206,21 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
   },
   visit: {
     titulo: '¡Únete Ahora!',
-    fecha_fundacion: '2005-09-23',
-    email: 'contacto@nuamana.cl',
-    email_href: 'mailto:contacto@nuamana.cl',
+    fecha_fundacion: '1909-05-22',
+    email: 'contacto@migrupo.cl',
+    email_href: 'mailto:contacto@migrupo.cl',
     horario: 'Sábados 3 a 6 PM',
     cta_texto: 'VEN A VISITARNOS',
-    imagen: '/images/inicio/AndysShow.png',
+    imagen: '/images/inicio/AndysShow.webp',
   },
   seo: {
-    title: 'Guías y Scouts Nua Mana - Una Nueva Aventura',
-    description: 'Portal oficial del Grupo Guía y Scout Nua Mana. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.',
+    title: 'Guías y Scouts - Siempre Guías, Siempre Scouts',
+    description: 'Portal oficial del Grupo Guía y Scout. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.',
   },
   pwa: {
-    name: 'Guías y Scouts Nua Mana',
-    short_name: 'Nua Mana',
-    description: 'Portal oficial del Grupo Guía y Scout Nua Mana. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.',
+    name: 'Guías y Scouts',
+    short_name: 'Guías y Scouts',
+    description: 'Portal oficial del Grupo Guía y Scout. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.',
     lang: 'es',
     icon_192: '/icon-192x192.png',
     icon_512: '/icon-512x512.png',
@@ -235,13 +235,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     clr1: '#FFFFFF',
     clr2: '#1d1d1d',
     clr3: '#95a5a6',
-    clr4: '#cb3327',
-    clr5: '#ffc41d',
+    clr4: '#001558',
+    clr5: '#FEB135',
     clr6: '#3eb34b',
     clr7: '#e9ecef',
     clr8: '#d4d4d8',
     clr9: '#FFFFFF',
-    clr10: '#cb3327',
+    clr10: '#001558',
     // Base dark (10)
     dclr1: '#121212',
     dclr2: '#b0b0b0',
@@ -257,7 +257,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     tclr1: '#FFFFFF',
     tclr2: '#f8f9fa',
     tclr3: '#2c3e50',
-    tclr4: '#cb3327',
+    tclr4: '#001558',
     tclr5: '#2c3e50',
     tclr6: '#333333',
     // Tarjetas dark (6)
@@ -267,58 +267,6 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     tdclr4: '#ef4b3a',
     tdclr5: '#33506f',
     tdclr6: '#b0b0b0',
-    // Header light (13)
-    hclr1: '#cb3327',
-    hclr2: '#ffc41d',
-    hclr3: '#95a5a6',
-    hclr4: '#cb3327',
-    hclr5: '#1d1d1d',
-    hclr6: '#f8f9fa',
-    hclr7: '#cb3327',
-    hclr8: '#333333',
-    hclr9: '#cb3327',
-    hclr10: '#2c3e50',
-    hclr11: '#cb3327',
-    hclr12: '#2c3e50',
-    hclr13: '#cb3327',
-    // Header dark (13)
-    hdclr1: '#FFFFFF',
-    hdclr2: '#ffcf33',
-    hdclr3: '#8a8a8a',
-    hdclr4: '#ef4b3a',
-    hdclr5: '#ffcf33',
-    hdclr6: '#26262b',
-    hdclr7: '#ffcf33',
-    hdclr8: '#b0b0b0',
-    hdclr9: '#ef4b3a',
-    hdclr10: '#33506f',
-    hdclr11: '#ef4b3a',
-    hdclr12: '#33506f',
-    hdclr13: '#ef4b3a',
-    // Menú light (9)
-    mclr1: '#FFFFFF',
-    mclr2: '#95a5a6',
-    mclr3: '#2c3e50',
-    mclr4: '#cb3327',
-    mclr5: '#cb3327',
-    mclr6: '#cb3327',
-    mclr7: '#1d1d1d',
-    mclr8: '#cb3327',
-    mclr9: '#1d1d1d',
-    mclr10: '#e9ecef',
-    mclr11: '#cb3327',
-    // Menú dark (11)
-    mdclr1: '#33506f',
-    mdclr2: '#ef4b3a',
-    mdclr3: '#b0b0b0',
-    mdclr4: '#ef4b3a',
-    mdclr5: '#ef4b3a',
-    mdclr6: '#ef4b3a',
-    mdclr7: '#b0b0b0',
-    mdclr8: '#ef4b3a',
-    mdclr9: '#ffcf33',
-    mdclr10: '#3c3c3c',
-    mdclr11: '#ef4b3a',
     // Opacidades — todas 100 (80 entradas)
     // Base
     clr1_opacity: 100,
@@ -354,72 +302,22 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     tdclr4_opacity: 100,
     tdclr5_opacity: 100,
     tdclr6_opacity: 100,
-    // Header
-    hclr1_opacity: 100,
-    hclr2_opacity: 100,
-    hclr3_opacity: 100,
-    hclr4_opacity: 100,
-    hclr5_opacity: 100,
-    hclr6_opacity: 100,
-    hclr7_opacity: 100,
-    hclr8_opacity: 100,
-    hclr9_opacity: 100,
-    hclr10_opacity: 100,
-    hclr11_opacity: 100,
-    hclr12_opacity: 100,
-    hclr13_opacity: 100,
-    hdclr1_opacity: 100,
-    hdclr2_opacity: 100,
-    hdclr3_opacity: 100,
-    hdclr4_opacity: 100,
-    hdclr5_opacity: 100,
-    hdclr6_opacity: 100,
-    hdclr7_opacity: 100,
-    hdclr8_opacity: 100,
-    hdclr9_opacity: 100,
-    hdclr10_opacity: 100,
-    hdclr11_opacity: 100,
-    hdclr12_opacity: 100,
-    hdclr13_opacity: 100,
-    // Menú
-    mclr1_opacity: 100,
-    mclr2_opacity: 100,
-    mclr3_opacity: 100,
-    mclr4_opacity: 100,
-    mclr5_opacity: 100,
-    mclr6_opacity: 100,
-    mclr7_opacity: 100,
-    mclr8_opacity: 100,
-    mclr9_opacity: 100,
-    mclr10_opacity: 100,
-    mclr11_opacity: 100,
-    mdclr1_opacity: 100,
-    mdclr2_opacity: 100,
-    mdclr3_opacity: 100,
-    mdclr4_opacity: 100,
-    mdclr5_opacity: 100,
-    mdclr6_opacity: 100,
-    mdclr7_opacity: 100,
-    mdclr8_opacity: 100,
-    mdclr9_opacity: 100,
-    mdclr10_opacity: 100,
-    mdclr11_opacity: 100,
   },
   header_colors: {
     // Header light (13)
-    hclr1: '#cb3327',
-    hclr2: '#ffc41d',
+    hclr1: '#001558',
+    hclr2: '#FEB135',
     hclr3: '#95a5a6',
-    hclr4: '#cb3327',
+    hclr4: '#001558',
     hclr5: '#1d1d1d',
     hclr6: '#f8f9fa',
-    hclr7: '#cb3327',
+    hclr7: '#001558',
     hclr8: '#333333',
-    hclr9: '#cb3327',
-    hclr10: '#2c3e50',
-    hclr11: '#cb3327',
-    hclr12: '#2c3e50',
-    hclr13: '#cb3327',
+    hclr9: '#001558',
+    hclr10: '#FFFFFF',
+    hclr11: '#001558',
+    hclr12: '#FFFFFF',
+    hclr13: '#FFFFFF',
     // Header dark (13)
     hdclr1: '#FFFFFF',
     hdclr2: '#ffcf33',
@@ -447,14 +345,14 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     mclr1: '#FFFFFF',
     mclr2: '#95a5a6',
     mclr3: '#2c3e50',
-    mclr4: '#cb3327',
-    mclr5: '#cb3327',
-    mclr6: '#cb3327',
+    mclr4: '#001558',
+    mclr5: '#001558',
+    mclr6: '#001558',
     mclr7: '#1d1d1d',
-    mclr8: '#cb3327',
+    mclr8: '#001558',
     mclr9: '#1d1d1d',
     mclr10: '#e9ecef',
-    mclr11: '#cb3327',
+    mclr11: '#001558',
     // Menú dark (11)
     mdclr1: '#33506f',
     mdclr2: '#ef4b3a',
@@ -490,7 +388,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     cbclr5: '#4a5568', cbdclr5: '#e2e8f0',
     cbclr5_opacity: 100, cbdclr5_opacity: 100,
     // 6. Número/Acento
-    cbclr6: '#cb3327', cbdclr6: '#ef4b3a',
+    cbclr6: '#001558', cbdclr6: '#ef4b3a',
     cbclr6_opacity: 100, cbdclr6_opacity: 100,
     // 7. Enlaces
     cbclr7: '#2c3e50', cbdclr7: '#33506f',
@@ -513,7 +411,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     bsclr3: '#95a5a6', bsdclr3: '#95a5a6',
     bsclr3_opacity: 100, bsdclr3_opacity: 100,
     // 4. Enlace
-    bsclr4: '#cb3327', bsdclr4: '#cb3327',
+    bsclr4: '#001558', bsdclr4: '#001558',
     bsclr4_opacity: 100, bsdclr4_opacity: 100,
     // 5. Gradiente Inicial
     bsclr5: '#1d1d1d', bsdclr5: '#121212',
@@ -522,7 +420,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     bsclr6: '#1d1d1d', bsdclr6: '#121212',
     bsclr6_opacity: 20, bsdclr6_opacity: 20,
     // 7. Badge Categoría
-    bsclr7: '#cb3327', bsdclr7: '#ef4b3a',
+    bsclr7: '#001558', bsdclr7: '#ef4b3a',
     bsclr7_opacity: 100, bsdclr7_opacity: 100,
     // 8. Título Card
     bsclr8: '#FFFFFF', bsdclr8: '#FFFFFF',
@@ -536,7 +434,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     tsclr1: '#e9ecef', tsdclr1: '#3c3c3c',
     tsclr1_opacity: 100, tsdclr1_opacity: 100,
     // 2. Título
-    tsclr2: '#cb3327', tsdclr2: '#ef4b3a',
+    tsclr2: '#001558', tsdclr2: '#ef4b3a',
     tsclr2_opacity: 100, tsdclr2_opacity: 100,
     // 3. Subtítulo
     tsclr3: '#1d1d1d', tsdclr3: '#b0b0b0',
@@ -551,7 +449,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     tsclr6: '#95a5a6', tsdclr6: '#8a8a8a',
     tsclr6_opacity: 100, tsdclr6_opacity: 100,
     // 7. Énfasis
-    tsclr7: '#cb3327', tsdclr7: '#ef4b3a',
+    tsclr7: '#001558', tsdclr7: '#ef4b3a',
     tsclr7_opacity: 100, tsdclr7_opacity: 100,
     // 8. Bordes
     tsclr8: '#e9ecef', tsdclr8: '#3c3c3c',
@@ -562,7 +460,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     vsclr1: '#FFFFFF', vsdclr1: '#121212',
     vsclr1_opacity: 100, vsdclr1_opacity: 100,
     // 2. Título
-    vsclr2: '#cb3327', vsdclr2: '#ef4b3a',
+    vsclr2: '#001558', vsdclr2: '#ef4b3a',
     vsclr2_opacity: 100, vsdclr2_opacity: 100,
     // 3. Gradiente Inicial
     vsclr3: '#FFFFFF', vsdclr3: '#1e1e1e',
@@ -583,7 +481,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     vsclr8: '#e9ecef', vsdclr8: '#3c3c3c',
     vsclr8_opacity: 100, vsdclr8_opacity: 100,
     // 9. Hover Email
-    vsclr9: '#ffc41d', vsdclr9: '#ffcf33',
+    vsclr9: '#FEB135', vsdclr9: '#ffcf33',
     vsclr9_opacity: 100, vsdclr9_opacity: 100,
   },
   faq_colors: {
@@ -591,7 +489,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     fclr1: '#e9ecef', fdclr1: '#3c3c3c',
     fclr1_opacity: 100, fdclr1_opacity: 100,
     // 2. Título
-    fclr2: '#cb3327', fdclr2: '#ef4b3a',
+    fclr2: '#001558', fdclr2: '#ef4b3a',
     fclr2_opacity: 100, fdclr2_opacity: 100,
     // 3. Subtítulo
     fclr3: '#95a5a6', fdclr3: '#8a8a8a',
@@ -600,7 +498,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     fclr4: '#FFFFFF', fdclr4: '#121212',
     fclr4_opacity: 100, fdclr4_opacity: 100,
     // 5. Pregunta
-    fclr5: '#cb3327', fdclr5: '#ef4b3a',
+    fclr5: '#001558', fdclr5: '#ef4b3a',
     fclr5_opacity: 100, fdclr5_opacity: 100,
     // 6. Respuesta
     fclr6: '#1d1d1d', fdclr6: '#b0b0b0',
@@ -609,23 +507,23 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     fclr7: '#e9ecef', fdclr7: '#3c3c3c',
     fclr7_opacity: 100, fdclr7_opacity: 100,
     // 8. Icono Toggle
-    fclr8: '#cb3327', fdclr8: '#ef4b3a',
+    fclr8: '#001558', fdclr8: '#ef4b3a',
     fclr8_opacity: 100, fdclr8_opacity: 100,
   },
   secondary_header_colors: {
     // 14 roles × light + dark (28 hex) + 28 opacities = 56
     // Independent palette for SecondaryHeader (same role layout as hclr/hdclr)
     // 1. Botón Menú
-    shclr1: '#cb3327', shdclr1: '#FFFFFF',
+    shclr1: '#001558', shdclr1: '#FFFFFF',
     shclr1_opacity: 100, shdclr1_opacity: 100,
     // 2. Separador
-    shclr2: '#ffc41d', shdclr2: '#ffcf33',
+    shclr2: '#FEB135', shdclr2: '#ffcf33',
     shclr2_opacity: 100, shdclr2_opacity: 100,
     // 3. Pretitulo
     shclr3: '#95a5a6', shdclr3: '#8a8a8a',
     shclr3_opacity: 100, shdclr3_opacity: 100,
     // 4. Nombre Corto
-    shclr4: '#cb3327', shdclr4: '#ef4b3a',
+    shclr4: '#001558', shdclr4: '#ef4b3a',
     shclr4_opacity: 100, shdclr4_opacity: 100,
     // 5. Slogan
     shclr5: '#1d1d1d', shdclr5: '#ffcf33',
@@ -634,28 +532,28 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     shclr6: '#f8f9fa', shdclr6: '#26262b',
     shclr6_opacity: 100, shdclr6_opacity: 100,
     // 7. Fondo Botones Hover
-    shclr7: '#cb3327', shdclr7: '#ffcf33',
+    shclr7: '#001558', shdclr7: '#ffcf33',
     shclr7_opacity: 100, shdclr7_opacity: 100,
     // 8. Texto Botones
     shclr8: '#333333', shdclr8: '#b0b0b0',
     shclr8_opacity: 100, shdclr8_opacity: 100,
     // 9. Texto Botones Hover
-    shclr9: '#cb3327', shdclr9: '#ef4b3a',
+    shclr9: '#001558', shdclr9: '#ef4b3a',
     shclr9_opacity: 100, shdclr9_opacity: 100,
     // 10. Texto Header
     shclr10: '#2c3e50', shdclr10: '#b0b0b0',
     shclr10_opacity: 100, shdclr10_opacity: 100,
     // 11. Texto Hover
-    shclr11: '#cb3327', shdclr11: '#ef4b3a',
+    shclr11: '#001558', shdclr11: '#ef4b3a',
     shclr11_opacity: 100, shdclr11_opacity: 100,
     // 12. Fondo Inicial
-    shclr12: '#2c3e50', shdclr12: '#33506f',
+    shclr12: '#FFFFFF', shdclr12: '#001558',
     shclr12_opacity: 100, shdclr12_opacity: 100,
     // 13. Fondo Intermedio
-    shclr13: '#cb3327', shdclr13: '#ef4b3a',
+    shclr13: '#FFFFFF', shdclr13: '#001558',
     shclr13_opacity: 100, shdclr13_opacity: 100,
     // 14. Fondo Final
-    shclr14: '#cb3327', shdclr14: '#ef4b3a',
+    shclr14: '#FFFFFF', shdclr14: '#001558',
     shclr14_opacity: 100, shdclr14_opacity: 100,
   },
   footer_colors: {
@@ -664,31 +562,31 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     foclr1: '#FFFFFF', fodclr1: '#121212',
     foclr1_opacity: 100, fodclr1_opacity: 100,
     // 2. Fondo Intermedio
-    foclr2: '#cb3327', fodclr2: '#ef4b3a',
+    foclr2: '#FFFFFF', fodclr2: '#121212',
     foclr2_opacity: 100, fodclr2_opacity: 100,
     // 3. Fondo Final
-    foclr3: '#cb3327', fodclr3: '#ef4b3a',
+    foclr3: '#FFFFFF', fodclr3: '#121212',
     foclr3_opacity: 100, fodclr3_opacity: 100,
     // 4. Texto Principal
-    foclr4: '#cb3327', fodclr4: '#b0b0b0',
+    foclr4: '#001558', fodclr4: '#b0b0b0',
     foclr4_opacity: 100, fodclr4_opacity: 100,
     // 5. Texto Secundario
-    foclr5: '#cb3327', fodclr5: '#ffcf33',
+    foclr5: '#001558', fodclr5: '#ffcf33',
     foclr5_opacity: 100, fodclr5_opacity: 100,
     // 6. Texto Misión
     foclr6: '#1d1d1d', fodclr6: '#b0b0b0',
     foclr6_opacity: 100, fodclr6_opacity: 100,
     // 7. Fondo Iconos
-    foclr7: '#cb3327', fodclr7: '#121212',
+    foclr7: '#1c1e22', fodclr7: '#121212',
     foclr7_opacity: 100, fodclr7_opacity: 100,
     // 8. Texto Iconos
     foclr8: '#FFFFFF', fodclr8: '#FFFFFF',
     foclr8_opacity: 100, fodclr8_opacity: 100,
     // 9. Encabezados
-    foclr9: '#cb3327', fodclr9: '#ef4b3a',
+    foclr9: '#001558', fodclr9: '#ef4b3a',
     foclr9_opacity: 100, fodclr9_opacity: 100,
     // 10. Bordes
-    foclr10: '#cb3327', fodclr10: '#ef4b3a',
+    foclr10: '#001558', fodclr10: '#ef4b3a',
     foclr10_opacity: 100, fodclr10_opacity: 100,
   },
   panel_colors: {
@@ -706,7 +604,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     pclr4: '#2c3e50', pdclr4: '#f7fafc',
     pclr4_opacity: 100, pdclr4_opacity: 100,
     // 5. Subtítulo Rol/Unidad
-    pclr5: '#cb3327', pdclr5: '#ef4b3a',
+    pclr5: '#001558', pdclr5: '#ef4b3a',
     pclr5_opacity: 100, pdclr5_opacity: 100,
     // 6. Texto Estado/Metadatos
     pclr6: '#3eb34b', pdclr6: '#33a345',
@@ -715,7 +613,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     pclr7: '#95a5a6', pdclr7: '#8a8a8a',
     pclr7_opacity: 100, pdclr7_opacity: 100,
     // 8. Pestaña Activa / Acento
-    pclr8: '#cb3327', pdclr8: '#ef4b3a',
+    pclr8: '#001558', pdclr8: '#ef4b3a',
     pclr8_opacity: 100, pdclr8_opacity: 100,
     // 9. Pestaña Hover
     pclr9: '#f8f9fa', pdclr9: '#26262b',
@@ -733,7 +631,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     pclr13: '#e9ecef', pdclr13: '#3c3c3c',
     pclr13_opacity: 100, pdclr13_opacity: 100,
     // 14. Bordes / Focus
-    pclr14: '#cb3327', pdclr14: '#ef4b3a',
+    pclr14: '#001558', pdclr14: '#ef4b3a',
     pclr14_opacity: 100, pdclr14_opacity: 100,
   },
   blog_colors: {
@@ -742,10 +640,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     blclr1: '#FFFFFF', bldclr1: '#121212',
     blclr1_opacity: 100, bldclr1_opacity: 100,
     // 2. Breadcrumb
-    blclr2: '#cb3327', bldclr2: '#ef4b3a',
+    blclr2: '#001558', bldclr2: '#ef4b3a',
     blclr2_opacity: 100, bldclr2_opacity: 100,
     // 3. Categorías
-    blclr3: '#cb3327', bldclr3: '#ef4b3a',
+    blclr3: '#001558', bldclr3: '#ef4b3a',
     blclr3_opacity: 100, bldclr3_opacity: 100,
     // 4. Título Articulo
     blclr4: '#1d1d1d', bldclr4: '#f7fafc',
@@ -757,7 +655,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     blclr6: '#6c757d', bldclr6: '#8a8a8a',
     blclr6_opacity: 100, bldclr6_opacity: 100,
     // 7. Justificación Áreas
-    blclr7: '#cb3327', bldclr7: '#ef4b3a',
+    blclr7: '#001558', bldclr7: '#ef4b3a',
     blclr7_opacity: 100, bldclr7_opacity: 100,
     // 8. Texto Justificación
     blclr8: '#333333', bldclr8: '#b0b0b0',
@@ -766,13 +664,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     blclr9: '#1d1d1d', bldclr9: '#f7fafc',
     blclr9_opacity: 100, bldclr9_opacity: 100,
     // 10. Enlaces en Articulo
-    blclr10: '#cb3327', bldclr10: '#ef4b3a',
+    blclr10: '#001558', bldclr10: '#ef4b3a',
     blclr10_opacity: 100, bldclr10_opacity: 100,
     // 11. Títulos en Articulo
     blclr11: '#2c3e50', bldclr11: '#b0b0b0',
     blclr11_opacity: 100, bldclr11_opacity: 100,
     // 12. Título Obj. Terminal
-    blclr12: '#cb3327', bldclr12: '#ef4b3a',
+    blclr12: '#001558', bldclr12: '#ef4b3a',
     blclr12_opacity: 100, bldclr12_opacity: 100,
     // 13. Texto Obj. Terminal
     blclr13: '#333333', bldclr13: '#b0b0b0',
@@ -790,13 +688,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     blclr17: '#333333', bldclr17: '#b0b0b0',
     blclr17_opacity: 100, bldclr17_opacity: 100,
     // 18. Título Variaciones
-    blclr18: '#cb3327', bldclr18: '#ef4b3a',
+    blclr18: '#001558', bldclr18: '#ef4b3a',
     blclr18_opacity: 100, bldclr18_opacity: 100,
     // 19. Texto Variaciones
     blclr19: '#333333', bldclr19: '#b0b0b0',
     blclr19_opacity: 100, bldclr19_opacity: 100,
     // 20. Título Recomendaciones
-    blclr20: '#ffc41d', bldclr20: '#ffcf33',
+    blclr20: '#FEB135', bldclr20: '#ffcf33',
     blclr20_opacity: 100, bldclr20_opacity: 100,
     // 21. Texto Recomendaciones
     blclr21: '#333333', bldclr21: '#b0b0b0',
@@ -813,13 +711,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
   },
   social_list: {
     items: [
-      { icon: 'instagram', label: 'Instagram', url: 'https://instagram.com/gruponuamana/', enabled: true, order: 1, placement: 'header,menu,footer' },
-      { icon: 'facebook', label: 'Facebook', url: 'https://facebook.com/gruponuamana', enabled: true, order: 2, placement: 'header,menu,footer' },
-      { icon: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/56966896001', enabled: true, order: 3, placement: 'header,menu,footer' },
-      { icon: 'youtube', label: 'YouTube', url: 'https://youtube.com/@gruponuamana', enabled: true, order: 4, placement: 'menu,footer' },
-      { icon: 'tiktok', label: 'TikTok', url: 'https://tiktok.com/@gruponuamana', enabled: true, order: 5, placement: 'menu,footer' },
-      { icon: 'google', label: 'Google', url: 'https://google.com/search?q=Guías+y+Scouts+Nua+Mana', enabled: true, order: 6, placement: 'menu,footer' },
-      { icon: 'email', label: 'Email', url: 'mailto:contacto@nuamana.cl', enabled: true, order: 7, placement: 'footer' },
+      { icon: 'instagram', label: 'Instagram', url: 'https://instagram.com/tugrupo/', enabled: true, order: 1, placement: 'header,menu,footer' },
+      { icon: 'facebook', label: 'Facebook', url: 'https://facebook.com/tugrupo', enabled: true, order: 2, placement: 'header,menu,footer' },
+      { icon: 'whatsapp', label: 'WhatsApp', url: 'https://wa.me/56999999999', enabled: true, order: 3, placement: 'header,menu,footer' },
+      { icon: 'youtube', label: 'YouTube', url: 'https://youtube.com/@tugrupo', enabled: true, order: 4, placement: 'menu,footer' },
+      { icon: 'tiktok', label: 'TikTok', url: 'https://tiktok.com/@tugrupo', enabled: true, order: 5, placement: 'menu,footer' },
+      { icon: 'google', label: 'Google', url: 'https://google.com/search?q=tu+grupo', enabled: true, order: 6, placement: 'menu,footer' },
+      { icon: 'email', label: 'Email', url: 'mailto:contacto@tugrupo.cl', enabled: true, order: 7, placement: 'footer' },
     ],
   },
 };

@@ -309,57 +309,7 @@ export interface ThemeColorsConfig {
   tdclr4?: string;
   tdclr5?: string;
   tdclr6?: string;
-  // Header (13 light + 13 dark)
-  hclr1?: string;
-  hclr2?: string;
-  hclr3?: string;
-  hclr4?: string;
-  hclr5?: string;
-  hclr6?: string;
-  hclr7?: string;
-  hclr8?: string;
-  hclr9?: string;
-  hclr10?: string;
-  hclr11?: string;
-  hclr12?: string;
-  hclr13?: string;
-  hdclr1?: string;
-  hdclr2?: string;
-  hdclr3?: string;
-  hdclr4?: string;
-  hdclr5?: string;
-  hdclr6?: string;
-  hdclr7?: string;
-  hdclr8?: string;
-  hdclr9?: string;
-  hdclr10?: string;
-  hdclr11?: string;
-  hdclr12?: string;
-  hdclr13?: string;
-  // Menú (9 light + 9 dark)
-  mclr1?: string;
-  mclr2?: string;
-  mclr3?: string;
-  mclr4?: string;
-  mclr5?: string;
-  mclr6?: string;
-  mclr7?: string;
-  mclr8?: string;
-  mclr9?: string;
-  mclr10?: string;
-  mclr11?: string;
-  mdclr1?: string;
-  mdclr2?: string;
-  mdclr3?: string;
-  mdclr4?: string;
-  mdclr5?: string;
-  mdclr6?: string;
-  mdclr7?: string;
-  mdclr8?: string;
-  mdclr9?: string;
-  mdclr10?: string;
-  mdclr11?: string;
-  // 76 opacity fields (0-100, default 100). Each pairs with its color: light
+  // 32 opacity fields (0-100, default 100). Each pairs with its color: light
   // color → light opacity, dark color → dark opacity.
   // Base opacity
   clr1_opacity?: number;
@@ -395,56 +345,6 @@ export interface ThemeColorsConfig {
   tdclr4_opacity?: number;
   tdclr5_opacity?: number;
   tdclr6_opacity?: number;
-  // Header opacity
-  hclr1_opacity?: number;
-  hclr2_opacity?: number;
-  hclr3_opacity?: number;
-  hclr4_opacity?: number;
-  hclr5_opacity?: number;
-  hclr6_opacity?: number;
-  hclr7_opacity?: number;
-  hclr8_opacity?: number;
-  hclr9_opacity?: number;
-  hclr10_opacity?: number;
-  hclr11_opacity?: number;
-  hclr12_opacity?: number;
-  hclr13_opacity?: number;
-  hdclr1_opacity?: number;
-  hdclr2_opacity?: number;
-  hdclr3_opacity?: number;
-  hdclr4_opacity?: number;
-  hdclr5_opacity?: number;
-  hdclr6_opacity?: number;
-  hdclr7_opacity?: number;
-  hdclr8_opacity?: number;
-  hdclr9_opacity?: number;
-  hdclr10_opacity?: number;
-  hdclr11_opacity?: number;
-  hdclr12_opacity?: number;
-  hdclr13_opacity?: number;
-  // Menú opacity
-  mclr1_opacity?: number;
-  mclr2_opacity?: number;
-  mclr3_opacity?: number;
-  mclr4_opacity?: number;
-  mclr5_opacity?: number;
-  mclr6_opacity?: number;
-  mclr7_opacity?: number;
-  mclr8_opacity?: number;
-  mclr9_opacity?: number;
-  mclr10_opacity?: number;
-  mclr11_opacity?: number;
-  mdclr1_opacity?: number;
-  mdclr2_opacity?: number;
-  mdclr3_opacity?: number;
-  mdclr4_opacity?: number;
-  mdclr5_opacity?: number;
-  mdclr6_opacity?: number;
-  mdclr7_opacity?: number;
-  mdclr8_opacity?: number;
-  mdclr9_opacity?: number;
-  mdclr10_opacity?: number;
-  mdclr11_opacity?: number;
 }
 
 export interface PromoColorsConfig {

@@ -42,7 +42,7 @@ describe('contrato del listado', () => {
   });
 
   it('usa los valores de filtros con tilde, alineados a lo que la BD guarda', () => {
-    expect(UNIDADES).toEqual(['manada', 'compañía', 'tropa', 'avanzada', 'clan']);
+    expect(UNIDADES).toEqual(['bandada', 'manada', 'compañía', 'tropa', 'avanzada', 'clan']);
     expect(AREAS).toEqual(['corporalidad', 'creatividad', 'carácter', 'afectividad', 'sociabilidad', 'espiritualidad']);
   });
 });

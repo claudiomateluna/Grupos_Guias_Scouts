@@ -21,17 +21,22 @@ export default function DashCiclosOtros({ perfil }: DashCiclosOtrosProps) {
       try {
         let query = supabase
           .from('ciclos_unidad')
-          .select('id, nombre, fase_actual, diagnostico, enfasis, created_at, unidades(id, nombre, colores)')
+          .select('id, nombre, fase_actual, diagnostico, enfasis, created_at, unidad_id, unidades(id, nombre, colores)')
           .eq('estado', 'activo')
 
-        if (perfil?.unidad_id) {
-          query = query.neq('unidad_id', perfil.unidad_id)
-        }
+        // Excluir todas las unidades asignadas al usuario
 
         const { data, error } = await query.order('created_at', { ascending: false })
 
         if (error) throw error
-        setCiclos(data || [])
+        const myUnitIds = new Set<number>()
+        if (perfil?.unidad_id) myUnitIds.add(Number(perfil.unidad_id))
+        perfil?.perfiles_unidades?.forEach((pu: any) => myUnitIds.add(Number(pu.unidad_id)))
+        const filtered = (data || []).filter((c: any) => {
+          const uId = c.unidad_id || c.unidades?.id
+          return !uId || !myUnitIds.has(Number(uId))
+        })
+        setCiclos(filtered)
       } catch (err) {
         console.error(err)
       } finally {
@@ -75,7 +80,7 @@ export default function DashCiclosOtros({ perfil }: DashCiclosOtrosProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in slide-in-from-bottom-4 duration-500">
       {ciclos.map(ciclo => {
-        const unitColor = ciclo.unidades?.colores?.primario || '#cb3327'
+        const unitColor = ciclo.unidades?.colores?.primario || '#001558'
         return (
           <div 
             key={ciclo.id}

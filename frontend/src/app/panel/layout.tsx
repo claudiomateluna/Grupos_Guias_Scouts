@@ -62,7 +62,7 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
           <header className="flex flex-col md:flex-row justify-between items-center gap-4 mb-4 border-b border-pclr13 dark:border-pdclr13 pb-4">
             <div className="text-center md:text-left">
               <h1 className="text-3xl md:text-4xl font-black font-display text-pclr4 dark:text-pdclr4 uppercase tracking-tighter leading-none font-bold">{perfil.nombres} {perfil.apellidos}</h1>
-              <p className="text-sm md:text-xl text-pclr5 dark:text-pdclr5 font-bold uppercase tracking-[0.2em] mt-2">{perfil.roles?.name} • {perfil.unidades?.nombre || 'Grupo Nua Mana'}</p>
+              <p className="text-sm md:text-xl text-pclr5 dark:text-pdclr5 font-bold uppercase tracking-[0.2em] mt-2">{perfil.roles?.name} • {perfil.unidades?.nombre || 'Grupo Guías y Scouts'}</p>
             </div>
             <div className="shrink-0 w-24 h-24 bg-pclr3 dark:bg-pdclr3 rounded-full flex items-center justify-center shadow-xl overflow-hidden"><img src="/images/logos/LogoColor.svg" alt="Logo" className="w-28 h-28" /></div>
           </header>

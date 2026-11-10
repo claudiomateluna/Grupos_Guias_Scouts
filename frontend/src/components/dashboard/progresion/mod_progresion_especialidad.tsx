@@ -226,7 +226,11 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
   }
 
   const isSpecOwner = userPerfil.id === ep.perfil_id
-  const isLeader = isDirectivo(userPerfil) && (isAdmin(userPerfil) || userPerfil.unidad_id === (ep.perfil?.unidad_id || perfil.unidad_id))
+  const leaderUnitIds = new Set<number>()
+  if (userPerfil.unidad_id) leaderUnitIds.add(Number(userPerfil.unidad_id))
+  userPerfil.perfiles_unidades?.forEach(pu => leaderUnitIds.add(Number(pu.unidad_id)))
+  const targetBeneficiaryUnitId = ep.perfil?.unidad_id || perfil.unidad_id
+  const isLeader = isDirectivo(userPerfil) && (isAdmin(userPerfil) || (targetBeneficiaryUnitId != null && leaderUnitIds.has(Number(targetBeneficiaryUnitId))))
   const isMonitor = userPerfil.id === ep.monitor_perfil_id || (!ep.monitor_perfil_id && isLeader)
 
   const color = getFieldColor(ep.campo_interes || '')

@@ -291,7 +291,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
             onClick={() => setDiaSeleccionado('todos')}
             className={`px-3 py-1.5 rounded-lg text-[0.85em] font-medium transition ${
               diaSeleccionado === 'todos'
-                ? 'bg-[#cb3327] text-white shadow-sm'
+                ? 'bg-[#001558] text-white shadow-sm'
                 : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-pclr3 dark:hover:bg-pdclr3'
             }`}
           >
@@ -303,7 +303,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
               onClick={() => setDiaSeleccionado(d)}
               className={`px-3 py-1.5 rounded-lg text-[0.85em] font-medium transition ${
                 diaSeleccionado === d
-                  ? 'bg-[#cb3327] text-white shadow-sm'
+                  ? 'bg-[#001558] text-white shadow-sm'
                   : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-pclr3 dark:hover:bg-pdclr3'
               }`}
             >
@@ -315,7 +315,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenPlantillasModal}
-            className="px-3.5 py-1.5 bg-[#cb3327] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5 shadow-xs"
+            className="px-3.5 py-1.5 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5 shadow-xs"
           >
             <span>🍱</span> Plantillas de Menú ({plantillas.length})
           </button>
@@ -384,7 +384,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                   <div className="border-b border-pclr13 dark:border-pdclr13 pb-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-full bg-[#cb3327] text-white font-bold flex items-center justify-center text-[0.9em] shrink-0">
+                        <span className="w-8 h-8 rounded-full bg-[#001558] text-white font-bold flex items-center justify-center text-[0.9em] shrink-0">
                           {d}
                         </span>
                         <div>
@@ -513,7 +513,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                           {/* Plantilla Asignada si existe */}
                           {plantillaAsignada && (
                             <div>
-                              <span className="inline-block px-1.5 py-0.5 rounded bg-[#cb3327]/15 text-[#cb3327] dark:text-rose-300 text-[0.8em] font-semibold">
+                              <span className="inline-block px-1.5 py-0.5 rounded bg-[#001558]/15 text-[#001558] dark:text-rose-300 text-[0.8em] font-semibold">
                                 🍱 {plantillaAsignada.nombre}
                               </span>
                             </div>
@@ -578,7 +578,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                           <span className="opacity-70">
                             {recetasAsignadas.length} {recetasAsignadas.length === 1 ? 'receta' : 'recetas'}
                           </span>
-                          <span className="font-medium text-[#cb3327] dark:text-rose-300">
+                          <span className="font-medium text-[#001558] dark:text-rose-300">
                             Editar ✏️
                           </span>
                         </div>
@@ -632,7 +632,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={onOpenPlantillasModal}
-                    className="text-[#cb3327] hover:underline text-[0.85em] font-medium"
+                    className="text-[#001558] hover:underline text-[0.85em] font-medium"
                   >
                     + Gestionar Plantillas
                   </button>
@@ -661,7 +661,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                           onClick={() => aplicarPlantillaAlBloque(plt.id)}
                           className={`px-3 py-1.5 rounded-lg text-[0.85em] font-medium transition border ${
                             seleccionada
-                              ? 'bg-[#cb3327] text-white border-[#b02920] shadow-xs'
+                              ? 'bg-[#001558] text-white border-[#b02920] shadow-xs'
                               : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border-pclr13 dark:border-pdclr13 hover:bg-pclr2 dark:bg-pdclr2'
                           }`}
                         >
@@ -690,7 +690,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                         onClick={() => toggleResponsable(u)}
                         className={`px-3 py-1.5 rounded-lg text-[0.85em] font-medium transition ${
                           seleccionado
-                            ? 'bg-[#cb3327] text-white shadow-sm'
+                            ? 'bg-[#001558] text-white shadow-sm'
                             : 'bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3'
                         }`}
                       >
@@ -877,7 +877,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={guardarCambiosBloque}
-                  className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
+                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
                 >
                   Guardar Cambios
                 </button>
@@ -942,7 +942,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleAgregarComidaAlDia}
-                className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
+                className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
               >
                 Agregar Comida
               </button>

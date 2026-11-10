@@ -29,6 +29,15 @@ export async function generateStaticParams() {
   ]
 }
 
+export const UNIT_ICONS: Record<string, string> = {
+  bandada: '/images/logos/iconos_golondrinas.svg',
+  manada: '/images/logos/iconos_lobatos.svg',
+  compania: '/images/logos/iconos_guias.svg',
+  tropa: '/images/logos/iconos_scouts.svg',
+  avanzada: '/images/logos/iconos_pioneres.svg',
+  clan: '/images/logos/iconos_caminantes.svg',
+}
+
 // Generar metadatos dinámicos para SEO
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
@@ -36,14 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!unit) return {}
 
-  const unitIcons: Record<string, string> = {
-    bandada: '/images/logos/iconos_golondrinas.svg',
-    manada: '/images/logos/iconos_lobatos.webp',
-    compania: '/images/logos/iconos_guias.webp',
-    tropa: '/images/logos/iconos_scouts.webp',
-    avanzada: '/images/logos/iconos_pioneres.webp',
-    clan: '/images/logos/iconos_caminantes.webp',
-  }
+  const unitIcons: Record<string, string> = UNIT_ICONS
 
   return {
     title: `${unit.nombre} ${unit.nombre_unidad ? `"${unit.nombre_unidad}"` : ''} - Guías y Scouts Nua Mana`,
@@ -100,8 +102,8 @@ export default async function UnidadPage({ params }: PageProps) {
   if (!unit) return notFound()
 
   // Parsear colores de la unidad (primario, secundario, fondos y degradado del hero)
-  const colors = (typeof unit.colores === 'string' ? JSON.parse(unit.colores) : unit.colores) || { primario: '#cb3327', secundario: '#1b1b1b' }
-  const primario = colors.primario || '#cb3327'
+  const colors = (typeof unit.colores === 'string' ? JSON.parse(unit.colores) : unit.colores) || { primario: '#001558', secundario: '#1b1b1b' }
+  const primario = colors.primario || '#001558'
   const secundario = colors.secundario || '#1b1b1b'
   const fondo = colors.fondo || null
   const fondoOscuro = colors.fondo_oscuro || null
@@ -167,7 +169,7 @@ export default async function UnidadPage({ params }: PageProps) {
 
   // 6. Obtener objetivos educativos (objetivos terminales o infantiles) para la unidad activa
   let unitObjectives: any[] = []
-  if (slug === 'clan' || slug === 'manada' || slug === 'compania' || slug === 'tropa' || slug === 'avanzada') {
+  if (slug === 'clan' || slug === 'manada' || slug === 'compania' || slug === 'tropa' || slug === 'avanzada' || slug === 'bandada') {
     const { data: objs } = await supabase
       .from('progresion_objetivos')
       .select('id, area_id, texto_infantil, texto_terminal')
@@ -273,12 +275,13 @@ export default async function UnidadPage({ params }: PageProps) {
               <div 
                 className="w-48 h-48 md:w-64 md:h-64 rounded-full backdrop-blur-md border-4 p-6 shadow-2xl flex items-center justify-center transform hover:rotate-6 transition-transform duration-500"
                 style={{ 
-                  backgroundColor: primario,
-                  borderColor: secundario 
+                  backgroundColor: fondo || '#fcfbf9',
+                  borderColor: primario,
+                  boxShadow: `0 0 0 4px ${secundario === '#FFFFFF' ? `${primario}33` : secundario}, 0 20px 25px -5px rgba(0, 0, 0, 0.4)`
                 }}
               >
                 <img 
-                  src={unit.logo_unidad_url || "/images/logos/LogoColor.svg"} 
+                  src={unit.logo_unidad_url || unit.logo_rama_url || unit.simbolo_url || UNIT_ICONS[unit.rama] || UNIT_ICONS[slug] || "/images/logos/LogoColor.svg"} 
                   alt={`Logo de ${unit.nombre}`}
                   className="w-full h-full object-contain filter drop-shadow-xl" 
                 />
@@ -336,6 +339,8 @@ export default async function UnidadPage({ params }: PageProps) {
                 objectives={unitObjectives}
                 cicloData={unit.ciclo_data}
                 simbolosData={unit.simbolos_data}
+                primario={primario}
+                secundario={secundario}
               />
             ) : unit.rama === 'clan' || slug === 'clan' ? (
               <ClanCustomContent

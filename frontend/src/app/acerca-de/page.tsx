@@ -5,14 +5,15 @@ import PageTemplate from '@/components/PageTemplate';
 import { JsonLd } from '@/components/json-ld';
 import MarkdownRenderer from '@/components/markdown-renderer';
 import { readContentFile, getAllContentMetadata } from '@/lib/content-service';
+import { loadSiteConfig } from '@/lib/site-config';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { metadata } = await readContentFile('acerca-de', 'acerca-de');
   return {
-    title: `${metadata.title} | Nua Mana`,
+    title: metadata.title,
     description: metadata.description,
     openGraph: {
-      title: metadata.title || 'Acerca de Nua Mana',
+      title: metadata.title || 'Acerca de',
       description: metadata.description || '',
       images: metadata.image ? [{ url: metadata.image, width: 1200, height: 630 }] : undefined,
       type: 'website',
@@ -30,11 +31,11 @@ export default async function AcercaDePage() {
       slug: item.slug,
       title: item.metadata.title || item.slug,
       description: item.metadata.description || '',
-      image: item.metadata.image || '/images/logos/logo-nuamana.webp'
+      image: item.metadata.image || '/agsch.svg'
     }));
 
   return (
-    <PageTemplate title={metadata.title || 'Acerca de Nua Mana'}>
+    <PageTemplate title={metadata.title || 'Acerca de'}>
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',

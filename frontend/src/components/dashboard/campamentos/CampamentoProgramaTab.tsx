@@ -279,7 +279,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
             onClick={() => setSubTab('grupales')}
             className={`px-4 py-2 font-semibold text-[0.9em] rounded-xl transition flex items-center gap-2 ${
               subTab === 'grupales'
-                ? 'bg-[#cb3327] text-white shadow-sm'
+                ? 'bg-[#001558] text-white shadow-sm'
                 : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-pclr3 dark:hover:bg-pdclr3'
             }`}
           >
@@ -290,7 +290,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
             onClick={() => setSubTab('unidades')}
             className={`px-4 py-2 font-semibold text-[0.9em] rounded-xl transition flex items-center gap-2 ${
               subTab === 'unidades'
-                ? 'bg-[#cb3327] text-white shadow-sm'
+                ? 'bg-[#001558] text-white shadow-sm'
                 : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-pclr3 dark:hover:bg-pdclr3'
             }`}
           >
@@ -308,7 +308,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
             </button>
             <button
               onClick={() => abrirNuevoMomento(diaActualParaNuevo)}
-              className="px-4 py-1.5 bg-[#cb3327] hover:bg-[#b02920] text-white rounded-xl font-medium text-[0.8em] shadow-sm transition"
+              className="px-4 py-1.5 bg-[#001558] hover:bg-[#b02920] text-white rounded-xl font-medium text-[0.8em] shadow-sm transition"
             >
               + Nuevo Momento Grupal
             </button>
@@ -344,7 +344,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 onClick={() => setRamaSeleccionada(r.id)}
                 className={`px-3 py-1.5 rounded-xl text-[0.8em] font-bold transition flex items-center gap-1.5 ${
                   ramaSeleccionada === r.id
-                    ? 'bg-[#cb3327] text-white shadow-xs'
+                    ? 'bg-[#001558] text-white shadow-xs'
                     : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 hover:bg-pclr3 dark:hover:bg-pdclr3'
                 }`}
               >
@@ -366,7 +366,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
             onClick={() => setDiaSeleccionado('todos')}
             className={`px-3 py-1 rounded-lg text-[0.85em] font-medium transition ${
               diaSeleccionado === 'todos'
-                ? 'bg-[#cb3327] text-white shadow-xs'
+                ? 'bg-[#001558] text-white shadow-xs'
                 : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-pclr3 dark:hover:bg-pdclr3'
             }`}
           >
@@ -378,7 +378,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
               onClick={() => setDiaSeleccionado(d)}
               className={`px-3 py-1 rounded-lg text-[0.85em] font-medium transition ${
                 diaSeleccionado === d
-                  ? 'bg-[#cb3327] text-white shadow-xs'
+                  ? 'bg-[#001558] text-white shadow-xs'
                   : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-pclr3 dark:hover:bg-pdclr3'
               }`}
             >
@@ -453,7 +453,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                     <div className="border-b border-pclr13 dark:border-pdclr13 pb-2.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-7 h-7 rounded-full bg-[#cb3327] text-white font-bold flex items-center justify-center text-[0.85em] shrink-0">
+                          <span className="w-7 h-7 rounded-full bg-[#001558] text-white font-bold flex items-center justify-center text-[0.85em] shrink-0">
                             {d}
                           </span>
                           <div>
@@ -548,7 +548,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                     <div className="border-b border-pclr13 dark:border-pdclr13 pb-2.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="w-7 h-7 rounded-full bg-[#cb3327] text-white font-bold flex items-center justify-center text-[0.85em] shrink-0">
+                          <span className="w-7 h-7 rounded-full bg-[#001558] text-white font-bold flex items-center justify-center text-[0.85em] shrink-0">
                             {d}
                           </span>
                           <div>
@@ -751,7 +751,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                         }}
                         className={`px-3 py-1.5 rounded-lg text-[0.8em] font-bold transition flex items-center gap-1.5 border ${
                           marcado
-                            ? 'bg-[#cb3327] text-white border-[#cb3327] shadow-xs'
+                            ? 'bg-[#001558] text-white border-[#001558] shadow-xs'
                             : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 border-pclr13 dark:border-pdclr13 hover:border-pclr13 dark:border-pdclr13'
                         }`}
                       >
@@ -781,7 +781,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                   id="es_dia_completo"
                   checked={editandoMomento.es_dia_completo}
                   onChange={e => setEditandoMomento({ ...editandoMomento, es_dia_completo: e.target.checked })}
-                  className="rounded text-[#cb3327]"
+                  className="rounded text-[#001558]"
                 />
                 <label htmlFor="es_dia_completo" className="text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 cursor-pointer">
                   Abarca toda la jornada (Día Completo)
@@ -853,7 +853,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-1.5 bg-[#cb3327] hover:bg-[#b02920] text-white rounded-lg font-bold text-[0.9em] transition"
+                  className="px-5 py-1.5 bg-[#001558] hover:bg-[#b02920] text-white rounded-lg font-bold text-[0.9em] transition"
                 >
                   {diasSeleccionadosMomento.length > 1
                     ? `Guardar en ${diasSeleccionadosMomento.length} Días`

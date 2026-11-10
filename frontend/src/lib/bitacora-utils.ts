@@ -1,6 +1,6 @@
 /**
  * Retorna el nombre tradicional de la bitácora/diario según la unidad.
- * @param unidadId ID de la unidad (1: Manada, 2: Compañía, 3: Tropa, 4: Avanzada, 5: Clan)
+ * @param unidadId ID de la unidad (1: Manada, 2: Compañía, 3: Tropa, 4: Avanzada, 5: Clan, 6: Bandada)
  * @returns string Nombre tradicional
  */
 export function getBitacoraName(unidadId: number | null | undefined): string {
@@ -13,6 +13,8 @@ export function getBitacoraName(unidadId: number | null | undefined): string {
     case 4:
     case 5:
       return 'Bitácora';
+    case 6:
+      return 'Diario de Vuelo';
     default:
       return 'Bitácora de Unidad';
   }
@@ -31,6 +33,8 @@ export function getBitacoraDescription(unidadId: number | null | undefined): str
     case 4:
     case 5:
       return 'Un espacio para la reflexión, los desafíos y las vivencias de nuestra ruta.';
+    case 6:
+      return 'Las historias de nuestra Bandada y el aprendizaje en el vuelo.';
     default:
       return 'Historias y vivencias de nuestra unidad.';
   }

@@ -89,9 +89,10 @@ export default function CicloFase4Ejecucion({
   }
 
   const handleProjectWizardOpen = async (titulo: string) => {
-    if (perfil.unidad_id == null) return
+    const currentUnitId = cicloActivo?.unidad_id ?? perfil?.unidad_id
+    if (currentUnitId == null) return
     try {
-      const existingProj = await projectService.getProjectByTitleAndUnit(titulo, perfil.unidad_id)
+      const existingProj = await projectService.getProjectByTitleAndUnit(titulo, currentUnitId)
       if (existingProj) {
         setWizardProyecto(existingProj)
       } else {
@@ -243,12 +244,12 @@ export default function CicloFase4Ejecucion({
                           </span>
                         )}
                         
-                        {perfil?.unidad_id != null && (perfil.unidad_id === UNIT_IDS.AVANZADA || perfil.unidad_id === UNIT_IDS.CLAN) && (
+                        {(cicloActivo?.unidad_id ?? perfil?.unidad_id) != null && ((cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.AVANZADA || (cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.CLAN) && (
                           <button
                             onClick={() => handleProjectWizardOpen(p.titulo)}
                             className="text-sm font-black uppercase tracking-widest text-pclr4 dark:text-pdclr4 hover:opacity-100 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all flex items-center gap-2 border-none bg-transparent"
                           >
-                            <span>📋</span> Proyecto {perfil.unidad_id === UNIT_IDS.AVANZADA ? 'Empresa' : '12 Pasos'}
+                            <span>📋</span> Proyecto {(cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.AVANZADA ? 'Empresa' : '12 Pasos'}
                           </button>
                         )}
 
@@ -317,7 +318,7 @@ export default function CicloFase4Ejecucion({
                           }}
                           className="w-full sm:w-auto px-6 py-4 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[0.9em] font-black uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all tracking-widest flex items-center justify-center gap-2 border-none"
                         >
-                          <span>📸</span> Escribir en {getBitacoraName(perfil.unidad_id ?? null)}
+                          <span>📸</span> Escribir en {getBitacoraName(cicloActivo?.unidad_id ?? perfil.unidad_id ?? null)}
                         </button>
                       )}
                     </div>

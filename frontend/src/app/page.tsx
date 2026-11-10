@@ -88,10 +88,10 @@ export default function Home() {
 
         {/* CTA Section */}
         <section className="py-32 relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-[#cb3327]/30 dark:from-[#1d1d1d] dark:via-[#1d1d1d] dark:to-[#cb3327]/30" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-[#001558]/30 dark:from-[#1d1d1d] dark:via-[#1d1d1d] dark:to-[#001558]/30" />
           
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#cb3327]/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#ffc41d]/30 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-[#001558]/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#FEB135]/30 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
 
           <div className="max-w-[1080px] mx-auto px-6 relative z-10 text-center space-y-12">
             <div className="space-y-4">
@@ -99,7 +99,7 @@ export default function Home() {
                 {user ? (
                   <>
                     <span className="text-clr4 dark:text-dclr4 block italic text-2xl mb-4 font-body">¡Nos alegra verte de nuevo!</span>
-                    <span className="text-[#cb3327] block">Explora tu Panel</span>
+                    <span className="text-[#001558] block">Explora tu Panel</span>
                   </>
                 ) : (
                   <>

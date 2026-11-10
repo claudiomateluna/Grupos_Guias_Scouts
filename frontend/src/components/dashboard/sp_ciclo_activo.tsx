@@ -32,6 +32,7 @@ import { toast } from 'sonner';
 
 interface DashCicloProps {
   perfil: Perfil
+  unidadId?: number | null
   cicloIdOverride?: string
   readOnlyOverride?: boolean
 }
@@ -44,7 +45,8 @@ const FASES = [
   { id: 5, nombre: 'Evaluación y Progresión', icono: '📊' }
 ]
 
-const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readOnlyOverride = false }: DashCicloProps) {
+const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverride, readOnlyOverride = false }: DashCicloProps) {
+  const targetUnidadId = unidadId ?? perfil?.unidad_id
   const [cicloActivo, setCicloActivo] = useState<CicloActivo | null>(null)
   const [faseVisualizada, setFaseVisualizada] = useState<number>(1)
   const [propuestas, setPropuestas] = useState<CicloPropuesta[]>([])
@@ -90,13 +92,13 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
   const canDeleteCycle = canManage && (isAdmin(perfil) || (cicloActivo && cicloActivo.creado_por === perfil?.id))
   
   // Cuando es un ciclo ajeno, intentamos usar el color de esa unidad, si no el del perfil
-  const unitColor = (typeof cicloActivo?.unidades?.colores === 'object' ? cicloActivo?.unidades?.colores?.primario : null) || (typeof perfil?.unidades?.colores === 'object' ? perfil?.unidades?.colores?.primario : null) || '#cb3327'
+  const unitColor = (typeof cicloActivo?.unidades?.colores === 'object' ? cicloActivo?.unidades?.colores?.primario : null) || (typeof perfil?.unidades?.colores === 'object' ? perfil?.unidades?.colores?.primario : null) || '#001558'
 
   const fetchCiclo = useCallback(async (silent: boolean = false) => {
     if (!perfil) {
       return
     }
-    if (!perfil.unidad_id && !cicloIdOverride) {
+    if (!targetUnidadId && !cicloIdOverride) {
       setCicloActivo(null)
       if (!silent) setLoading(false)
       return
@@ -105,7 +107,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
     try {
       // 1. Cargar el Ciclo Activo
       const currentCiclo = await cycleService.getActiveCycle(
-        perfil.unidad_id,
+        targetUnidadId,
         cicloIdOverride,
         isAdmin(perfil))
       setCicloActivo(currentCiclo)
@@ -232,7 +234,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
 
           if (isDirectivo) {
             // Dirigentes: Obtener lista de NNJ con sus asistencias para evaluar
-            const users = await cycleService.getNnjForEvaluation(perfil.unidad_id ?? null)
+            const users = await cycleService.getNnjForEvaluation(currentCiclo?.unidad_id ?? targetUnidadId ?? null)
             
             if (users && users.length > 0) {
               const selectedPropsIds = allPropuestas.filter(p => p.seleccionada).map(p => p.id)
@@ -261,7 +263,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
     } finally {
       setLoading(false)
     }
-  }, [perfil?.unidad_id, cicloIdOverride, perfil?.id])
+  }, [unidadId, perfil?.unidad_id, cicloIdOverride, perfil?.id])
 
   const guardarEvaluacionActividad = async () => {
     if (!selectedPropuesta) return
@@ -271,7 +273,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
       await cycleService.updateProposalEvaluation(selectedPropuesta.id, evalActividadText)
       
       // 2. Buscar si hay una bitácora para esta actividad y agregar comentario
-      const bitacora = await cycleService.getLatestBitacoraWithTitle(perfil.unidad_id ?? null, selectedPropuesta.titulo)
+      const bitacora = await cycleService.getLatestBitacoraWithTitle(cicloActivo?.unidad_id ?? targetUnidadId ?? null, selectedPropuesta.titulo)
 
       if (bitacora) {
         const nuevaHistoria = `${bitacora.historia}\n\n--- EVALUACIÓN DE ACTIVIDAD ---\n${evalActividadText}`
@@ -649,17 +651,15 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
         /* VISTA CUANDO NO HAY CICLO ACTIVO O NO SE ENCONTRÓ EL HISTÓRICO */
         <div className="py-32 text-center border-4 border-dashed border-pclr13 dark:border-pdclr13 rounded-[2rem] space-y-6 animate-in zoom-in duration-700">
           <span className="text-8xl block opacity-40">
-            {!perfil.unidad_id && !cicloIdOverride ? '🚫' : cicloIdOverride ? '📜' : '🌑'}
+            {!targetUnidadId && !cicloIdOverride ? '🚫' : cicloIdOverride ? '📜' : '🌑'}
           </span>
           <div className="space-y-2 opacity-40">
             <h2 className="text-3xl font-black font-display uppercase tracking-widest">
-              {!perfil.unidad_id && !cicloIdOverride 
-                ? 'No tienes unidad asignada' 
+              {!targetUnidadId && !cicloIdOverride ? 'No tienes unidad asignada' 
                 : cicloIdOverride ? 'Ciclo no encontrado' : 'No hay un Ciclo de Programa activo'}
             </h2>
             <p className="font-body text-xl max-w-lg mx-auto">
-              {!perfil.unidad_id && !cicloIdOverride
-                ? 'Para visualizar o gestionar un ciclo de programa, debes tener una unidad asignada en tu perfil.'
+              {!targetUnidadId && !cicloIdOverride ? 'Para visualizar o gestionar un ciclo de programa, debes tener una unidad asignada en tu perfil.'
                 : cicloIdOverride 
                   ? 'El ciclo que buscas no existe o no tienes permisos para visualizarlo.' 
                   : isDirectivo 
@@ -667,7 +667,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
                     : 'Tu equipo de dirigentes iniciará pronto un nuevo ciclo de aventuras.'}
             </p>
           </div>
-          {canManage && !readOnlyOverride && perfil.unidad_id && (
+          {canManage && !readOnlyOverride && targetUnidadId && (
             <button 
               onClick={() => setIsModCicloOpen(true)}
               className="px-10 py-5 bg-pclr6 text-pclr12 font-black uppercase rounded-2xl shadow-2xl hover:scale-110 active:scale-95 transition-all tracking-[0.2em] text-sm"
@@ -683,6 +683,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
         isOpen={isModCicloOpen}
         onClose={() => setIsModCicloOpen(false)}
         perfil={perfil}
+        unidadId={targetUnidadId}
         onSuccess={fetchCiclo}
       />
 
@@ -837,6 +838,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, cicloIdOverride, readO
         isOpen={isModBitacoraOpen}
         onClose={() => { setIsModBitacoraOpen(false); setBitacoraPreData(null); }}
         perfil={perfil}
+        unidadId={cicloActivo?.unidad_id ?? targetUnidadId}
         onSuccess={() => { setIsModBitacoraOpen(false); setBitacoraPreData(null); }}
         defaultData={bitacoraPreData || undefined}
       />

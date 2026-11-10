@@ -43,7 +43,7 @@ export default function DashUnidad({
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-pclr13 dark:border-pdclr13 pb-6 gap-4 text-[1em]">
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold font-display uppercase text-pclr4 dark:text-pdclr4">Nómina {perfil?.unidades?.nombre}</h2>
+          <h2 className="text-2xl font-bold font-display uppercase text-pclr4 dark:text-pdclr4">Nómina {perfil?.unidades?.nombre || 'de Unidad'}</h2>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-[0.8em] text-pclr5 dark:text-pdclr5 uppercase font-bold tracking-wider">Total: {miembros.length} Miembros ({miembros.filter(m => m.estado === 'activo').length} activos)</p>
             {isDirectivo(perfil) && (
@@ -88,7 +88,14 @@ export default function DashUnidad({
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+      {sorted.length === 0 ? (
+        <div className="py-12 text-center border-2 border-dashed border-pclr13 dark:border-pdclr13 rounded-2xl opacity-60">
+          <p className="text-[0.9em] font-bold text-pclr7 dark:text-pdclr7 uppercase tracking-wider">
+            {perfil?.unidad_id ? 'No hay miembros registrados en esta unidad.' : 'No tienes una unidad asignada.'}
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
         {sorted.map(m => {
           const yaFirmo = idsFirmados.has(m.id)
           const authRecord = authsDeActividad.find(a => a.perfil_id === m.id)
@@ -158,6 +165,7 @@ export default function DashUnidad({
           )
         })}
       </div>
+      )}
     </div>
   )
 }

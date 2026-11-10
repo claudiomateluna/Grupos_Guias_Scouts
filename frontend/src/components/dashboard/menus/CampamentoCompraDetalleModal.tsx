@@ -105,7 +105,7 @@ export const CampamentoCompraDetalleModal: React.FC<Props> = ({
                 onClick={() => handleModalidadChange('presencial')}
                 className={`p-3 rounded-xl border text-left transition flex items-center gap-3 ${
                   modalidad === 'presencial'
-                    ? 'border-[#cb3327] bg-rose-50/50 dark:bg-rose-950/20 text-[#cb3327] dark:text-rose-300 shadow-2xs'
+                    ? 'border-[#001558] bg-rose-50/50 dark:bg-rose-950/20 text-[#001558] dark:text-rose-300 shadow-2xs'
                     : 'border-pclr13 dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-pclr2 dark:bg-pdclr2'
                 }`}
               >
@@ -163,7 +163,7 @@ export const CampamentoCompraDetalleModal: React.FC<Props> = ({
                   }
                 }}
                 placeholder="https://www.lider.cl/... o https://acuenta.cl/..."
-                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.9em] focus:border-pclr8 dark:focus:border-pdclr8 focus:ring-1 focus:ring-[#cb3327] outline-hidden"
+                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.9em] focus:border-pclr8 dark:focus:border-pdclr8 focus:ring-1 focus:ring-[#001558] outline-hidden"
               />
               {url && (
                 <button
@@ -249,7 +249,7 @@ export const CampamentoCompraDetalleModal: React.FC<Props> = ({
               </div>
               <div>
                 <span className="text-pclr7 dark:text-pdclr7 block">Total Estimado</span>
-                <span className="font-bold text-[#cb3327]">
+                <span className="font-bold text-[#001558]">
                   ${(item.envases_a_comprar * precio).toLocaleString('es-CL')}
                 </span>
               </div>
@@ -279,7 +279,7 @@ export const CampamentoCompraDetalleModal: React.FC<Props> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
+              className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
             >
               Guardar Cambios
             </button>

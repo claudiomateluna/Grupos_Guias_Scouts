@@ -222,7 +222,7 @@ export const CampamentoListaCompras: React.FC<Props> = ({
                 </div>
                 <div className="text-right">
                   <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 block">Subtotal</span>
-                  <span className="font-bold text-[1em] text-[#cb3327]">
+                  <span className="font-bold text-[1em] text-[#001558]">
                     ${subtotalGrupo.toLocaleString('es-CL')}
                   </span>
                 </div>
@@ -317,7 +317,7 @@ export const CampamentoListaCompras: React.FC<Props> = ({
                               <select
                                 value={it.proveedor}
                                 onChange={e => onUpdateProveedorItem(it.ingrediente_nombre, e.target.value)}
-                                className="px-2 py-0.5 rounded border border-pclr13 dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.8em] font-medium outline-hidden hover:border-[#cb3327] cursor-pointer"
+                                className="px-2 py-0.5 rounded border border-pclr13 dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.8em] font-medium outline-hidden hover:border-[#001558] cursor-pointer"
                                 title="Cambiar proveedor asignado a este producto"
                               >
                                 {proveedoresDisponibles.map(prov => (
@@ -385,7 +385,7 @@ export const CampamentoListaCompras: React.FC<Props> = ({
                                   const val = Math.max(0, parseInt(e.target.value, 10) || 0)
                                   onUpdatePrecioItem?.(it.ingrediente_nombre, val)
                                 }}
-                                className="w-24 pl-5 pr-2 py-0.5 text-right font-bold text-[0.85em] border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 focus:border-pclr8 dark:focus:border-pdclr8 focus:ring-1 focus:ring-[#cb3327] outline-hidden shadow-2xs"
+                                className="w-24 pl-5 pr-2 py-0.5 text-right font-bold text-[0.85em] border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 focus:border-pclr8 dark:focus:border-pdclr8 focus:ring-1 focus:ring-[#001558] outline-hidden shadow-2xs"
                                 title="Editar precio del envase cotizado en mercado local"
                               />
                             </div>
@@ -393,7 +393,7 @@ export const CampamentoListaCompras: React.FC<Props> = ({
 
                           <div className="flex items-center sm:justify-end gap-1.5">
                             <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">Total:</span>
-                            <span className="font-bold text-[1.05em] text-[#cb3327]">
+                            <span className="font-bold text-[1.05em] text-[#001558]">
                               ${it.costo_total.toLocaleString('es-CL')}
                             </span>
                           </div>

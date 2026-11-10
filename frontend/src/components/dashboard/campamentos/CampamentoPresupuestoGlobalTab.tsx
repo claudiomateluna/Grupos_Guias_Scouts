@@ -53,7 +53,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
           <span className="text-[0.8em] uppercase font-semibold text-pclr7 dark:text-pdclr7 tracking-wider">
             Presupuesto Gran Total
           </span>
-          <p className="text-[1.8em] font-black text-[#cb3327] tracking-tight">
+          <p className="text-[1.8em] font-black text-[#001558] tracking-tight">
             ${resultado.granTotal.toLocaleString('es-CL')}
           </p>
           <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 block">
@@ -205,7 +205,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
               type="checkbox"
               checked={campamento.eximir_jefatura}
               onChange={e => onUpdateCampamento({ eximir_jefatura: e.target.checked })}
-              className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#cb3327] focus:ring-[#cb3327]"
+              className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
             />
             <div>
               <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
@@ -222,7 +222,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
               type="checkbox"
               checked={campamento.eximir_apoderados}
               onChange={e => onUpdateCampamento({ eximir_apoderados: e.target.checked })}
-              className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#cb3327] focus:ring-[#cb3327]"
+              className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
             />
             <div>
               <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
@@ -369,7 +369,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
               />
               <button
                 type="submit"
-                className="col-span-2 bg-[#cb3327] hover:bg-[#b02920] text-white rounded-lg text-[0.8em] font-bold"
+                className="col-span-2 bg-[#001558] hover:bg-[#b02920] text-white rounded-lg text-[0.8em] font-bold"
               >
                 +
               </button>

@@ -194,18 +194,19 @@ const SidebarDrawer = ({ isOpen, onClose }: SidebarDrawerProps) => {
         // truly empty DB — a DB with rows but nothing visible to this rol must
         // render an empty menu, never the hardcoded tree.
         const result = await getMenuItems(session?.access_token ?? null);
-        // Fetch unidades (lectura pública, rápido, solo 5 filas)
+        // Fetch unidades (lectura pública)
         const { data: unidades } = await supabase
           .from('unidades')
-          .select('id, nombre, nombre_unidad')
+          .select('id, nombre, nombre_unidad, rama, slug, logo_unidad_url, logo_rama_url, activa')
           .order('id');
-        const unidadesMap = buildUnitNameMap((unidades || []) as UnitNameRow[]);
+        const unitRows = (unidades || []) as UnitNameRow[];
+        const unidadesMap = buildUnitNameMap(unitRows);
 
         let menuTree: MenuItemNode[];
         if (result.items.length > 0) {
-          menuTree = enhanceMenuTitles(result.items, unidadesMap);
+          menuTree = enhanceMenuTitles(result.items, unidadesMap, unitRows);
         } else if (result.dbEmpty) {
-          menuTree = enhanceMenuTitles(HARDCODED_MENU_TREE, unidadesMap);
+          menuTree = enhanceMenuTitles(HARDCODED_MENU_TREE, unidadesMap, unitRows);
         } else {
           menuTree = [];
         }

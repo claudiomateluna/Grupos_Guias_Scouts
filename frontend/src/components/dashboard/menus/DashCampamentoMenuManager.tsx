@@ -555,7 +555,7 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
             onClick={() => setActiveTab('cronograma')}
             className={`pb-1 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 ${
               activeTab === 'cronograma'
-                ? 'border-[#cb3327] text-[#cb3327]'
+                ? 'border-[#001558] text-[#001558]'
                 : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
             }`}
           >
@@ -565,7 +565,7 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
             onClick={() => setActiveTab('compras')}
             className={`pb-1 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 ${
               activeTab === 'compras'
-                ? 'border-[#cb3327] text-[#cb3327]'
+                ? 'border-[#001558] text-[#001558]'
                 : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
             }`}
           >
@@ -575,7 +575,7 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
             onClick={() => setActiveTab('presupuesto')}
             className={`pb-1 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 ${
               activeTab === 'presupuesto'
-                ? 'border-[#cb3327] text-[#cb3327]'
+                ? 'border-[#001558] text-[#001558]'
                 : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
             }`}
           >

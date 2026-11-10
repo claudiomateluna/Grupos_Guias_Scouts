@@ -76,7 +76,7 @@ const HEX6 = /^#([0-9a-fA-F]{6})$/;
 
 /**
  * Converts a #RRGGBB hex + opacity (0-100) to a CSS color string.
- * - opacity undefined or 100 → plain hex (e.g. "#cb3327")
+ * - opacity undefined or 100 → plain hex (e.g. "#001558")
  * - 0 < opacity < 100 → rgba(r, g, b, opacity/100)
  * - opacity 0 → fully transparent rgba (r, g, b, 0)
  * - missing hex → fallback hex string
@@ -133,9 +133,9 @@ export function buildHeroGradient(config: HeroColorConfig, isDark: boolean): str
         heroHexToCSS(config.hedclr3, config.hedclr3_opacity, '#121212'),
       ]
     : [
-        heroHexToCSS(config.heclr1, config.heclr1_opacity, '#cb3327'),
-        heroHexToCSS(config.heclr2, config.heclr2_opacity, '#cb3327'),
-        heroHexToCSS(config.heclr3, config.heclr3_opacity, '#cb3327'),
+        heroHexToCSS(config.heclr1, config.heclr1_opacity, '#001558'),
+        heroHexToCSS(config.heclr2, config.heclr2_opacity, '#001558'),
+        heroHexToCSS(config.heclr3, config.heclr3_opacity, '#001558'),
       ];
 
   return `linear-gradient(to bottom, ${c1}, ${c2}, ${c3})`;

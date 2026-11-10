@@ -34,8 +34,8 @@ describe('PWA manifest colors derive from the theme palette', () => {
   it('keeps the PWA name, display and icons from config.pwa', async () => {
     const result = await manifest();
 
-    expect(result.name).toBe('Guías y Scouts Nua Mana');
-    expect(result.short_name).toBe('Nua Mana');
+    expect(result.name).toBe('Guías y Scouts');
+    expect(result.short_name).toBe('Guías y Scouts');
     expect(result.display).toBe('standalone');
     expect(result.start_url).toBe('/');
     expect(result.icons?.map((i) => i.src)).toEqual(['/icon-192x192.png', '/icon-512x512.png', '/icon-1024x1024.png']);

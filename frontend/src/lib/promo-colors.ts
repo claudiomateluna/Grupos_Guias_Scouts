@@ -194,7 +194,7 @@ export function promoNumberColor(config: PromoColorsConfig, isDark: boolean): st
     config.cbclr6, config.cbclr6_opacity,
     config.cbdclr6, config.cbdclr6_opacity,
     isDark,
-    isDark ? '#ef4b3a' : '#cb3327',
+    isDark ? '#ef4b3a' : '#001558',
   );
 }
 

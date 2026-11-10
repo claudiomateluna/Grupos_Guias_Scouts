@@ -90,11 +90,10 @@ export async function getMenuItems(accessToken: string | null): Promise<GetMenuI
   );
   const menuTree = buildTree(visibleItems);
 
-  // Enriquecer los títulos de las unidades con unidades.nombre_unidad
-  // (fuente única de verdad). Lectura pública y de solo 5 filas.
+  // Enriquecer los títulos y la lista dinámica de unidades
   const { data: unidades, error: unidadesError } = await supabase
     .from('unidades')
-    .select('id, nombre, nombre_unidad')
+    .select('id, nombre, nombre_unidad, rama, slug, logo_unidad_url, logo_rama_url, activa')
     .order('id');
 
   if (unidadesError) {
@@ -102,6 +101,7 @@ export async function getMenuItems(accessToken: string | null): Promise<GetMenuI
     return { items: menuTree, dbEmpty };
   }
 
-  const unidadesMap = buildUnitNameMap((unidades || []) as UnitNameRow[]);
-  return { items: enhanceMenuTitles(menuTree, unidadesMap), dbEmpty };
+  const unitRows = (unidades || []) as UnitNameRow[];
+  const unidadesMap = buildUnitNameMap(unitRows);
+  return { items: enhanceMenuTitles(menuTree, unidadesMap, unitRows), dbEmpty };
 }

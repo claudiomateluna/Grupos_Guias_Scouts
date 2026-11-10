@@ -28,7 +28,7 @@ async function loadCategorias(): Promise<Map<number, CategoriaRow>> {
 
 function articleUrl(chain: CategoriaRow[], articleSlug: string): string {
   const segments = [...chain.map((c) => c.slug), articleSlug].join('/');
-  return `https://nuamana.cl/blog/${segments}`;
+  return `https://migrupoguiascout.cl/blog/${segments}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -57,16 +57,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (matchedCategory) {
     const chain = categoryChain(matchedCategory.id, byId);
     const categoryTitle = chain.map((c) => c.nombre).join(' - ');
-    const canonicalUrl = `https://nuamana.cl/blog/${slug.join('/')}`;
+    const canonicalUrl = `https://migrupoguiascout.cl/blog/${slug.join('/')}`;
 
     return {
-      title: `${categoryTitle} | Blog Nua Mana`,
-      description: `Explora todas las publicaciones, recursos y actividades de la categoría ${matchedCategory.nombre} en el Grupo Guía y Scout Nua Mana.`,
+      title: categoryTitle,
+      description: `Explora todas las publicaciones, recursos y actividades de la categoría ${matchedCategory.nombre} .`,
       alternates: {
         canonical: canonicalUrl,
       },
       openGraph: {
-        title: `${categoryTitle} | Blog Nua Mana`,
+        title: categoryTitle,
         description: `Explora todas las publicaciones y recursos de ${matchedCategory.nombre}.`,
         url: canonicalUrl,
         type: 'website',
@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .single();
 
   if (!articulo) {
-    return { title: 'Artículo no encontrado | Nua Mana' };
+    return { title: 'Artículo no encontrado' };
   }
 
   // Canonical comes from the DB hierarchy — never from untrusted URL segments
@@ -98,10 +98,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const chain = deepestChain(chains);
   const canonicalUrl = chain.length
     ? articleUrl(chain, articleSlug)
-    : `https://nuamana.cl/blog/${slug.join('/')}`;
+    : `https://migrupoguiascout.cl/blog/${slug.join('/')}`;
 
   return {
-    title: `${articulo.titulo} | Nua Mana`,
+    title: articulo.titulo,
     description: articulo.extracto || '',
     alternates: {
       canonical: canonicalUrl,
@@ -186,7 +186,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
   const chain = deepestChain(chains);
   const canonicalUrl = chain.length
     ? articleUrl(chain, articleSlug)
-    : `https://nuamana.cl/blog/${slug.join('/')}`;
+    : `https://migrupoguiascout.cl/blog/${slug.join('/')}`;
 
   // JSON-LD is cosmetic: any failure must degrade to "no JSON-LD", never to a 500.
   let articleJsonLd: Record<string, unknown> | null = null;
@@ -217,13 +217,13 @@ export default async function BlogArticlePage({ params }: PageProps) {
 
   // Breadcrumb mirrors the DB hierarchy — names and URLs always consistent
   const breadcrumbItems: Array<Record<string, unknown>> = [
-    { '@type': 'ListItem', 'position': 1, 'name': 'Inicio', 'item': 'https://nuamana.cl' },
-    { '@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': 'https://nuamana.cl/blog' },
+    { '@type': 'ListItem', 'position': 1, 'name': 'Inicio', 'item': 'https://migrupoguiascout.cl' },
+    { '@type': 'ListItem', 'position': 2, 'name': 'Blog', 'item': 'https://migrupoguiascout.cl/blog' },
     ...chain.map((cat, i) => ({
       '@type': 'ListItem',
       'position': 3 + i,
       'name': cat.nombre,
-      'item': `https://nuamana.cl/blog/${chain.slice(0, i + 1).map((c) => c.slug).join('/')}`,
+      'item': `https://migrupoguiascout.cl/blog/${chain.slice(0, i + 1).map((c) => c.slug).join('/')}`,
     })),
     {
       '@type': 'ListItem',

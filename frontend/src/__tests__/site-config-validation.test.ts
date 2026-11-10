@@ -59,23 +59,18 @@ const VALID_HERO_COLORS = {
 };
 
 describe('themeColorsSchema', () => {
-  it('accepts all 160 fields (80 hex + 80 opacity) and the parsed result has 160 keys', () => {
+  it('accepts all 64 fields (32 hex + 32 opacity) and the parsed result has 64 keys', () => {
     const parsed = themeColorsSchema.parse(VALID);
-    expect(parsed.clr4).toBe('#cb3327');
+    expect(parsed.clr4).toBe('#001558');
     expect(parsed.dclr5).toBe('#ffcf33');
     expect(parsed.tclr3).toBe('#2c3e50');
-    expect(parsed.hclr13).toBe('#cb3327');
-    expect(parsed.hdclr13).toBe('#ef4b3a');
     expect(parsed.clr9).toBe('#FFFFFF');
-    expect(parsed.clr10).toBe('#cb3327');
-    expect(parsed.mclr9).toBe('#1d1d1d');
-    expect(parsed.mdclr9).toBe('#ffcf33');
+    expect(parsed.clr10).toBe('#001558');
     expect(parsed.clr5_opacity).toBe(100);
     expect(parsed.dclr8_opacity).toBe(100);
     expect(parsed.clr9_opacity).toBe(100);
-    expect(parsed.hclr13_opacity).toBe(100);
-    expect(parsed.hdclr13_opacity).toBe(100);
-    expect(Object.keys(parsed)).toHaveLength(160);
+    expect(parsed.tdclr6_opacity).toBe(100);
+    expect(Object.keys(parsed)).toHaveLength(64);
   });
 
   it('rejects a named color like "red" with Formato: #RRGGBB', () => {
@@ -97,7 +92,7 @@ describe('themeColorsSchema', () => {
   });
 
   it('accepts lowercase hex equally', () => {
-    const lower = { ...VALID, clr4: '#cb3327', dclr1: '#121212' };
+    const lower = { ...VALID, clr4: '#001558', dclr1: '#121212' };
     expect(themeColorsSchema.safeParse(lower).success).toBe(true);
   });
 
@@ -137,9 +132,9 @@ describe('themeColorsSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('validates all 76 opacity fields — mdclr9_opacity also accepts 50', () => {
-    const parsed = themeColorsSchema.parse({ ...VALID, mdclr9_opacity: 50 });
-    expect(parsed.mdclr9_opacity).toBe(50);
+  it('validates all 32 opacity fields — tdclr6_opacity also accepts 50', () => {
+    const parsed = themeColorsSchema.parse({ ...VALID, tdclr6_opacity: 50 });
+    expect(parsed.tdclr6_opacity).toBe(50);
   });
 });
 
@@ -211,7 +206,7 @@ describe('schemaResolver theme_colors', () => {
 describe('heroColorsSchema', () => {
   it('accepts all 52 fields (26 hex + 26 opacity) and the parsed result has 52 keys', () => {
     const parsed = heroColorsSchema.parse(VALID_HERO_COLORS);
-    expect(parsed.heclr1).toBe('#cb3327');
+    expect(parsed.heclr1).toBe('#001558');
     expect(parsed.hedclr1).toBe('#121212');
     expect(parsed.heclr13).toBe('#f9a8d4');
     expect(parsed.hedclr13).toBe('#f9a8d4');
@@ -327,7 +322,7 @@ const VALID_PROMO_COLORS = {
   cbclr3: '#cbd5e0', cbdclr3: '#4a5568', cbclr3_opacity: 100, cbdclr3_opacity: 100,
   cbclr4: '#2c3e50', cbdclr4: '#f7fafc', cbclr4_opacity: 100, cbdclr4_opacity: 100,
   cbclr5: '#4a5568', cbdclr5: '#e2e8f0', cbclr5_opacity: 100, cbdclr5_opacity: 100,
-  cbclr6: '#cb3327', cbdclr6: '#ef4b3a', cbclr6_opacity: 100, cbdclr6_opacity: 100,
+  cbclr6: '#001558', cbdclr6: '#ef4b3a', cbclr6_opacity: 100, cbdclr6_opacity: 100,
   cbclr7: '#2c3e50', cbdclr7: '#33506f', cbclr7_opacity: 100, cbdclr7_opacity: 100,
   cbclr8: '#e9ecef', cbdclr8: '#3c3c3c', cbclr8_opacity: 100, cbdclr8_opacity: 100,
   cbclr9: '#FFFFFF', cbdclr9: '#121212', cbclr9_opacity: 100, cbdclr9_opacity: 100,
@@ -338,7 +333,7 @@ describe('promoColorsSchema', () => {
     const parsed = promoColorsSchema.parse(VALID_PROMO_COLORS);
     expect(parsed.cbclr1).toBe('#edf2f7');
     expect(parsed.cbdclr1).toBe('#1a202c');
-    expect(parsed.cbclr6).toBe('#cb3327');
+    expect(parsed.cbclr6).toBe('#001558');
     expect(parsed.cbdclr6).toBe('#ef4b3a');
     expect(parsed.cbclr8).toBe('#e9ecef');
     expect(parsed.cbdclr8).toBe('#3c3c3c');
@@ -376,10 +371,10 @@ const VALID_SLIDESHOW_COLORS = {
   bsclr1: '#e9ecef', bsdclr1: '#121212', bsclr1_opacity: 100, bsdclr1_opacity: 100,
   bsclr2: '#b0b0b0', bsdclr2: '#b0b0b0', bsclr2_opacity: 100, bsdclr2_opacity: 100,
   bsclr3: '#95a5a6', bsdclr3: '#95a5a6', bsclr3_opacity: 100, bsdclr3_opacity: 100,
-  bsclr4: '#cb3327', bsdclr4: '#cb3327', bsclr4_opacity: 100, bsdclr4_opacity: 100,
+  bsclr4: '#001558', bsdclr4: '#001558', bsclr4_opacity: 100, bsdclr4_opacity: 100,
   bsclr5: '#1d1d1d', bsdclr5: '#121212', bsclr5_opacity: 100, bsdclr5_opacity: 100,
   bsclr6: '#1d1d1d', bsdclr6: '#121212', bsclr6_opacity: 20, bsdclr6_opacity: 20,
-  bsclr7: '#cb3327', bsdclr7: '#ef4b3a', bsclr7_opacity: 100, bsdclr7_opacity: 100,
+  bsclr7: '#001558', bsdclr7: '#ef4b3a', bsclr7_opacity: 100, bsdclr7_opacity: 100,
   bsclr8: '#FFFFFF', bsdclr8: '#FFFFFF', bsclr8_opacity: 100, bsdclr8_opacity: 100,
   bsclr9: '#e9ecef', bsdclr9: '#3c3c3c', bsclr9_opacity: 100, bsdclr9_opacity: 100,
 };
@@ -389,10 +384,10 @@ describe('slideshowColorsSchema', () => {
     const parsed = slideshowColorsSchema.parse(VALID_SLIDESHOW_COLORS);
     expect(parsed.bsclr1).toBe('#e9ecef');
     expect(parsed.bsdclr1).toBe('#121212');
-    expect(parsed.bsclr4).toBe('#cb3327');
+    expect(parsed.bsclr4).toBe('#001558');
     expect(parsed.bsclr6).toBe('#1d1d1d');
     expect(parsed.bsdclr6).toBe('#121212');
-    expect(parsed.bsclr7).toBe('#cb3327');
+    expect(parsed.bsclr7).toBe('#001558');
     expect(parsed.bsdclr7).toBe('#ef4b3a');
     expect(parsed.bsclr8).toBe('#FFFFFF');
     expect(parsed.bsdclr9).toBe('#3c3c3c');
@@ -427,12 +422,12 @@ describe('slideshowColorsSchema', () => {
 
 const VALID_TESTIMONIALS_COLORS = {
   tsclr1: '#e9ecef', tsdclr1: '#3c3c3c', tsclr1_opacity: 100, tsdclr1_opacity: 100,
-  tsclr2: '#cb3327', tsdclr2: '#ef4b3a', tsclr2_opacity: 100, tsdclr2_opacity: 100,
+  tsclr2: '#001558', tsdclr2: '#ef4b3a', tsclr2_opacity: 100, tsdclr2_opacity: 100,
   tsclr3: '#1d1d1d', tsdclr3: '#b0b0b0', tsclr3_opacity: 100, tsdclr3_opacity: 100,
   tsclr4: '#FFFFFF', tsdclr4: '#121212', tsclr4_opacity: 100, tsdclr4_opacity: 100,
   tsclr5: '#1d1d1d', tsdclr5: '#b0b0b0', tsclr5_opacity: 100, tsdclr5_opacity: 100,
   tsclr6: '#95a5a6', tsdclr6: '#8a8a8a', tsclr6_opacity: 100, tsdclr6_opacity: 100,
-  tsclr7: '#cb3327', tsdclr7: '#ef4b3a', tsclr7_opacity: 100, tsdclr7_opacity: 100,
+  tsclr7: '#001558', tsdclr7: '#ef4b3a', tsclr7_opacity: 100, tsdclr7_opacity: 100,
   tsclr8: '#e9ecef', tsdclr8: '#3c3c3c', tsclr8_opacity: 100, tsdclr8_opacity: 100,
 };
 
@@ -441,11 +436,11 @@ describe('testimonialsColorsSchema', () => {
     const parsed = testimonialsColorsSchema.parse(VALID_TESTIMONIALS_COLORS);
     expect(parsed.tsclr1).toBe('#e9ecef');
     expect(parsed.tsdclr1).toBe('#3c3c3c');
-    expect(parsed.tsclr2).toBe('#cb3327');
+    expect(parsed.tsclr2).toBe('#001558');
     expect(parsed.tsdclr2).toBe('#ef4b3a');
     expect(parsed.tsclr4).toBe('#FFFFFF');
     expect(parsed.tsdclr4).toBe('#121212');
-    expect(parsed.tsclr7).toBe('#cb3327');
+    expect(parsed.tsclr7).toBe('#001558');
     expect(parsed.tsdclr8).toBe('#3c3c3c');
     expect(parsed.tsclr1_opacity).toBe(100);
     expect(parsed.tsdclr8_opacity).toBe(100);
@@ -477,14 +472,14 @@ describe('testimonialsColorsSchema', () => {
 
 const VALID_VISIT_COLORS = {
   vsclr1: '#FFFFFF', vsdclr1: '#121212', vsclr1_opacity: 100, vsdclr1_opacity: 100,
-  vsclr2: '#cb3327', vsdclr2: '#ef4b3a', vsclr2_opacity: 100, vsdclr2_opacity: 100,
+  vsclr2: '#001558', vsdclr2: '#ef4b3a', vsclr2_opacity: 100, vsdclr2_opacity: 100,
   vsclr3: '#FFFFFF', vsdclr3: '#1e1e1e', vsclr3_opacity: 100, vsdclr3_opacity: 100,
   vsclr4: '#f8f9fa', vsdclr4: '#26262b', vsclr4_opacity: 100, vsdclr4_opacity: 100,
   vsclr5: '#33a345', vsdclr5: '#33a345', vsclr5_opacity: 100, vsdclr5_opacity: 100,
   vsclr6: '#333333', vsdclr6: '#b0b0b0', vsclr6_opacity: 100, vsdclr6_opacity: 100,
   vsclr7: '#FFFFFF', vsdclr7: '#121212', vsclr7_opacity: 100, vsdclr7_opacity: 100,
   vsclr8: '#e9ecef', vsdclr8: '#3c3c3c', vsclr8_opacity: 100, vsdclr8_opacity: 100,
-  vsclr9: '#ffc41d', vsdclr9: '#ffcf33', vsclr9_opacity: 100, vsdclr9_opacity: 100,
+  vsclr9: '#FEB135', vsdclr9: '#ffcf33', vsclr9_opacity: 100, vsdclr9_opacity: 100,
 };
 
 describe('visitColorsSchema', () => {
@@ -492,7 +487,7 @@ describe('visitColorsSchema', () => {
     const parsed = visitColorsSchema.parse(VALID_VISIT_COLORS);
     expect(parsed.vsclr1).toBe('#FFFFFF');
     expect(parsed.vsdclr1).toBe('#121212');
-    expect(parsed.vsclr2).toBe('#cb3327');
+    expect(parsed.vsclr2).toBe('#001558');
     expect(parsed.vsdclr2).toBe('#ef4b3a');
     expect(parsed.vsclr5).toBe('#33a345');
     expect(parsed.vsdclr5).toBe('#33a345');
@@ -528,13 +523,13 @@ describe('visitColorsSchema', () => {
 
 const VALID_FAQ_COLORS = {
   fclr1: '#e9ecef', fdclr1: '#3c3c3c', fclr1_opacity: 100, fdclr1_opacity: 100,
-  fclr2: '#cb3327', fdclr2: '#ef4b3a', fclr2_opacity: 100, fdclr2_opacity: 100,
+  fclr2: '#001558', fdclr2: '#ef4b3a', fclr2_opacity: 100, fdclr2_opacity: 100,
   fclr3: '#95a5a6', fdclr3: '#8a8a8a', fclr3_opacity: 100, fdclr3_opacity: 100,
   fclr4: '#FFFFFF', fdclr4: '#121212', fclr4_opacity: 100, fdclr4_opacity: 100,
-  fclr5: '#cb3327', fdclr5: '#ef4b3a', fclr5_opacity: 100, fdclr5_opacity: 100,
+  fclr5: '#001558', fdclr5: '#ef4b3a', fclr5_opacity: 100, fdclr5_opacity: 100,
   fclr6: '#1d1d1d', fdclr6: '#b0b0b0', fclr6_opacity: 100, fdclr6_opacity: 100,
   fclr7: '#e9ecef', fdclr7: '#3c3c3c', fclr7_opacity: 100, fdclr7_opacity: 100,
-  fclr8: '#cb3327', fdclr8: '#ef4b3a', fclr8_opacity: 100, fdclr8_opacity: 100,
+  fclr8: '#001558', fdclr8: '#ef4b3a', fclr8_opacity: 100, fdclr8_opacity: 100,
 };
 
 describe('faqColorsSchema', () => {
@@ -542,11 +537,11 @@ describe('faqColorsSchema', () => {
     const parsed = faqColorsSchema.parse(VALID_FAQ_COLORS);
     expect(parsed.fclr1).toBe('#e9ecef');
     expect(parsed.fdclr1).toBe('#3c3c3c');
-    expect(parsed.fclr2).toBe('#cb3327');
+    expect(parsed.fclr2).toBe('#001558');
     expect(parsed.fdclr2).toBe('#ef4b3a');
     expect(parsed.fclr4).toBe('#FFFFFF');
     expect(parsed.fdclr4).toBe('#121212');
-    expect(parsed.fclr8).toBe('#cb3327');
+    expect(parsed.fclr8).toBe('#001558');
     expect(parsed.fdclr8).toBe('#ef4b3a');
     expect(parsed.fclr1_opacity).toBe(100);
     expect(parsed.fdclr8_opacity).toBe(100);
@@ -577,28 +572,28 @@ describe('faqColorsSchema', () => {
 // ---------------------------------------------------------------------------
 
 const VALID_SECONDARY_HEADER_COLORS = {
-  shclr1: '#cb3327', shdclr1: '#FFFFFF', shclr1_opacity: 100, shdclr1_opacity: 100,
-  shclr2: '#ffc41d', shdclr2: '#ffcf33', shclr2_opacity: 100, shdclr2_opacity: 100,
+  shclr1: '#001558', shdclr1: '#FFFFFF', shclr1_opacity: 100, shdclr1_opacity: 100,
+  shclr2: '#FEB135', shdclr2: '#ffcf33', shclr2_opacity: 100, shdclr2_opacity: 100,
   shclr3: '#95a5a6', shdclr3: '#8a8a8a', shclr3_opacity: 100, shdclr3_opacity: 100,
-  shclr4: '#cb3327', shdclr4: '#ef4b3a', shclr4_opacity: 100, shdclr4_opacity: 100,
+  shclr4: '#001558', shdclr4: '#ef4b3a', shclr4_opacity: 100, shdclr4_opacity: 100,
   shclr5: '#1d1d1d', shdclr5: '#ffcf33', shclr5_opacity: 100, shdclr5_opacity: 100,
   shclr6: '#f8f9fa', shdclr6: '#26262b', shclr6_opacity: 100, shdclr6_opacity: 100,
-  shclr7: '#cb3327', shdclr7: '#ffcf33', shclr7_opacity: 100, shdclr7_opacity: 100,
+  shclr7: '#001558', shdclr7: '#ffcf33', shclr7_opacity: 100, shdclr7_opacity: 100,
   shclr8: '#333333', shdclr8: '#b0b0b0', shclr8_opacity: 100, shdclr8_opacity: 100,
-  shclr9: '#cb3327', shdclr9: '#ef4b3a', shclr9_opacity: 100, shdclr9_opacity: 100,
+  shclr9: '#001558', shdclr9: '#ef4b3a', shclr9_opacity: 100, shdclr9_opacity: 100,
   shclr10: '#2c3e50', shdclr10: '#b0b0b0', shclr10_opacity: 100, shdclr10_opacity: 100,
-  shclr11: '#cb3327', shdclr11: '#ef4b3a', shclr11_opacity: 100, shdclr11_opacity: 100,
+  shclr11: '#001558', shdclr11: '#ef4b3a', shclr11_opacity: 100, shdclr11_opacity: 100,
   shclr12: '#2c3e50', shdclr12: '#33506f', shclr12_opacity: 100, shdclr12_opacity: 100,
-  shclr13: '#cb3327', shdclr13: '#ef4b3a', shclr13_opacity: 100, shdclr13_opacity: 100,
-  shclr14: '#cb3327', shdclr14: '#ef4b3a', shclr14_opacity: 100, shdclr14_opacity: 100,
+  shclr13: '#001558', shdclr13: '#ef4b3a', shclr13_opacity: 100, shdclr13_opacity: 100,
+  shclr14: '#001558', shdclr14: '#ef4b3a', shclr14_opacity: 100, shdclr14_opacity: 100,
 };
 
 describe('secondaryHeaderColorsSchema', () => {
   it('accepts all 56 fields (28 hex + 28 opacity) and the parsed result has 56 keys', () => {
     const parsed = secondaryHeaderColorsSchema.parse(VALID_SECONDARY_HEADER_COLORS);
-    expect(parsed.shclr1).toBe('#cb3327');
+    expect(parsed.shclr1).toBe('#001558');
     expect(parsed.shdclr1).toBe('#FFFFFF');
-    expect(parsed.shclr4).toBe('#cb3327');
+    expect(parsed.shclr4).toBe('#001558');
     expect(parsed.shdclr13).toBe('#ef4b3a');
     expect(parsed.shclr1_opacity).toBe(100);
     expect(parsed.shdclr13_opacity).toBe(100);

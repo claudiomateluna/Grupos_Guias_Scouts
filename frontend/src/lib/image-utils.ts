@@ -78,7 +78,7 @@ export async function processArticleImage(file: File, title: string, category: s
     // Capa 4: Título del Artículo (Mayúsculas, negrita, tamaño 20px, fuente Inika, relleno blanco, contorno rojo)
     ctx.font = 'bold 20px Inika, Georgia, serif';
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#cb3327'; // Rojo institucional
+    ctx.strokeStyle = '#001558'; // Rojo institucional
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
     ctx.textAlign = 'left';
@@ -127,10 +127,10 @@ export async function processArticleImage(file: File, title: string, category: s
       ctx.fillRect(bgX, bgY, bgW, bgH);
     }
 
-    // Texto de categoría en rojo #cb3327
-    ctx.shadowColor = '#cb3327';
+    // Texto de categoría en rojo #001558
+    ctx.shadowColor = '#001558';
     ctx.shadowBlur = 4;
-    ctx.fillStyle = '#cb3327';
+    ctx.fillStyle = '#001558';
     ctx.fillText(catText, 505, 35);
     ctx.restore();
 

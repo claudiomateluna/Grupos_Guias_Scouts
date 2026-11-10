@@ -83,7 +83,7 @@ export default function DashModResena({ isOpen, onClose, propuesta, perfil, onSu
 
       // 3. Capturar Color y Logo de la Unidad (Snapshot)
       const coloresObj = (unit.colores || {}) as Record<string, unknown>
-      const unitColor = String(coloresObj.primario || '#cb3327')
+      const unitColor = String(coloresObj.primario || '#001558')
       const unitLogo = String(unit.logo_unidad_url || '') || null
 
       const { error } = await supabase

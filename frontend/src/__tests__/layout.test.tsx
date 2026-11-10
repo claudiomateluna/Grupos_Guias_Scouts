@@ -114,7 +114,7 @@ describe('RootLayout SSR theme style injection', () => {
     expect(themeCss).not.toContain('--cbclr1');
     expect(promoCss).toContain(':root{');
     expect(promoCss).toContain('--cbclr1:#edf2f7');
-    expect(promoCss).toContain('--cbclr6:#cb3327');
+    expect(promoCss).toContain('--cbclr6:#001558');
     expect(promoCss).toContain('--cbdclr8:#3c3c3c');
     // Promo block must not leak theme vars
     expect(promoCss).not.toContain('--clr7');
@@ -145,7 +145,7 @@ describe('RootLayout SSR theme style injection', () => {
     // FAQ vars live in the sixth style
     expect(faqCss).toContain(':root{');
     expect(faqCss).toContain('--fclr1:#e9ecef');
-    expect(faqCss).toContain('--fclr2:#cb3327');
+    expect(faqCss).toContain('--fclr2:#001558');
     expect(faqCss).toContain('--fdclr8:#ef4b3a');
     // FAQ block must not leak theme, promo, slideshow, testimonials or visit vars
     expect(faqCss).not.toContain('--clr7');
@@ -155,8 +155,8 @@ describe('RootLayout SSR theme style injection', () => {
     expect(faqCss).not.toContain('--vsclr1');
     // SecondaryHeader vars live in the seventh style
     expect(secondaryHeaderCss).toContain(':root{');
-    expect(secondaryHeaderCss).toContain('--shclr1:#cb3327');
-    expect(secondaryHeaderCss).toContain('--shclr13:#cb3327');
+    expect(secondaryHeaderCss).toContain('--shclr1:#001558');
+    expect(secondaryHeaderCss).toContain('--shclr13:#001558');
     expect(secondaryHeaderCss).toContain('--shdclr1:#FFFFFF');
     expect(secondaryHeaderCss).toContain('--shdclr13:#ef4b3a');
     // SecondaryHeader block must not leak theme, promo, slideshow, testimonials, visit or FAQ vars
@@ -169,7 +169,7 @@ describe('RootLayout SSR theme style injection', () => {
     // Footer vars live in the eighth style
     expect(footerCss).toContain(':root{');
     expect(footerCss).toContain('--foclr1:#FFFFFF');
-    expect(footerCss).toContain('--foclr4:#cb3327');
+    expect(footerCss).toContain('--foclr4:#001558');
     expect(footerCss).toContain('--fodclr1:#121212');
     expect(footerCss).toContain('--fodclr4:#b0b0b0');
     // Footer block must not leak theme, promo, slideshow, testimonials, visit, FAQ or SecondaryHeader vars

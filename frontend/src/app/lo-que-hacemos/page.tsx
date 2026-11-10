@@ -9,7 +9,7 @@ import { readContentFile, getAllContentMetadata } from '@/lib/content-service';
 export async function generateMetadata(): Promise<Metadata> {
   const { metadata } = await readContentFile('lo-que-hacemos', 'lo-que-hacemos');
   return {
-    title: `${metadata.title} | Nua Mana`,
+    title: metadata.title,
     description: metadata.description,
     openGraph: {
       title: metadata.title || 'Lo que hacemos',
@@ -30,7 +30,7 @@ export default async function LoQueHacemosPage() {
       slug: item.slug,
       title: item.metadata.title || item.slug,
       description: item.metadata.description || '',
-      image: item.metadata.image || '/images/logos/logo-nuamana.webp'
+      image: item.metadata.image || '/agsch.svg'
     }));
 
   return (

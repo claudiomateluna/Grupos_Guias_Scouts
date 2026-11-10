@@ -16,7 +16,7 @@ export const POSTS_PER_PAGE = 9;
 // Accented values, matching exactly what the crear/editar forms write into
 // `metadata.unidades` / `metadata.areas` — and therefore what the DB stores.
 // Filtering with the unaccented spelling silently returned 0 rows.
-export const UNIDADES = ['manada', 'compañía', 'tropa', 'avanzada', 'clan'];
+export const UNIDADES = ['bandada', 'manada', 'compañía', 'tropa', 'avanzada', 'clan'];
 export const AREAS = ['corporalidad', 'creatividad', 'carácter', 'afectividad', 'sociabilidad', 'espiritualidad'];
 
 export interface BlogFilters {
@@ -122,7 +122,9 @@ export function buildListingQuery(client: SupabaseClient, filters: BlogFilters, 
     .order('created_at', { ascending: false })
     .order('id', { ascending: true });
 
-  if (filters.q) query = query.ilike('titulo', `%${filters.q}%`);
+  if (filters.q) {
+    query = query.or(`titulo.ilike.%${filters.q}%,extracto.ilike.%${filters.q}%`);
+  }
   if (filters.category !== 'todas') query = query.eq('articulo_categorias.categoria_id', parseInt(filters.category));
 
   if (filters.unidades) query = query.contains('metadata', { unidades: [filters.unidades] });

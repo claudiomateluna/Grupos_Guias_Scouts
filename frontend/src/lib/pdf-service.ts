@@ -627,7 +627,7 @@ export async function generateSpecialtyCertificate(perfil: PerfilData, especiali
       width: 752,
       height: 572,
       borderWidth: 5,
-      borderColor: rgb(0.79, 0.2, 0.15), // Rojo Nua Mana #cb3327
+      borderColor: rgb(0.79, 0.2, 0.15), // Rojo Nua Mana #001558
       color: rgb(0.98, 0.98, 0.98),
     });
 

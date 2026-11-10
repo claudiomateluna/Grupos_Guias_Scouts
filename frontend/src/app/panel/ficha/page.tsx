@@ -16,6 +16,7 @@ const DashModAutorizacionWizard = dynamic(() => import('@/components/dashboard/a
 const DashModAutorizacionVer = dynamic(() => import('@/components/dashboard/autorizacion/mod_autorizacion_ver'), { ssr: false })
 const DashModActividadCrear = dynamic(() => import('@/components/dashboard/unidad/mod_unidad_actividad_crear'), { ssr: false })
 const DashModVincularPupilo = dynamic(() => import('@/components/dashboard/unidad/mod_unidad_vincular_pupilo'), { ssr: false })
+const DashModSeguroWizard = dynamic(() => import('@/components/dashboard/seguro/mod_seguro_wizard'), { ssr: false })
 
 export default function FichaPage() {
   const router = useRouter()
@@ -44,6 +45,7 @@ export default function FichaPage() {
   
   const [isModActividadOpen, setIsModActividadOpen] = useState(false)
   const [isModVincularPupiloOpen, setIsModVincularPupiloOpen] = useState(false)
+  const [isModSeguroOpen, setIsModSeguroOpen] = useState(false)
   
   const [showPassModal, setShowPassModal] = useState(false)
   const [newPass, setNewPass] = useState('')
@@ -87,6 +89,7 @@ export default function FichaPage() {
     setIsModAutorizacionVerOpen(false)
     setIsModActividadOpen(false)
     setIsModVincularPupiloOpen(false)
+    setIsModSeguroOpen(false)
     setShowPassModal(false)
     setEditingPupilo(null)
     setViewingFicha(null)
@@ -127,6 +130,8 @@ export default function FichaPage() {
       handleSignOut()
     } else if (modal === 'vincular-pupilo') {
       setIsModVincularPupiloOpen(true)
+    } else if (modal === 'seguro-scout' && (directivo || isDirigenteOrGuiadora(perfil))) {
+      setIsModSeguroOpen(true)
     } else {
       // Close all modals when no modal query param
       setIsModPerfilOpen(false)
@@ -136,6 +141,7 @@ export default function FichaPage() {
       setIsModAutorizacionVerOpen(false)
       setIsModActividadOpen(false)
       setIsModVincularPupiloOpen(false)
+      setIsModSeguroOpen(false)
       setShowPassModal(false)
     }
   }, [modal, modalId, perfil, directivo, pupilos])
@@ -211,6 +217,15 @@ export default function FichaPage() {
             </button>
           </>
         )}
+        {(directivo || isDirigente) && !inactive && (
+          <button 
+            onClick={() => router.push('/panel/ficha?modal=seguro-scout')}
+            className="flex items-center justify-between gap-2 p-2 bg-[#cb3327] hover:bg-[#a6251c] text-white font-bold uppercase rounded-[1rem] shadow-xl active:scale-95 transition-all tracking-widest text-[0.9em] font-inika text-right leading-none cursor-pointer"
+          >
+            <span className="text-xl">🚑</span>
+            <span>Activar Seguro Scout</span>
+          </button>
+        )}
         <button onClick={() => router.push('/panel/ficha?modal=editar-perfil')} className="flex items-center justify-between gap-2 p-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-bold uppercase rounded-[1rem] shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest text-[0.9em] font-inika text-right leading-none">
           <div className="w-6 h-6 bg-current" style={{ WebkitMaskImage: 'url(/images/iconos/icono_actualizar_ficha.svg)', maskImage: 'url(/images/iconos/icono_actualizar_ficha.svg)', WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center' }}></div>
           Actualizar Datos
@@ -272,6 +287,13 @@ export default function FichaPage() {
         miembro={viewingFicha}
         perfil={perfil}
         autorizaciones={[]}
+      />
+
+      <DashModSeguroWizard
+        isOpen={isModSeguroOpen}
+        onClose={closeModal}
+        currentPerfil={perfil}
+        onSuccess={() => { closeModal() }}
       />
       
       {/* Modal de selección de destinatario de autorización (para apoderados) */}

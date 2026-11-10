@@ -1,11 +1,11 @@
 /**
  * Hardcoded Menu Fallback
- * Mirrors today's hardcoded sidebar (src/components/ui/menu.tsx) as pure data,
- * so an empty menu_items table renders exactly today's navigation.
+ * Mirrors the navigation sidebar as pure data,
+ * so an empty menu_items table renders the canonical navigation.
  *
  * `icono` values are either iconos.tsx export names (icon string names, e.g.
  * 'IconoInicio', 'IconoBlog', 'IconoUnidades') or `/images/...` paths (the
- * unit badges). ui/menu.tsx (PR4b) resolves names via ICON_MAP/SPECIAL_ICONS
+ * unit badges). ui/menu.tsx resolves names via ICON_MAP/SPECIAL_ICONS
  * and renders paths as <img>.
  */
 
@@ -55,10 +55,11 @@ export const HARDCODED_MENU_TREE: MenuItemNode[] = [
   ]),
   node('menu-blog', null, 'Blog', '/blog', 'IconoBlog', 4),
   node('menu-nuestras-unidades', null, 'Nuestras Unidades', null, 'IconoUnidades', 5, [
-    node('menu-unidades-manada', 'menu-nuestras-unidades', 'Manada (Ahi Niho Vænga)', '/unidad/manada', '/images/logos/iconos_lobatos.svg', 1),
-    node('menu-unidades-compania', 'menu-nuestras-unidades', 'Compañía (Põ Nui Vaikava)', '/unidad/compania', '/images/logos/iconos_guias.svg', 2),
-    node('menu-unidades-tropa', 'menu-nuestras-unidades', "Tropa (A'ata)", '/unidad/tropa', '/images/logos/iconos_scouts.svg', 3),
-    node('menu-unidades-avanzada', 'menu-nuestras-unidades', 'Avanzada (Rapahango)', '/unidad/avanzada', '/images/logos/iconos_pioneres.svg', 4),
-    node('menu-unidades-clan', 'menu-nuestras-unidades', 'Clan (Ahu Akivi)', '/unidad/clan', '/images/logos/iconos_caminantes.svg', 5),
+    node('menu-unidades-bandada', 'menu-nuestras-unidades', 'Bandada', '/unidad/bandada', '/images/logos/iconos_golondrinas.svg', 1),
+    node('menu-unidades-manada', 'menu-nuestras-unidades', 'Manada', '/unidad/manada', '/images/logos/iconos_lobatos.svg', 2),
+    node('menu-unidades-compania', 'menu-nuestras-unidades', 'Compañía', '/unidad/compania', '/images/logos/iconos_guias.svg', 3),
+    node('menu-unidades-tropa', 'menu-nuestras-unidades', 'Tropa', '/unidad/tropa', '/images/logos/iconos_scouts.svg', 4),
+    node('menu-unidades-avanzada', 'menu-nuestras-unidades', 'Avanzada', '/unidad/avanzada', '/images/logos/iconos_pioneres.svg', 5),
+    node('menu-unidades-clan', 'menu-nuestras-unidades', 'Clan', '/unidad/clan', '/images/logos/iconos_caminantes.svg', 6),
   ]),
 ];

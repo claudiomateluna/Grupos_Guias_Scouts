@@ -417,7 +417,7 @@ export const DashCampamentosHub: React.FC = () => {
 
               <button
                 onClick={abrirModalNuevoCampamento}
-                className="flex-1 sm:flex-initial px-4 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                className="flex-1 sm:flex-initial px-4 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
               >
                 <span>➕</span> Nuevo Campamento
               </button>
@@ -432,7 +432,7 @@ export const DashCampamentosHub: React.FC = () => {
               onClick={() => setActiveTab('presupuesto')}
               className={`pb-3 px-4 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'presupuesto'
-                  ? 'border-[#cb3327] text-[#cb3327]'
+                  ? 'border-[#001558] text-[#001558]'
                   : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
               }`}
             >
@@ -443,7 +443,7 @@ export const DashCampamentosHub: React.FC = () => {
               onClick={() => setActiveTab('menu')}
               className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'menu'
-                  ? 'border-[#cb3327] text-[#cb3327]'
+                  ? 'border-[#001558] text-[#001558]'
                   : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
               }`}
             >
@@ -454,7 +454,7 @@ export const DashCampamentosHub: React.FC = () => {
               onClick={() => setActiveTab('transporte')}
               className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'transporte'
-                  ? 'border-[#cb3327] text-[#cb3327]'
+                  ? 'border-[#001558] text-[#001558]'
                   : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
               }`}
             >
@@ -465,7 +465,7 @@ export const DashCampamentosHub: React.FC = () => {
               onClick={() => setActiveTab('estadia')}
               className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'estadia'
-                  ? 'border-[#cb3327] text-[#cb3327]'
+                  ? 'border-[#001558] text-[#001558]'
                   : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
               }`}
             >
@@ -476,7 +476,7 @@ export const DashCampamentosHub: React.FC = () => {
               onClick={() => setActiveTab('programa')}
               className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
                 activeTab === 'programa'
-                  ? 'border-[#cb3327] text-[#cb3327]'
+                  ? 'border-[#001558] text-[#001558]'
                   : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
               }`}
             >
@@ -489,7 +489,7 @@ export const DashCampamentosHub: React.FC = () => {
       {/* Estado vacío cuando no hay campamentos registrados aún */}
       {!campamentoActivo ? (
         <div className="bg-pclr1 dark:bg-pdclr1 border border-dashed border-pclr13 dark:border-pdclr13 rounded-2xl p-10 sm:p-14 text-center space-y-4 shadow-xs">
-          <div className="w-16 h-16 bg-red-50 dark:bg-red-950/30 text-[#cb3327] rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
+          <div className="w-16 h-16 bg-red-50 dark:bg-red-950/30 text-[#001558] rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
             🏕️
           </div>
           <div className="space-y-1.5">
@@ -503,7 +503,7 @@ export const DashCampamentosHub: React.FC = () => {
           <button
             type="button"
             onClick={abrirModalNuevoCampamento}
-            className="px-5 py-2.5 bg-[#cb3327] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition inline-flex items-center gap-2"
+            className="px-5 py-2.5 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition inline-flex items-center gap-2"
           >
             <span>➕</span> Planificar Primer Campamento
           </button>
@@ -534,7 +534,7 @@ export const DashCampamentosHub: React.FC = () => {
                     {campamentoActivo.responsable_nombre || 'Sin asignar'}
                   </span>
                   {campamentoActivo.responsable_rol && (
-                    <span className="text-[0.8em] px-2 py-0.5 rounded-full font-semibold bg-red-100 dark:bg-red-950/60 text-[#cb3327] dark:text-red-400 border border-red-200 dark:border-red-900/60">
+                    <span className="text-[0.8em] px-2 py-0.5 rounded-full font-semibold bg-red-100 dark:bg-red-950/60 text-[#001558] dark:text-red-400 border border-red-200 dark:border-red-900/60">
                       {campamentoActivo.responsable_rol}
                     </span>
                   )}
@@ -781,7 +781,7 @@ export const DashCampamentosHub: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
                 >
                   Comenzar Planificación
                 </button>

@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   try {
     const { metadata } = await readContentFile('lo-que-hacemos', slug);
     return {
-      title: `${metadata.title} | Nua Mana`,
+      title: metadata.title,
       description: metadata.description,
       openGraph: {
         title: metadata.title || slug,

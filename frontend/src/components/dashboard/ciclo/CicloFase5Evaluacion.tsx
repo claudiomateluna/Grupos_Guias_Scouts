@@ -93,7 +93,7 @@ export default function CicloFase5Evaluacion({
                     }}
                     className="px-2 py-1 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[0.8em] font-black uppercase rounded-[0.6rem] shadow-lg hover:scale-105 active:scale-95 transition-all tracking-widest border-none"
                   >
-                    Evaluar {getObjetivoTerm(perfil.unidad_id ?? 1)}s
+                    Evaluar {getObjetivoTerm(cicloActivo?.unidad_id ?? perfil.unidad_id ?? 1)}s
                   </button>
                 )}
               </div>

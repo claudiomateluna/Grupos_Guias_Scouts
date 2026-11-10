@@ -203,7 +203,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
             </button>
             <button
               onClick={handleAbrirModalNuevaCot}
-              className="px-4 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 shadow-sm transition"
+              className="px-4 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 shadow-sm transition"
             >
               <span>➕</span> Nueva Cotización
             </button>
@@ -283,7 +283,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                 {/* Precios */}
                 <div className="p-3 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13">
                   <p className="text-[0.8em] text-pclr7 dark:text-pdclr7 uppercase font-bold">Costo Cotizado Total</p>
-                  <p className="text-2xl font-black text-[#cb3327]">
+                  <p className="text-2xl font-black text-[#001558]">
                     ${cot.monto_total_clp.toLocaleString('es-CL')}
                   </p>
                   <p className="text-[0.8em] text-pclr7 dark:text-pdclr7 mt-0.5">
@@ -426,7 +426,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                       type="checkbox"
                       checked={cotizacionEditando.incluye_peajes}
                       onChange={e => setCotizacionEditando({ ...cotizacionEditando, incluye_peajes: e.target.checked })}
-                      className="rounded text-[#cb3327] focus:ring-[#cb3327]"
+                      className="rounded text-[#001558] focus:ring-[#001558]"
                     />
                     <span>Peajes</span>
                   </label>
@@ -435,7 +435,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                       type="checkbox"
                       checked={cotizacionEditando.incluye_combustible}
                       onChange={e => setCotizacionEditando({ ...cotizacionEditando, incluye_combustible: e.target.checked })}
-                      className="rounded text-[#cb3327] focus:ring-[#cb3327]"
+                      className="rounded text-[#001558] focus:ring-[#001558]"
                     />
                     <span>Combustible</span>
                   </label>
@@ -444,7 +444,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                       type="checkbox"
                       checked={cotizacionEditando.incluye_viatico_chofer}
                       onChange={e => setCotizacionEditando({ ...cotizacionEditando, incluye_viatico_chofer: e.target.checked })}
-                      className="rounded text-[#cb3327] focus:ring-[#cb3327]"
+                      className="rounded text-[#001558] focus:ring-[#001558]"
                     />
                     <span>Viático Chofer</span>
                   </label>
@@ -472,7 +472,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
                 >
                   Guardar Cotización
                 </button>
@@ -786,7 +786,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={handleGuardarInspeccion}
-                  className="px-5 py-2 bg-[#cb3327] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
                 >
                   Guardar Inspección
                 </button>

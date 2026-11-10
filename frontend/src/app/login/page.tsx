@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
@@ -19,6 +19,16 @@ type LoginFormData = z.infer<typeof loginSchema>
 export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [setupSuccess, setSetupSuccess] = useState(false)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('setup') === 'success') {
+        setSetupSuccess(true)
+      }
+    }
+  }, [])
 
   const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -39,7 +49,7 @@ export default function LoginPage() {
       if (authError) throw authError
 
       window.location.href = '/panel' 
-    } catch (e: unknown) {
+    } catch {
       setError('Credenciales inválidas. Verifica tu RUT y contraseña.')
     } finally {
       setLoading(false)
@@ -63,6 +73,12 @@ export default function LoginPage() {
             <p className="text-clr2 dark:text-dclr2 text-xs font-bold uppercase tracking-widest mt-3 italic">Comienza a Vivir tu Aventura</p>
           </div>
 
+          {setupSuccess && (
+            <div className="mb-6 p-4 rounded-2xl bg-green-500/10 border border-green-500/30 text-green-700 dark:text-green-400 text-[0.85em] text-center font-bold">
+              🎉 ¡Instalación completada exitosamente! Ingresa ahora con tu R.U.T. y contraseña recién creados.
+            </div>
+          )}
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div>
               <label className="block text-[0.8em] font-black uppercase tracking-widest text-clr4 dark:text-dclr4 mb-2 ml-4">R.U.N. de Usuario</label>
@@ -81,27 +97,20 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-[0.8em] font-black uppercase tracking-widest text-clr4 dark:text-dclr4 mb-2 ml-4">Contraseña</label>
+              <div className="flex justify-between items-center mb-2 ml-4">
+                <label className="text-[0.8em] font-black uppercase tracking-widest text-clr4 dark:text-dclr4">Contraseña</label>
+                <Link href="/recuperar-contrasena" className="text-[0.75em] text-clr3 dark:text-dclr3 hover:text-clr4 font-bold tracking-wider uppercase transition-colors">¿Olvidaste tu contraseña?</Link>
+              </div>
               <input 
                 type="password" 
                 {...register('password')} 
-                className="w-full bg-clr1 dark:bg-dclr1 border-2 border-transparent border-clr7 dark:border-dclr7 focus:border-clr6 dark:focus:border-dclr6 rounded-2xl p-4 text-clr2 dark:text-dclr2 outline-none transition-all font-bold text-sm shadow-inner placeholder:text-clr3/50 dark:placeholder:text-dclr3/50" 
-                placeholder="••••••••"
+                className="w-full bg-clr1 dark:bg-dclr1 border-2 border-transparent border-clr7 dark:border-dclr7 focus:border-clr6 dark:focus:border-dclr6 rounded-2xl p-4 text-clr2 dark:text-dclr2 outline-none transition-all font-bold text-lg tracking-widest shadow-inner" 
               />
               {errors.password && <p className="text-clr7 dark:text-dclr7 text-[0.8em] mt-2 ml-4 font-black uppercase tracking-wider">{errors.password.message}</p>}
-              
-              <div className="flex justify-end mt-2 pr-2">
-                <Link 
-                  href="/recuperar-contrasena" 
-                  className="text-[1em] font-bold text-clr4 dark:text-dclr4 hover:underline tracking-tight"
-                >
-                  ¿Olvidaste tu contraseña?
-                </Link>
-              </div>
             </div>
 
             {error && (
-              <div className="p-4 bg-clr4/10 dark:bg-dclr4/15 border-l-4 border-clr4 dark:border-dclr4 text-clr4 dark:text-dclr4 text-xs rounded-xl font-bold">
+              <div className="p-4 bg-clr7/20 dark:bg-dclr7/20 border-2 border-clr7 dark:border-dclr7 rounded-2xl text-clr7 dark:text-dclr7 text-[0.8em] font-black text-center uppercase tracking-wide">
                 {error}
               </div>
             )}
@@ -109,18 +118,20 @@ export default function LoginPage() {
             <button 
               type="submit" 
               disabled={loading}
-              className="w-full py-5 bg-clr7 dark:bg-dclr7 text-clr1 dark:text-dclr1 font-black font-display uppercase rounded-[2rem] shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest text-sm disabled:opacity-50"
+              className="w-full bg-clr4 dark:bg-dclr4 hover:bg-clr6 dark:hover:bg-dclr6 text-clr1 dark:text-dclr1 font-black font-display py-5 rounded-2xl transition-all shadow-xl hover:shadow-2xl uppercase tracking-widest text-lg disabled:opacity-50"
             >
-              {loading ? 'Validando...' : 'Iniciar Sesión'}
+              {loading ? 'Entrando...' : 'Ingresar'}
             </button>
-
-            <div className="text-center pt-6 border-t border-clr7 dark:border-dclr7 mt-8">
-              <p className="text-[0.8em] font-bold text-clr3 dark:text-dclr3 uppercase tracking-widest leading-loose">
-                ¿Aún no eres parte?<br />
-                <Link href="/registro" className="text-clr4 dark:text-dclr4 font-black hover:underline underline-offset-4">Inicia tu registro aquí</Link>
-              </p>
-            </div>
           </form>
+
+          <div className="mt-8 text-center pt-6 border-t border-clr7/30">
+            <Link 
+              href="/setup" 
+              className="text-[0.75em] text-clr3 dark:text-dclr3 hover:text-clr4 font-bold uppercase tracking-wider transition-colors block mb-2"
+            >
+              ¿Primera instalación? Asistente Inicial (/setup) ⚜️
+            </Link>
+          </div>
         </div>
       </main>
     </div>

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Menubar from './ui/menu';
 import { IconoMenu, IconoAcceso } from './ui/iconos';
 import { useTheme } from '@/contexts/theme-context';
+import { useSiteConfigSafe } from '@/contexts/site-config-context';
 import { supabase } from '@/lib/supabase';
 
 const SecondaryHeader = () => {
@@ -15,6 +16,11 @@ const SecondaryHeader = () => {
   const router = useRouter();
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
+  const config = useSiteConfigSafe();
+  const logoHeader = config?.branding.logo_header ?? '/images/logos/agsch.webp';
+  const pretitulo = config?.branding.pretitulo ?? 'Guías y Scouts';
+  const nombreCorto = config?.branding.nombre_corto ?? 'Mi Grupo';
+  const slogan = config?.branding.slogan ?? 'Siempre Guia - Siempre Scout';
   const [title, setTitle] = useState('');
 
   // Notificaciones
@@ -155,15 +161,15 @@ const SecondaryHeader = () => {
             
             <Link href="/" className="flex items-center gap-2 group">
               <img
-                src="/images/logos/logo-nuamana.webp"
+                src={logoHeader}
                 alt="Logo"
                 style={{ height: '60px', width: 'auto' }}
                 className="object-contain group-hover:scale-110 transition-transform duration-500"
               />
               <div className="sm:flex flex-col justify-center">
-                <div className="text-[0.7em] md:text-[0.85em] text-shclr3 dark:text-shdclr3 uppercase tracking-widest leading-none mb-[-1px] md:mb-[-3px]">Guías y Scouts</div>
-                <div className="text-[1.2em] md:text-[1.5em] text-shclr4 dark:text-shdclr4 font-black uppercase leading-none tracking-tighter font-inika">Nua Mana</div>
-                <div className="text-[0.7em] md:text-[0.87em] text-shclr5 dark:text-shdclr5 italic leading-none mt-[-3px] md:mt-[-6px]">una nueva aventura</div>
+                <div className="text-[0.7em] md:text-[0.85em] text-shclr3 dark:text-shdclr3 uppercase tracking-widest leading-none mb-[-1px] md:mb-[-3px]">{pretitulo}</div>
+                <div className="text-[1.2em] md:text-[1.5em] text-shclr4 dark:text-shdclr4 font-black uppercase leading-none tracking-tighter font-inika">{nombreCorto}</div>
+                <div className="text-[0.7em] md:text-[0.87em] text-shclr5 dark:text-shdclr5 italic leading-none mt-[-3px] md:mt-[-6px]">{slogan}</div>
               </div>
             </Link>
           </div>

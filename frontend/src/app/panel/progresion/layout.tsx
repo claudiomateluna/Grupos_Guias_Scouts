@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
+import UnidadActivaSelector from '@/components/dashboard/UnidadActivaSelector'
 
 const subTabs = [
   { key: 'progreso', label: 'Mi Progreso', href: '/panel/progresion/progreso' },
@@ -13,7 +14,10 @@ export default function ProgresionLayout({ children }: { children: React.ReactNo
   const pathname = usePathname()
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
+      {/* Selector de Unidad Activa para Dirigentes y Guiadoras con múltiples unidades a cargo */}
+      <UnidadActivaSelector />
+
       {/* Sub-tab navigation */}
       <div className="flex bg-pclr3 dark:bg-pdclr3 p-1 rounded-2xl w-fit">
         {subTabs.map(tab => (
