@@ -23,6 +23,10 @@ export default function SetupWizardPage() {
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [generalError, setGeneralError] = useState<string | null>(null);
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const isRutValid = validarRut(formData.adminRut);
+  const passwordsMatch = formData.adminPassword.length >= 6 && formData.adminPassword === confirmPassword;
 
   // Form State
   const [formData, setFormData] = useState<SetupFormData>({
@@ -97,7 +101,7 @@ export default function SetupWizardPage() {
         return false;
       }
       if (!formData.adminRut.trim() || !validarRut(formData.adminRut)) {
-        setGeneralError('El R.U.T. ingresado no es válido (ejemplo: 12345678-9).');
+        setGeneralError('El R.U.T. ingresado no es válido (ejemplo: 12345678-9). Revisa el dígito verificador.');
         return false;
       }
       if (!formData.adminEmail.trim() || !formData.adminEmail.includes('@')) {
@@ -106,6 +110,10 @@ export default function SetupWizardPage() {
       }
       if (!formData.adminPassword || formData.adminPassword.length < 6) {
         setGeneralError('La contraseña debe tener al menos 6 caracteres.');
+        return false;
+      }
+      if (formData.adminPassword !== confirmPassword) {
+        setGeneralError('Las contraseñas no coinciden. Por favor confirma la contraseña exactamente igual.');
         return false;
       }
       return true;
@@ -438,12 +446,26 @@ export default function SetupWizardPage() {
                   <input
                     type="text"
                     value={formData.adminRut}
-                    onChange={(e) => setFormData({ ...formData, adminRut: e.target.value })}
+                    onChange={(e) => {
+                      let v = e.target.value.toUpperCase().replace(/[^0-9K]/g, '');
+                      if (v.length > 1) v = v.slice(0, -1) + '-' + v.slice(-1);
+                      setFormData({ ...formData, adminRut: v });
+                    }}
                     placeholder="12345678-9"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] font-mono focus:outline-none focus:border-clr4"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-transparent text-[0.9em] font-mono outline-none transition-colors ${
+                      formData.adminRut.length >= 8
+                        ? isRutValid
+                          ? 'border-green-500 focus:border-green-600'
+                          : 'border-red-500 focus:border-red-600'
+                        : 'border-clr3/30 focus:border-clr4'
+                    }`}
                     required
                   />
-                  <span className="text-[0.7em] text-clr3 dark:text-dclr3">Con guion y dígito verificador</span>
+                  {formData.adminRut.length >= 3 && (
+                    <p className={`text-[0.7em] mt-1 font-bold ${isRutValid ? 'text-green-600 dark:text-green-400' : 'text-red-500'}`}>
+                      {isRutValid ? '✓ R.U.T. válido' : '✕ R.U.T. inválido (formato: 12345678-9 o 12345678-K)'}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
@@ -473,7 +495,39 @@ export default function SetupWizardPage() {
                     className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4"
                     required
                   />
+                  {formData.adminPassword.length > 0 && formData.adminPassword.length < 6 && (
+                    <p className="text-[0.7em] mt-1 text-red-500 font-bold">
+                      ✕ Mínimo 6 caracteres
+                    </p>
+                  )}
                 </div>
+                <div>
+                  <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
+                    Confirmar Contraseña *
+                  </label>
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-transparent text-[0.9em] outline-none transition-colors ${
+                      confirmPassword.length > 0
+                        ? passwordsMatch
+                          ? 'border-green-500 focus:border-green-600'
+                          : 'border-red-500 focus:border-red-600'
+                        : 'border-clr3/30 focus:border-clr4'
+                    }`}
+                    required
+                  />
+                  {confirmPassword.length > 0 && (
+                    <p className={`text-[0.7em] mt-1 font-bold ${passwordsMatch ? 'text-green-600 dark:text-green-400' : 'text-red-500'}`}>
+                      {passwordsMatch ? '✓ Las contraseñas coinciden' : '✕ Las contraseñas no coinciden'}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
                     Teléfono Celular
