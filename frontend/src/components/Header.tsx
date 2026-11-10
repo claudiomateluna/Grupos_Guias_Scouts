@@ -151,7 +151,7 @@ const Header = () => {
             {user ? (
               <Link
                 href="/panel"
-                className="bg-hclr11 dark:bg-hdclr11 text-clr1 dark:text-dclr1 px-3 py-2 rounded-xl text-[0.8em] font-black uppercase tracking-wider flex items-center space-x-2 hover:bg-hclr9 dark:hover:bg-hdclr9 transition-colors shadow-md"
+                className="bg-hclr11 dark:bg-hdclr11 text-white px-3 py-2 rounded-xl text-[0.8em] font-black uppercase tracking-wider flex items-center space-x-2 hover:bg-hclr9 dark:hover:bg-hdclr9 transition-colors shadow-md"
               >
                 <div
                   className="w-4 h-4 bg-current"
@@ -171,7 +171,7 @@ const Header = () => {
             ) : (
               <button
                 onClick={() => router.push('/login')}
-                className="bg-hclr11 dark:bg-hdclr11 text-clr1 dark:text-dclr1 px-3 py-2 rounded-xl text-[0.8em] font-black uppercase tracking-wider flex items-center space-x-2 hover:bg-hclr9 dark:hover:bg-hdclr9 transition-colors shadow-md"
+                className="bg-hclr11 dark:bg-hdclr11 text-white px-3 py-2 rounded-xl text-[0.8em] font-black uppercase tracking-wider flex items-center space-x-2 hover:bg-hclr9 dark:hover:bg-hdclr9 transition-colors shadow-md"
               >
                 <IconoAcceso className="w-4 h-4" />
                 <span className="hidden md:inline">{labelLogin}</span>
