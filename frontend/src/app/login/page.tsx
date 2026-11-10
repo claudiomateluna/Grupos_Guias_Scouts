@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import SecondaryHeader from '@/components/SecondaryHeader'
 import { validarRut } from '@/lib/validation-utils'
+import { checkIsFirstRun } from '@/app/setup/actions'
 
 const loginSchema = z.object({
   rut: z.string().min(8, 'RUT inválido').refine(validarRut, { message: 'RUT inválido' }),
@@ -20,13 +21,24 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [setupSuccess, setSetupSuccess] = useState(false)
+  const [isFirstRun, setIsFirstRun] = useState(false)
 
   useEffect(() => {
+    let isSuccess = false
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search)
       if (params.get('setup') === 'success') {
         setSetupSuccess(true)
+        isSuccess = true
       }
+    }
+
+    if (!isSuccess) {
+      checkIsFirstRun()
+        .then((res) => setIsFirstRun(res.isFirstRun))
+        .catch(() => setIsFirstRun(false))
+    } else {
+      setIsFirstRun(false)
     }
   }, [])
 
@@ -124,14 +136,16 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-8 text-center pt-6 border-t border-clr7/30">
-            <Link 
-              href="/setup" 
-              className="text-[0.75em] text-clr3 dark:text-dclr3 hover:text-clr4 font-bold uppercase tracking-wider transition-colors block mb-2"
-            >
-              ¿Primera instalación? Asistente Inicial (/setup) ⚜️
-            </Link>
-          </div>
+          {isFirstRun && !setupSuccess && (
+            <div className="mt-8 text-center pt-6 border-t border-clr7/30">
+              <Link 
+                href="/setup" 
+                className="text-[0.75em] text-clr3 dark:text-dclr3 hover:text-clr4 font-bold uppercase tracking-wider transition-colors block mb-2"
+              >
+                ¿Primera instalación? Asistente Inicial (/setup) ⚜️
+              </Link>
+            </div>
+          )}
         </div>
       </main>
     </div>
