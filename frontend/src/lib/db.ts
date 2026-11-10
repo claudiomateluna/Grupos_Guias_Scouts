@@ -192,7 +192,7 @@ class NuaManaOfflineDB extends Dexie {
   outbox_queue!: Table<OutboxItem, number>;
 
   constructor() {
-    super('NuaManaOfflineDB');
+    super('GruposOfflineDB');
     this.version(3).stores({
       perfiles: 'id, rut, unidad_id',
       fichas_medicas: 'perfil_id',

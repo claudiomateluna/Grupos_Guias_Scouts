@@ -65,7 +65,13 @@ export default function AdministracionPage() {
         .eq('id', session.user.id)
         .single();
 
-      if (!perfil || perfil.rol_id !== Rol.Admin) { router.push('/panel'); return; }
+      if (!perfil) {
+        await supabase.auth.signOut();
+        router.push('/login');
+        return;
+      }
+
+      if (perfil.rol_id !== Rol.Admin) { router.push('/panel'); return; }
 
       try {
         const loaded = await getSiteConfig();

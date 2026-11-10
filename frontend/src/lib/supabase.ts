@@ -29,6 +29,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
+    storageKey: 'sb-grupos-auth-token',
     lock: async (name, acquireTimeout, fn) => {
       return await fn()
     },

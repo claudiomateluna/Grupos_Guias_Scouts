@@ -127,6 +127,12 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       if (!user) { window.location.href = '/login'; return }
 
       const data = await fetchDashboardData(user.id)
+      if (!data.perfil) {
+        console.warn('Perfil no encontrado en este proyecto. Cerrando sesión...')
+        await supabase.auth.signOut()
+        window.location.href = '/login'
+        return
+      }
       setPerfil(data.perfil)
       setUnidades(data.unidades)
       setRoles(data.roles)
@@ -135,11 +141,17 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
       setLastSyncTime(new Date().toISOString())
     } catch (err) {
       console.warn('Error fetching profile:', err)
-      // Fallback to IndexedDB
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session?.user) {
-        const localPerfil = await db.perfiles.get(session.user.id)
-        if (localPerfil) setPerfil(localPerfil as Perfil)
+      // Fallback a IndexedDB estrictamente cuando el navegador está sin conexión (offline genuino)
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const { data: { session } } = await supabase.auth.getSession()
+        if (session?.user) {
+          const localPerfil = await db.perfiles.get(session.user.id)
+          if (localPerfil) setPerfil(localPerfil as Perfil)
+        }
+      } else {
+        await supabase.auth.signOut()
+        window.location.href = '/login'
+        return
       }
     } finally {
       setLoading(false)
