@@ -55,6 +55,7 @@ Esta aplicación es una **PWA (Progressive Web App)**: una página web moderna q
 2. [☁️ Opción Alternativa: Despliegue Gratuito en la Nube (GitHub + Supabase Cloud + Vercel)](#️-opción-alternativa-despliegue-gratuito-en-la-nube)
 3. [📱 Cómo instalar la PWA en celulares Android y iPhone](#-cómo-instalar-la-pwa-en-celulares-android-y-iphone)
 4. [⚜️ Consejos para la Jefatura de Grupo](#️-consejos-para-la-jefatura-de-grupo)
+5. [🔄 Actualizaciones y Ciclo de Vida: ¿Cómo mantener tu plataforma al día?](#-actualizaciones-y-ciclo-de-vida-cómo-mantener-tu-plataforma-al-día)
 
 ---
 
@@ -170,7 +171,7 @@ Dokploy es un panel de control web moderno para servidores que instala y gestion
 
 1. En el mismo proyecto de Dokploy, haz clic en **Create Service** ➔ **Application**.
 2. Nómbrala `Web-PWA`.
-3. En la pestaña **Source**, selecciona **GitHub** y conecta tu repositorio privado (el que creaste en tu cuenta de GitHub).
+3. En la pestaña **Source**, selecciona **Git** o **GitHub** y conecta directamente la URL del repositorio oficial (`https://github.com/nuamana/grupos-guias-scouts`) apuntando a la rama `main`. (Conectar directamente al repo oficial te permite recibir actualizaciones y mejoras con 1 solo clic en Dokploy, ver sección de actualizaciones).
 4. En la pestaña **Build**, Dokploy detectará automáticamente el archivo [`frontend/Dockerfile`](frontend/Dockerfile) optimizado para Next.js Standalone.
 5. En la pestaña **Environment**, agrega las siguientes variables:
    ```env
@@ -256,6 +257,22 @@ La aplicación es una PWA instalable, por lo que apoderados y dirigentes no tien
 1. **Comparte la Clave de Registro con prudencia:** Entrega la clave secreta definida en el asistente solo en reuniones de apoderados o por los canales oficiales del grupo para evitar registros no autorizados.
 2. **Validación de Dirigentes y Guiadoras:** Cuando un dirigente se registre en `/registro`, su cuenta quedará inicialmente en estado *"Pendiente"*. Entra a `/panel/usuarios` con tu cuenta de Jefatura y cámbiale el estado a *"Aprobado"* para habilitarle el acceso a las fichas y actas.
 3. **Fichas Médicas Siempre Vigentes:** Pide a los apoderados que actualicen su ficha médica al inicio de cada ronda anual o antes de los campamentos de verano e invierno.
+
+---
+
+## 🔄 Actualizaciones y Ciclo de Vida: ¿Cómo mantener tu plataforma al día?
+
+### ¿Cómo recibir mejoras y actualizaciones de la aplicación?
+1. **Actualización con 1 Clic en Dokploy (Recomendado):**
+   - Si conectaste tu aplicación en Dokploy directamente a la rama `main` del repositorio oficial (`https://github.com/nuamana/grupos-guias-scouts`), cada vez que publiquemos una mejora, corrección o nueva característica, solo debes ingresar a tu panel de Dokploy y presionar **"Deploy"**.
+   - Dokploy compilará la nueva versión automáticamente sin tocar tus datos, usuarios ni fichas médicas en Supabase.
+   - *Opcional:* Puedes configurar el **Webhook de Auto-Deploy** en Dokploy para que tu aplicación se actualice de forma desatendida cuando haya nuevos commits en `main`.
+2. **¿Por qué NO recomendamos usar un Fork ni descargar un ZIP para producción?**
+   - **No descargar ZIP:** Un archivo ZIP queda desvinculado de Git; tendrías que volver a subir y configurar el servidor manualmente.
+   - **No usar Fork para producción:** En GitHub, los forks **NO** se actualizan automáticamente. Quedan congelados en el tiempo hasta que sincronices manualmente con *"Sync fork"*, y si modificaste archivos de código, te arriesgas a sufrir conflictos de código (`merge conflicts`) que romperán el build.
+   - **¿Cuándo usar un Fork?** Únicamente si eres desarrollador y deseas crear nuevas funciones para enviar Pull Requests al proyecto oficial.
+3. **Migraciones de Base de Datos:**
+   - Si una versión introduce nuevas tablas o columnas, se avisará en el `CHANGELOG`. Solo debes abrir el archivo SQL en `supabase/migrations/` y ejecutarlo en el SQL Editor de tu Supabase Studio.
 
 ---
 
