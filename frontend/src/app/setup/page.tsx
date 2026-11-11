@@ -25,9 +25,6 @@ export default function SetupWizardPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const isRutValid = validarRut(formData.adminRut);
-  const passwordsMatch = formData.adminPassword.length >= 6 && formData.adminPassword === confirmPassword;
-
   // Form State
   const [formData, setFormData] = useState<SetupFormData>({
     nombreGrupo: 'Grupo de Guías y Scouts',
@@ -49,6 +46,9 @@ export default function SetupWizardPage() {
     adminFechaNacimiento: '1990-01-01',
     claveRegistro: '2005',
   });
+
+  const isRutValid = validarRut(formData.adminRut);
+  const passwordsMatch = formData.adminPassword.length >= 6 && formData.adminPassword === confirmPassword;
 
   useEffect(() => {
     async function verify() {

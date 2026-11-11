@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         type: 'website',
       },
     };
-  } catch (e) {
+  } catch {
     return { title: 'Página no encontrada' };
   }
 }
@@ -34,20 +34,19 @@ export default async function LoQueHacemosSubPage({ params }: { params: Promise<
           '@context': 'https://schema.org',
           '@type': 'BreadcrumbList',
           'itemListElement': [
-            { '@type': 'ListItem', 'position': 1, 'name': 'Inicio', 'item': 'https://nuamana.cl' },
-            { '@type': 'ListItem', 'position': 2, 'name': 'Lo que hacemos', 'item': 'https://nuamana.cl/lo-que-hacemos' },
-            { '@type': 'ListItem', 'position': 3, 'name': metadata.title || slug, 'item': `https://nuamana.cl/lo-que-hacemos/${slug}` },
+            { '@type': 'ListItem', 'position': 1, 'name': 'Inicio', 'item': '/' },
+            { '@type': 'ListItem', 'position': 2, 'name': 'Lo que hacemos', 'item': '/lo-que-hacemos' },
+            { '@type': 'ListItem', 'position': 3, 'name': metadata.title || slug, 'item': `/lo-que-hacemos/${slug}` },
           ],
         }} />
         <article className="space-y-8">
-          
-          {/* Cabecera Refinada: Imagen + Texto */}
+          {/* Cabecera: Imagen + Texto */}
           <header className="flex flex-col md:flex-row gap-8 md:items-center">
             {metadata.image && (
               <div className="shrink-0 w-full md:w-[350px] lg:w-[450px] aspect-square rounded-[3rem] overflow-hidden shadow-2xl border-4 border-clr1 dark:border-dclr1">
                 <img 
                   src={metadata.image} 
-                  alt={metadata.title} 
+                  alt={metadata.title || slug} 
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -72,7 +71,7 @@ export default async function LoQueHacemosSubPage({ params }: { params: Promise<
         </article>
       </PageTemplate>
     );
-  } catch (e) {
+  } catch {
     notFound();
   }
 }

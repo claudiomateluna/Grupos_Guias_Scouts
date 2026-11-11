@@ -1,7 +1,6 @@
 ---
 title: Acerca de
-description: Información sobre nuestro grupo
-image: /images/logos/logo-nuamana.webp
+description: Información institucional y de nuestra comunidad
+image: /agsch.svg
 ---
 
-## Acerca de

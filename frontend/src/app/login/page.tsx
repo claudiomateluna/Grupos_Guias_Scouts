@@ -58,7 +58,7 @@ export default function LoginPage() {
         'migrupoguiascout.cl',
         'nuamana.cl',
         'gruposcout.internal',
-      ].filter((d): d is string => Boolean(d) && !d.includes(':'))
+      ].filter((d): d is string => typeof d === 'string' && !d.includes(':'))
 
       const uniqueDomains = Array.from(new Set(candidateDomains))
 

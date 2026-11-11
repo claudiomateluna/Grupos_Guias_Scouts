@@ -34,7 +34,7 @@ export async function readContentFile(folder: string, slug: string): Promise<Con
       .select('contenido, titulo, descripcion, imagen, formato')
       .eq('categoria', folder)
       .eq('slug', slug)
-      .single();
+      .maybeSingle();
 
     if (!error && data) {
       return {
@@ -48,7 +48,7 @@ export async function readContentFile(folder: string, slug: string): Promise<Con
       };
     }
   } catch {
-    // DB not available or table doesn't exist — fall through
+    // DB not available or error — fall through
   }
 
   // --- Filesystem fallback ---
@@ -57,6 +57,7 @@ export async function readContentFile(folder: string, slug: string): Promise<Con
   if (!resolved.startsWith(path.resolve(CONTENT_DIR))) {
     throw new Error('Invalid path');
   }
+
   try {
     let fileContents = fs.readFileSync(filePath, 'utf8');
     let metadata: ContentMetadata = {};
@@ -66,9 +67,20 @@ export async function readContentFile(folder: string, slug: string): Promise<Con
       metadata = parseFrontmatter(frontmatterMatch[1]);
       fileContents = fileContents.replace(frontmatterRegex, '');
     }
-    return { content: fileContents, metadata };
-  } catch (error) {
-    console.error(`Error reading content file ${filePath}:`, error);
+    return { content: fileContents, metadata, format: 'markdown' };
+  } catch {
+    // Si es la página padre y no existe o fue limpiada, retornamos contenido vacío seguro
+    if (slug === folder) {
+      return {
+        content: '',
+        metadata: {
+          title: folder === 'acerca-de' ? 'Acerca de' : 'Lo que hacemos',
+          description: folder === 'acerca-de' ? 'Información sobre nuestra institución' : 'Actividades y metodología',
+          image: '/agsch.svg',
+        },
+        format: 'markdown',
+      };
+    }
     throw new Error(`Could not read content file: ${folder}/${slug}.md`);
   }
 }
