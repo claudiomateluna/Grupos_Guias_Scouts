@@ -12,6 +12,8 @@ import DOMPurify from 'dompurify'
 import { EDU_OBJECTIVES_SELECT, mapEduObjectives, type EduObjectiveRow } from '@/lib/schema/educational-objectives'
 import { POSTS_PER_PAGE, UNIDADES, AREAS } from '@/lib/blog-listing'
 import type { Articulo, ArticuloResena, Categoria, ArticuloMetadata, ObjEducacionMeta } from '@/types'
+import ModalDescargarFichaPdf from '@/components/blog/ModalDescargarFichaPdf'
+import ModalCompartirActividad from '@/components/blog/ModalCompartirActividad'
 
 const ICON_URLS = {
   categoria: "https://raw.githubusercontent.com/claudiomateluna/nua_mana/gh-pages/uploads/icono_category.svg",  
@@ -78,6 +80,8 @@ function BlogCatchAllContent({ slugPath }: { slugPath?: string }) {
   const [search, setSearch] = useState(searchParams.get('q') || '')
   const [selUnidad, setSelUnidad] = useState(searchParams.get('unidad') || searchParams.get('unidades') || '')
   const [selArea, setSelArea] = useState(searchParams.get('area') || searchParams.get('areas') || '')
+  const [showPdfModal, setShowPdfModal] = useState(false)
+  const [showShareModal, setShowShareModal] = useState(false)
 
   const observer = useRef<IntersectionObserver | null>(null)
   const lastPostRef = useCallback((node: HTMLElement | null) => {
@@ -302,6 +306,18 @@ function BlogCatchAllContent({ slugPath }: { slugPath?: string }) {
     const metadata = articulo.metadata || {} as ArticuloMetadata
     const contenidoLimpio = (articulo.contenido || '').replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' ').replace(/&shy;/g, '').replace(/\u00AD/g, '').replace(/\u200B/g, '')
 
+    const CATEGORIAS_ACTIVIDAD = [
+      'actividades', 'actividad', 'juegos', 'juego',
+      'juego nocturno', 'juegos nocturnos', 'juego democratico',
+      'juegos democraticos', 'dinamica', 'dinamicas', 'talleres', 'taller'
+    ];
+    const esActividad = (articulo.articulo_categorias || []).some((ac) => {
+      const c = ac.categorias;
+      const slug = (c?.slug || '').toLowerCase();
+      const nom = (c?.nombre || '').toLowerCase();
+      return CATEGORIAS_ACTIVIDAD.some((k) => slug.includes(k) || nom.includes(k));
+    });
+
     const RowMeta = ({ label, value, iconUrl, metaKey }: { label: string, value: string | string[] | undefined | null, iconUrl: string, metaKey?: string }) => {
       if (!value || (Array.isArray(value) && value.length === 0)) return null
       const items = Array.isArray(value) ? value : [value]
@@ -353,6 +369,25 @@ function BlogCatchAllContent({ slugPath }: { slugPath?: string }) {
                 <RowMeta label="País del Hecho" value={metadata.pais_hecho} iconUrl={ICON_URLS.pais} metaKey="pais_hecho" />
                 <RowMeta label="Año del Hecho" value={metadata.ano_hecho} iconUrl={ICON_URLS.calendario} metaKey="ano_hecho" />
               </div>
+
+              {esActividad && (
+                <div className="flex flex-wrap gap-3 mt-6 pt-4 border-t border-blclr13 dark:border-bldclr13">
+                  <button
+                    type="button"
+                    onClick={() => setShowPdfModal(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#cb2733] hover:bg-[#a51d27] text-white font-bold text-[0.85em] uppercase tracking-wider transition-all shadow-md hover:shadow-lg cursor-pointer"
+                  >
+                    📄 Descargar PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowShareModal(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-800 dark:text-zinc-200 font-bold text-[0.85em] uppercase tracking-wider transition-all border border-gray-200 dark:border-zinc-700 cursor-pointer"
+                  >
+                    ⚜️ Compartir Ficha Scout
+                  </button>
+                </div>
+              )}
             </div>
           </header>
             {metadata.justificacion_areas && (
@@ -548,6 +583,17 @@ function BlogCatchAllContent({ slugPath }: { slugPath?: string }) {
             {articulo.etiquetas && articulo.etiquetas.length > 0 && <footer className="pt-12 border-t border-blclr13 dark:border-bldclr13 flex flex-wrap gap-3 items-center"><div className="flex items-center gap-2 mr-4"><Icon url={ICON_URLS.etiquetas} className="w-5 h-5" /><span className="text-[0.8em] font-bold text-blclr6 dark:text-bldclr6 uppercase tracking-widest">Etiquetas:</span></div>{articulo.etiquetas.map((t) => (<Link key={t} href={`/blog?tag=${t}`} className="px-5 py-2 bg-blclr1 dark:bg-bldclr1 rounded-full text-sm font-bold text-blclr9 dark:text-bldclr9 hover:bg-blclr10 hover:text-blclr1 transition-all shadow-sm">#{t}</Link>))}</footer>}
           </section>
         </main>
+
+        <ModalDescargarFichaPdf
+          isOpen={showPdfModal}
+          onClose={() => setShowPdfModal(false)}
+          articulo={articulo}
+        />
+        <ModalCompartirActividad
+          isOpen={showShareModal}
+          onClose={() => setShowShareModal(false)}
+          articulo={articulo}
+        />
       </div>
     )
   }

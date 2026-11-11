@@ -94,6 +94,11 @@ export default function CrearArticuloPage() {
   const [fetchingObjs, setFetchingObjs] = useState(false)
   const [descargas, setDescargas] = useState<{ nombre: string; url: string }[]>([])
 
+  // Estados para Importador Interoperable
+  const [mostrarImportador, setMostrarImportador] = useState(false)
+  const [importInput, setImportInput] = useState('')
+  const [importando, setImportando] = useState(false)
+
   const addDescarga = () => setDescargas([...descargas, { nombre: '', url: '' }])
   const removeDescarga = (index: number) => setDescargas(descargas.filter((_, i) => i !== index))
   const handleDescargaChange = (index: number, field: 'nombre' | 'url', value: string) => {
@@ -357,12 +362,164 @@ export default function CrearArticuloPage() {
   const isBiografia = selectedCatIds.some(id => hasAncestor(parseInt(id), 'biografias'))
   const isHistoriaScout = selectedCatIds.some(id => hasAncestor(parseInt(id), 'historia-scout') || hasAncestor(parseInt(id), 'historias-scouts'))
 
+  const aplicarPackage = (pkg: any) => {
+    if (!pkg || !pkg.actividad) {
+      toast.error('El formato de la ficha no es válido');
+      return;
+    }
+    const act = pkg.actividad;
+    setValue('titulo', act.titulo || '');
+    setValue('extracto', act.extracto || '');
+    setValue('contenido', act.contenido_html || '');
+    setValue('imagen_destacada', act.imagen_destacada || '');
+
+    if (Array.isArray(act.etiquetas)) {
+      setValue('etiquetas_input', act.etiquetas.join(', '));
+    }
+
+    if (act.metadata) {
+      const m = act.metadata;
+      if (Array.isArray(m.unidades)) {
+        setValue('unidades', m.unidades.map((u: string) => u.toLowerCase()));
+      }
+      if (Array.isArray(m.areas_desarrollo)) {
+        setValue('areas', m.areas_desarrollo.map((a: string) => a.toLowerCase()));
+      } else if (Array.isArray(m.areas)) {
+        setValue('areas', m.areas.map((a: string) => a.toLowerCase()));
+      }
+      if (Array.isArray(m.lugares)) {
+        setValue('lugares', m.lugares);
+      }
+      if (m.materiales) {
+        setValue('materiales', Array.isArray(m.materiales) ? m.materiales.join(', ') : m.materiales);
+      }
+      if (m.objetivos_generales) {
+        setValue('objetivos_input', Array.isArray(m.objetivos_generales) ? m.objetivos_generales.join(', ') : m.objetivos_generales);
+      } else if (m.objetivos) {
+        setValue('objetivos_input', Array.isArray(m.objetivos) ? m.objetivos.join(', ') : m.objetivos);
+      }
+      if (m.duracion) setValue('duracion', m.duracion);
+      if (m.cantidad) setValue('cantidad', m.cantidad);
+      if (m.variaciones) setValue('variaciones', m.variaciones);
+      if (m.recomendaciones) setValue('recomendaciones', m.recomendaciones);
+      if (m.justificacion_areas) setValue('justificacion_areas', m.justificacion_areas);
+      if (Array.isArray(m.descargas)) setDescargas(m.descargas);
+    }
+
+    if (Array.isArray(act.categorias_slugs) && categorias.length > 0) {
+      const matched = categorias
+        .filter((c) => act.categorias_slugs.includes(c.slug))
+        .map((c) => c.id.toString());
+      if (matched.length > 0) {
+        setValue('categorias_ids', matched);
+      }
+    }
+
+    if (Array.isArray(act.metadata?.objetivos_educativos)) {
+      const importedObjs: ObjEdSeleccionado[] = act.metadata.objetivos_educativos.map((o: any) => ({
+        id: o.codigo || o.id || (typeof crypto !== 'undefined' ? crypto.randomUUID() : Math.random().toString()),
+        texto_infantil: o.texto || '',
+        texto_terminal: o.texto_terminal || '',
+        rango_edad: o.rango_edad || '',
+        area: { nombre: o.area || '' },
+        unidad: { nombre: o.unidad || '', colores: { primario: o.color || '#cb2733' } },
+        como_se_cumple: o.como_se_cumple || '',
+      }));
+      setSelectedObjsEd(importedObjs);
+    }
+
+    toast.success(`Actividad "${act.titulo}" cargada con éxito. Revisa y guarda cuando quieras.`);
+    setImportInput('');
+    setMostrarImportador(false);
+  };
+
+  const handleImportarActividad = async () => {
+    if (!importInput.trim()) {
+      toast.error('Por favor ingresa una URL o pega el código JSON de la actividad');
+      return;
+    }
+    setImportando(true);
+    try {
+      const raw = importInput.trim();
+      if (raw.startsWith('{') && raw.endsWith('}')) {
+        const parsed = JSON.parse(raw);
+        aplicarPackage(parsed);
+      } else if (raw.startsWith('http://') || raw.startsWith('https://')) {
+        const res = await fetch(`/api/actividades/fetch-remote?url=${encodeURIComponent(raw)}`);
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || `Error ${res.status} al consultar la URL remota`);
+        }
+        const data = await res.json();
+        aplicarPackage(data);
+      } else {
+        toast.error('Ingresa una URL válida (http...) o una cadena JSON estructurada.');
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Error al procesar la actividad.');
+    } finally {
+      setImportando(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-blclr13 dark:bg-bldclr13 font-body transition-colors">
       <SecondaryHeader />
       <main className="max-w-[1080px] mx-auto px-4 py-32">
         <div className="bg-blclr1 dark:bg-bldclr1 rounded-[1rem] p-4 shadow-2xl border border-blclr13 dark:border-bldclr13 animate-in fade-in zoom-in duration-700">
-          <h1 className="text-3xl font-black text-blclr7 mb-8 uppercase tracking-tighter font-display border-b border-blclr13 dark:border-bldclr13 pb-4">Nueva Entrada</h1>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-blclr13 dark:border-bldclr13 pb-4 mb-6 gap-3">
+            <h1 className="text-3xl font-black text-blclr7 uppercase tracking-tighter font-display m-0">Nueva Entrada</h1>
+            <button
+              type="button"
+              onClick={() => setMostrarImportador(!mostrarImportador)}
+              className="px-4 py-2 rounded-xl bg-gray-100 dark:bg-zinc-800 hover:bg-gray-200 dark:hover:bg-zinc-700 text-gray-800 dark:text-zinc-200 font-bold text-[0.85em] uppercase tracking-wider transition-all flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+            >
+              <span>📥</span>
+              <span>{mostrarImportador ? 'Cerrar Asistente' : 'Importar Actividad Externa'}</span>
+            </button>
+          </div>
+
+          {mostrarImportador && (
+            <div className="mb-8 p-5 rounded-2xl bg-gray-50 dark:bg-zinc-900 border-2 border-dashed border-[#cb2733]/40 space-y-3 animate-fadeIn">
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">⚜️</span>
+                <div>
+                  <h4 className="font-bold text-[0.95em] uppercase tracking-wider text-gray-900 dark:text-zinc-100">
+                    Importador de Actividades Scout
+                  </h4>
+                  <p className="text-[0.85em] text-gray-500 dark:text-zinc-400">
+                    Pega la URL del artículo de otro grupo scout o pega el código JSON de la ficha para autocompletar esta entrada.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                <input
+                  type="text"
+                  value={importInput}
+                  onChange={(e) => setImportInput(e.target.value)}
+                  placeholder="https://nuamana.cl/blog/actividades/juegos/... o código JSON { ... }"
+                  className="flex-1 bg-white dark:bg-black/50 border border-gray-300 dark:border-zinc-700 rounded-xl px-4 py-2.5 text-[0.9em] text-gray-800 dark:text-zinc-200 focus:outline-none focus:border-[#cb2733]"
+                  disabled={importando}
+                />
+                <button
+                  type="button"
+                  onClick={handleImportarActividad}
+                  disabled={importando}
+                  className="px-5 py-2.5 rounded-xl bg-[#cb2733] hover:bg-[#a51d27] text-white font-bold text-[0.85em] uppercase tracking-wider transition-all disabled:opacity-50 shrink-0 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  {importando ? (
+                    <>
+                      <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span>Cargando...</span>
+                    </>
+                  ) : (
+                    <span>Cargar Actividad</span>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
           
           <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             <div className="lg:col-span-3 space-y-4">
