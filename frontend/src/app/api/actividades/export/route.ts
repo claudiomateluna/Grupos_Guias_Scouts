@@ -49,13 +49,14 @@ export async function GET(req: NextRequest) {
         )
       ),
       articulo_objetivos_educativos (
+        como_se_cumple,
         objetivo:progresion_objetivos (
           id,
           texto_infantil,
           texto_terminal,
           rango_edad,
           area:progresion_areas (nombre),
-          unidad:unidades (nombre)
+          unidad:unidades (nombre, colores)
         )
       )
     `);
@@ -81,23 +82,47 @@ export async function GET(req: NextRequest) {
 
   const meta = (art.metadata || {}) as Record<string, any>;
 
+  // Mapeo de objetivos educativos (combinando relación SQL y metadata JSONB de resguardo)
+  const metaObjs: any[] = Array.isArray(meta.objetivos_educativos) ? meta.objetivos_educativos : [];
   const objetivosEducativos = (art.articulo_objetivos_educativos || []).map((ao: any) => {
     const obj = ao.objetivo;
+    const metaMatch = metaObjs.find(
+      (m: any) =>
+        m.id === obj?.id ||
+        m.codigo === obj?.id ||
+        m.texto === obj?.texto_infantil ||
+        m.texto_infantil === obj?.texto_infantil
+    );
     return {
-      codigo: obj?.id,
-      texto: obj?.texto_infantil || obj?.texto_terminal || '',
-      unidad: obj?.unidad?.nombre || '',
-      area: obj?.area?.nombre || '',
-      rango_edad: obj?.rango_edad || '',
-      como_se_cumple: ao.como_se_cumple || '',
+      codigo: obj?.id || metaMatch?.id || metaMatch?.codigo,
+      texto: obj?.texto_infantil || obj?.texto_terminal || metaMatch?.texto || metaMatch?.texto_infantil || '',
+      texto_infantil: obj?.texto_infantil || metaMatch?.texto_infantil || metaMatch?.texto || '',
+      texto_terminal: obj?.texto_terminal || metaMatch?.texto_terminal || '',
+      unidad: obj?.unidad?.nombre || (typeof metaMatch?.unidad === 'object' ? metaMatch?.unidad?.nombre : metaMatch?.unidad) || '',
+      area: obj?.area?.nombre || (typeof metaMatch?.area === 'object' ? metaMatch?.area?.nombre : metaMatch?.area) || '',
+      rango_edad: obj?.rango_edad || metaMatch?.rango_edad || '',
+      color: obj?.unidad?.colores?.primario || metaMatch?.color || '',
+      como_se_cumple: ao.como_se_cumple || metaMatch?.como_se_cumple || '',
     };
   });
+
+  const finalObjetivosEd = objetivosEducativos.length > 0 ? objetivosEducativos : metaObjs.map((m: any) => ({
+    codigo: m.id || m.codigo,
+    texto: m.texto || m.texto_infantil || m.texto_terminal || '',
+    texto_infantil: m.texto_infantil || m.texto || '',
+    texto_terminal: m.texto_terminal || '',
+    unidad: typeof m.unidad === 'object' ? m.unidad?.nombre : (m.unidad || ''),
+    area: typeof m.area === 'object' ? m.area?.nombre : (m.area || ''),
+    rango_edad: m.rango_edad || '',
+    color: typeof m.unidad === 'object' ? m.unidad?.colores?.primario : (m.color || ''),
+    como_se_cumple: m.como_se_cumple || '',
+  }));
 
   const packageData: ScoutActivityPackage = {
     schema_version: '1.0',
     exportado_desde: {
-      nombre_grupo: process.env.NEXT_PUBLIC_SITE_NAME || 'Grupo Guías y Scouts',
-      url_sitio: process.env.NEXT_PUBLIC_SITE_URL || '',
+      nombre_grupo: process.env.NEXT_PUBLIC_SITE_NAME || 'Comunidad Guías y Scouts',
+      url_sitio: process.env.NEXT_PUBLIC_SITE_URL || 'https://nuamana.cl',
       fecha_exportacion: new Date().toISOString(),
     },
     actividad: {
@@ -121,12 +146,12 @@ export async function GET(req: NextRequest) {
         variaciones: meta.variaciones || '',
         recomendaciones: meta.recomendaciones || '',
         justificacion_areas: meta.justificacion_areas || '',
-        objetivos_educativos: objetivosEducativos.length > 0 ? objetivosEducativos : (meta.objetivos_educativos || []),
+        objetivos_educativos: finalObjetivosEd,
         descargas: Array.isArray(meta.descargas) ? meta.descargas : [],
         origen_atribucion: {
           autor_nombre: 'Comunidad Guías y Scouts',
-          grupo_origen: process.env.NEXT_PUBLIC_SITE_NAME || 'Grupo Guías y Scouts',
-          url_original: `${process.env.NEXT_PUBLIC_SITE_URL || ''}/blog/${art.slug}`,
+          grupo_origen: process.env.NEXT_PUBLIC_SITE_NAME || 'Comunidad Guías y Scouts',
+          url_original: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://nuamana.cl'}/blog/${art.slug}`,
         },
       },
     },

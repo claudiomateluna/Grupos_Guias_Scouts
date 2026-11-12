@@ -29,6 +29,20 @@ export default function ModalCompartirActividad({
       ?.map((ac) => ac.categorias?.slug)
       .filter(Boolean) as string[] || [];
 
+    const rawObjs: any[] = Array.isArray(meta.objetivos_educativos) ? meta.objetivos_educativos : [];
+    const mappedObjs = rawObjs.map((o: any) => ({
+      codigo: o.id || o.codigo,
+      id: o.id || o.codigo,
+      texto: o.texto || o.texto_infantil || o.texto_terminal || '',
+      texto_infantil: o.texto_infantil || o.texto || '',
+      texto_terminal: o.texto_terminal || '',
+      rango_edad: o.rango_edad || '',
+      unidad: typeof o.unidad === 'object' ? o.unidad?.nombre : (o.unidad || ''),
+      area: typeof o.area === 'object' ? o.area?.nombre : (o.area || ''),
+      color: typeof o.unidad === 'object' ? o.unidad?.colores?.primario : (o.color || ''),
+      como_se_cumple: o.como_se_cumple || '',
+    }));
+
     return {
       schema_version: '1.0',
       exportado_desde: {
@@ -57,7 +71,7 @@ export default function ModalCompartirActividad({
           variaciones: meta.variaciones || '',
           recomendaciones: meta.recomendaciones || '',
           justificacion_areas: meta.justificacion_areas || '',
-          objetivos_educativos: meta.objetivos_educativos || [],
+          objetivos_educativos: mappedObjs,
           descargas: meta.descargas || [],
           origen_atribucion: {
             autor_nombre: 'Comunidad Guías y Scouts',

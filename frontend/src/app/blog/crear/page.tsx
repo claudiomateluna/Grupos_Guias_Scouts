@@ -418,11 +418,14 @@ export default function CrearArticuloPage() {
     if (Array.isArray(act.metadata?.objetivos_educativos)) {
       const importedObjs: ObjEdSeleccionado[] = act.metadata.objetivos_educativos.map((o: any) => ({
         id: o.codigo || o.id || (typeof crypto !== 'undefined' ? crypto.randomUUID() : Math.random().toString()),
-        texto_infantil: o.texto || '',
+        texto_infantil: o.texto_infantil || o.texto || '',
         texto_terminal: o.texto_terminal || '',
         rango_edad: o.rango_edad || '',
-        area: { nombre: o.area || '' },
-        unidad: { nombre: o.unidad || '', colores: { primario: o.color || '#cb2733' } },
+        area: { nombre: typeof o.area === 'object' ? o.area?.nombre : (o.area || '') },
+        unidad: {
+          nombre: typeof o.unidad === 'object' ? o.unidad?.nombre : (o.unidad || ''),
+          colores: { primario: (typeof o.unidad === 'object' ? o.unidad?.colores?.primario : o.color) || '#cb2733' },
+        },
         como_se_cumple: o.como_se_cumple || '',
       }));
       setSelectedObjsEd(importedObjs);
