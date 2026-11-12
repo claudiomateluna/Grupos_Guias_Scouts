@@ -142,7 +142,11 @@ export async function GET(req: NextRequest) {
         cantidad: meta.cantidad || '',
         lugares: Array.isArray(meta.lugares) ? meta.lugares : (meta.lugar ? [meta.lugar] : []),
         materiales: Array.isArray(meta.materiales) ? meta.materiales.join(', ') : (meta.materiales || ''),
-        objetivos_generales: Array.isArray(meta.objetivos) ? meta.objetivos.join('\n') : (meta.objetivos || ''),
+        objetivos_generales: Array.isArray(meta.objetivos_generales || meta.objetivos)
+          ? (meta.objetivos_generales || meta.objetivos).join(', ')
+          : (typeof (meta.objetivos_generales || meta.objetivos) === 'string' && ((meta.objetivos_generales || meta.objetivos).includes('\n') || (meta.objetivos_generales || meta.objetivos).includes(';'))
+              ? (meta.objetivos_generales || meta.objetivos).split(/[\n;]+/).map((s: string) => s.trim()).filter(Boolean).join(', ')
+              : (meta.objetivos_generales || meta.objetivos || '')),
         variaciones: meta.variaciones || '',
         recomendaciones: meta.recomendaciones || '',
         justificacion_areas: meta.justificacion_areas || '',

@@ -393,10 +393,19 @@ export default function CrearArticuloPage() {
       if (m.materiales) {
         setValue('materiales', Array.isArray(m.materiales) ? m.materiales.join(', ') : m.materiales);
       }
-      if (m.objetivos_generales) {
-        setValue('objetivos_input', Array.isArray(m.objetivos_generales) ? m.objetivos_generales.join(', ') : m.objetivos_generales);
-      } else if (m.objetivos) {
-        setValue('objetivos_input', Array.isArray(m.objetivos) ? m.objetivos.join(', ') : m.objetivos);
+      const rawObjs = m.objetivos_generales || m.objetivos;
+      if (rawObjs) {
+        const formatearObjs = (val: any): string => {
+          if (Array.isArray(val)) return val.map((s) => String(s).trim()).filter(Boolean).join(', ');
+          if (typeof val === 'string') {
+            if (val.includes('\n') || val.includes(';')) {
+              return val.split(/[\n;]+/).map((s) => s.trim()).filter(Boolean).join(', ');
+            }
+            return val.trim();
+          }
+          return String(val);
+        };
+        setValue('objetivos_input', formatearObjs(rawObjs));
       }
       if (m.duracion) setValue('duracion', m.duracion);
       if (m.cantidad) setValue('cantidad', m.cantidad);
