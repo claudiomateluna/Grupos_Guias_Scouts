@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import type { Articulo, ObjEducacionMeta } from '@/types';
+import { supabase } from '@/lib/supabase';
 import { generarFichaActividadPdf, descargarBlobPdf } from '@/lib/pdf-ficha-actividad';
 
 interface ModalDescargarFichaPdfProps {
@@ -133,11 +134,37 @@ export default function ModalDescargarFichaPdf({
       setGenerando(true);
       setError(null);
 
+      // Obtener el logo configurado en Marca -> Logo Sidebar (path)
+      let logoSidebarPath = '/images/logos/LogoColor.svg';
+      try {
+        const { data } = await supabase
+          .from('configuracion_sitio')
+          .select('valor')
+          .eq('categoria', 'branding')
+          .eq('clave', 'logo_sidebar')
+          .maybeSingle();
+
+        if (data?.valor) {
+          let parsed: any = data.valor;
+          if (typeof parsed === 'string') {
+            try {
+              parsed = JSON.parse(parsed);
+            } catch {}
+          }
+          if (typeof parsed === 'string' && parsed.trim()) {
+            logoSidebarPath = parsed.trim();
+          }
+        }
+      } catch (err) {
+        console.warn('[pdf] Error leyendo logo_sidebar de configuracion_sitio:', err);
+      }
+
       const pdfBytes = await generarFichaActividadPdf({
         articulo,
         unidadSeleccionada,
         areaSeleccionada,
         objetivosPorRango,
+        logoUrl: logoSidebarPath,
       });
 
       const safeSlug = (articulo.slug || 'actividad').replace(/[^a-zA-Z0-9_-]/g, '_');

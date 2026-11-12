@@ -6,6 +6,7 @@ export interface OpcionesGeneracionPdf {
   unidadSeleccionada: string;
   areaSeleccionada: string;
   objetivosPorRango: Record<string, string>; // { "Infancia Media": "Texto...", "Infancia Tardía": "Texto..." }
+  logoUrl?: string; // Ruta del logo configurado en Logo Sidebar (path)
 }
 
 const WIN_ANSI_EXTRAS = new Set([
@@ -81,7 +82,6 @@ export function limpiarHtmlParaPdf(html?: string | null): string {
         cleanLines.push('');
       }
     } else {
-      // Eliminar línea en blanco redundante entre viñetas consecutivas
       if (
         s.startsWith('•') &&
         cleanLines.length >= 2 &&
@@ -100,8 +100,47 @@ export function limpiarHtmlParaPdf(html?: string | null): string {
   return sanitizarParaPdf(cleanLines.join('\n'));
 }
 
+/**
+ * Carga cualquier formato de imagen (SVG, PNG, WebP, JPG) en el navegador
+ * y la convierte a bytes PNG estándar para incrustarla en pdf-lib.
+ */
+export async function cargarImagenComoPng(url: string): Promise<Uint8Array | null> {
+  if (typeof window === 'undefined') return null;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const naturalW = img.naturalWidth > 0 ? img.naturalWidth : 300;
+        const naturalH = img.naturalHeight > 0 ? img.naturalHeight : 300;
+        const scale = naturalW < 300 ? 300 / naturalW : 1;
+
+        canvas.width = Math.round(naturalW * scale);
+        canvas.height = Math.round(naturalH * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(null);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(async (blob) => {
+          if (!blob) return resolve(null);
+          const buf = await blob.arrayBuffer();
+          resolve(new Uint8Array(buf));
+        }, 'image/png');
+      } catch (err) {
+        console.warn('[pdf-ficha] Error rasterizando logo para PDF:', err);
+        resolve(null);
+      }
+    };
+    img.onerror = () => {
+      console.warn('[pdf-ficha] No se pudo cargar el logo desde:', url);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
 export async function generarFichaActividadPdf(opciones: OpcionesGeneracionPdf): Promise<Uint8Array> {
-  const { articulo, unidadSeleccionada, areaSeleccionada, objetivosPorRango } = opciones;
+  const { articulo, unidadSeleccionada, areaSeleccionada, objetivosPorRango, logoUrl } = opciones;
   const meta = (articulo.metadata || {}) as Record<string, any>;
 
   const response = await fetch('/autorizacion/Docs_FichaDeActividad.pdf');
@@ -198,6 +237,51 @@ export async function generarFichaActividadPdf(opciones: OpcionesGeneracionPdf):
     fVar.setFontSize(8.5);
     fVar.setText(limpiarHtmlParaPdf(meta.variaciones || ''));
   } catch {}
+
+  // 13. Incrustar logo en el cuadro #F1F1F1 (superior izquierdo, junto al título)
+  const targetLogoUrl = logoUrl || '/images/logos/LogoColor.svg';
+  try {
+    const pngBytes = await cargarImagenComoPng(targetLogoUrl);
+    if (pngBytes) {
+      const logoImg = await pdfDoc.embedPng(pngBytes);
+      const firstPage = pdfDoc.getPages()[0];
+
+      // Bounding box exacto del cuadro #F1F1F1 en coordenadas pdf-lib (origen inferior izquierdo):
+      // x0 = 13.92, y0 = 750.48, ancho = 76.80, alto = 76.32
+      const boxX = 13.92;
+      const boxY = 750.48;
+      const boxW = 76.80;
+      const boxH = 76.32;
+      const padding = 2.0;
+
+      const maxW = boxW - padding * 2; // ~72.8 pt
+      const maxH = boxH - padding * 2; // ~72.3 pt
+
+      const imgW = logoImg.width;
+      const imgH = logoImg.height;
+      const aspect = imgW / imgH;
+
+      let drawW = maxW;
+      let drawH = drawW / aspect;
+
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH * aspect;
+      }
+
+      const drawX = boxX + (boxW - drawW) / 2;
+      const drawY = boxY + (boxH - drawH) / 2;
+
+      firstPage.drawImage(logoImg, {
+        x: drawX,
+        y: drawY,
+        width: drawW,
+        height: drawH,
+      });
+    }
+  } catch (logoErr) {
+    console.warn('[pdf-ficha] No se pudo incrustar el logo en el PDF:', logoErr);
+  }
 
   try {
     form.updateFieldAppearances(helvetica);

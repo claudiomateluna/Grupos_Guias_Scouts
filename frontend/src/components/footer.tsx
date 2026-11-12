@@ -151,7 +151,7 @@ const NuaManaFooter = () => {
         </div>
         <div className="text-center mt-4">
           <p className="text-[0.7em] font-body dark:text-fodclr5 uppercase tracking-widest">
-            Basado en la PWA de <a href="https://www.nuamana.cl" target="_blank" rel="noopener noreferrer" className="underline hover:text-foclr9 dark:hover:text-fodclr9 transition-colors">Nua Mana</a> obten la tuya en Github: <a href="https://github.com/nuamana/pwa" target="_blank" rel="noopener noreferrer" className="underline hover:text-foclr9 dark:hover:text-fodclr9 transition-colors">PWA Grupos Guias Scouts</a>
+            Basado en la PWA de <a href="https://www.nuamana.cl" target="_blank" rel="noopener noreferrer" className="underline hover:text-foclr9 dark:hover:text-fodclr9 transition-colors">Nua Mana</a> obten la tuya en Github: <a href="https://github.com/claudiomateluna/Grupos_Guias_Scouts" target="_blank" rel="noopener noreferrer" className="underline hover:text-foclr9 dark:hover:text-fodclr9 transition-colors">PWA Grupos Guias Scouts</a> o <a href="https://github.com/claudiomateluna/Distritos_Guias_Scouts" target="_blank" rel="noopener noreferrer" className="underline hover:text-foclr9 dark:hover:text-fodclr9 transition-colors">PWA Distritos Guias Scouts</a>
           </p>
         </div>
       </div>
