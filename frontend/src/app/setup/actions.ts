@@ -29,7 +29,9 @@ export interface SetupFormData {
   nombreGrupo: string;
   nombreCorto: string;
   pretitulo: string;
-  lema: string;
+  slogan: string;
+  mision: string;
+  lema?: string;
   zona: string;
   distrito: string;
   comuna: string;
@@ -165,16 +167,21 @@ export async function completeSetupAction(data: SetupFormData): Promise<{
     }
 
     // 5. Guardar configuración institucional en public.configuracion_sitio
+    const sloganVal = (data.slogan || data.lema || 'Siempre Guia - Siempre Scout').trim();
+    const misionVal = (data.mision || 'Nuestra misión es contribuir a la educación de jóvenes para que participen en la construcción de un mundo mejor.').trim();
+
     const brandingEntries = [
       { categoria: 'branding', clave: 'nombre_grupo', valor: data.nombreGrupo.trim(), descripcion: 'Nombre oficial del Grupo Scout' },
       { categoria: 'branding', clave: 'nombre_corto', valor: data.nombreCorto.trim(), descripcion: 'Nombre corto para encabezados' },
       { categoria: 'branding', clave: 'pretitulo', valor: (data.pretitulo || 'Guías y Scouts').trim(), descripcion: 'Texto pre-título' },
-      { categoria: 'branding', clave: 'lema', valor: (data.lema || 'Siempre Listos').trim(), descripcion: 'Lema del Grupo' },
+      { categoria: 'branding', clave: 'slogan', valor: sloganVal, descripcion: 'Slogan del encabezado' },
+      { categoria: 'branding', clave: 'mision', valor: misionVal, descripcion: 'Misión del Grupo' },
+      { categoria: 'branding', clave: 'lema', valor: sloganVal, descripcion: 'Lema del Grupo' },
       { categoria: 'branding', clave: 'zona', valor: (data.zona || 'Zona').trim(), descripcion: 'Zona scout oficial' },
       { categoria: 'branding', clave: 'distrito', valor: (data.distrito || 'Distrito').trim(), descripcion: 'Distrito scout oficial' },
       { categoria: 'seguridad', clave: 'clave_registro', valor: (data.claveRegistro || '2005').trim(), descripcion: 'Clave de registro de miembros' },
-      { categoria: 'seo', clave: 'title', valor: `${data.nombreGrupo.trim()} - ${data.lema || 'Siempre Listos'}`, descripcion: 'Título SEO del sitio' },
-      { categoria: 'seo', clave: 'description', valor: `Portal oficial del ${data.nombreGrupo.trim()}. Educación para la vida, empoderamiento juvenil y aventuras al aire libre.`, descripcion: 'Descripción SEO' },
+      { categoria: 'seo', clave: 'title', valor: `${data.nombreGrupo.trim()} - ${sloganVal}`, descripcion: 'Título SEO del sitio' },
+      { categoria: 'seo', clave: 'description', valor: `Portal oficial del ${data.nombreGrupo.trim()}. ${misionVal}`, descripcion: 'Descripción SEO' },
     ];
 
     for (const entry of brandingEntries) {

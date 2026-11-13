@@ -59,13 +59,13 @@ export async function resolveAuthEmailAction(identifier: string): Promise<{
       }
     }
 
-    const domainList = [
+    const domainList: string[] = [
       process.env.NEXT_PUBLIC_AUTH_DOMAIN,
       process.env.NEXT_PUBLIC_SITE_DOMAIN,
       'migrupoguiascout.cl',
       'nuamana.cl',
       'gruposcout.internal',
-    ].filter((d): d is string => Boolean(d) && !d.includes(':'));
+    ].filter((d): d is string => Boolean(d) && !d?.includes(':'));
 
     const candidateEmails: string[] = [];
     const rutVariants = Array.from(new Set([canonical.toLowerCase(), padded.toLowerCase(), rawWithHyphen.toLowerCase()]));

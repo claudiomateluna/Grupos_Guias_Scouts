@@ -27,20 +27,22 @@ export default function SetupWizardPage() {
 
   // Form State
   const [formData, setFormData] = useState<SetupFormData>({
-    nombreGrupo: 'Grupo de Guías y Scouts',
-    nombreCorto: 'Mi Grupo Scout',
+    nombreGrupo: '',
+    nombreCorto: '',
     pretitulo: 'Guías y Scouts',
-    lema: 'Siempre Listos para Servir',
-    zona: 'La Florida',
-    distrito: 'Mapurayen',
-    comuna: 'Santiago',
+    slogan: '',
+    mision: '',
+    lema: '',
+    zona: '',
+    distrito: '',
+    comuna: '',
     unidades: DEFAULT_UNIDADES,
     adminNombres: '',
     adminApellidos: '',
     adminRut: '',
     adminEmail: '',
     adminPassword: '',
-    adminTelefono: '+569',
+    adminTelefono: '+56 9 ',
     adminReligion: 'Laica / No profesa',
     adminSexo: 'No especifica',
     adminFechaNacimiento: '1990-01-01',
@@ -307,15 +309,34 @@ export default function SetupWizardPage() {
 
               <div>
                 <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
-                  Lema del Grupo
+                  Slogan del Encabezado (Lema Corto)
                 </label>
                 <input
                   type="text"
-                  value={formData.lema}
-                  onChange={(e) => setFormData({ ...formData, lema: e.target.value })}
-                  placeholder="Ej: Siempre Listos para Servir"
+                  value={formData.slogan}
+                  onChange={(e) => setFormData({ ...formData, slogan: e.target.value })}
+                  placeholder="Ej: Siempre Guia - Siempre Scout o Siempre Listos"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4"
                 />
+                <p className="text-[0.75em] text-clr3/70 mt-1">
+                  Frase breve que acompaña al logotipo en la barra de navegación superior.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
+                  Misión o Propósito del Grupo
+                </label>
+                <textarea
+                  rows={2}
+                  value={formData.mision}
+                  onChange={(e) => setFormData({ ...formData, mision: e.target.value })}
+                  placeholder="Ej: Contribuir a la educación integral de niños, niñas y jóvenes mediante el Método Scout..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4 resize-none"
+                />
+                <p className="text-[0.75em] text-clr3/70 mt-1">
+                  Declaración institucional que se muestra en el pie de página (footer) y como descripción en motores de búsqueda.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
