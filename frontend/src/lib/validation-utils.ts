@@ -55,3 +55,50 @@ export const validarRut = (rut: string): boolean => {
   const expectedDv = res === 11 ? '0' : res === 10 ? 'k' : res.toString();
   return expectedDv === dv.toLowerCase();
 };
+
+/**
+ * Valida formato estándar de correo electrónico.
+ */
+export const validarEmail = (email?: string | null): boolean => {
+  if (!email) return false;
+  const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  return regex.test(email.trim());
+};
+
+/**
+ * Aplica máscara de teléfono chileno (+56 9 XXXX XXXX).
+ */
+export const aplicarMascaraTelefono = (valor: string): string => {
+  let digits = valor.replace(/\D/g, '');
+  if (digits.startsWith('56')) {
+    digits = digits.slice(2);
+  }
+  if (!digits.startsWith('9') && digits.length > 0) {
+    digits = '9' + digits;
+  }
+  digits = digits.slice(0, 9);
+
+  let formatted = '+56';
+  if (digits.length > 0) {
+    formatted += ' ' + digits.substring(0, 1);
+  }
+  if (digits.length > 1) {
+    formatted += ' ' + digits.substring(1, 5);
+  }
+  if (digits.length > 5) {
+    formatted += ' ' + digits.substring(5, 9);
+  }
+  return formatted;
+};
+
+/**
+ * Valida teléfono celular chileno de 9 dígitos (+56 9 XXXX XXXX).
+ */
+export const validarTelefonoChileno = (telefono?: string | null): boolean => {
+  if (!telefono) return false;
+  let digits = telefono.replace(/\D/g, '');
+  if (digits.startsWith('56')) {
+    digits = digits.slice(2);
+  }
+  return digits.length === 9 && digits.startsWith('9');
+};

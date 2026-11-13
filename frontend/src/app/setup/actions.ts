@@ -2,7 +2,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { revalidateTag, revalidatePath } from 'next/cache';
-import { validarRut, normalizeRut } from '@/lib/validation-utils';
+import { validarRut, normalizeRut, validarEmail, validarTelefonoChileno } from '@/lib/validation-utils';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -107,8 +107,11 @@ export async function completeSetupAction(data: SetupFormData): Promise<{
     if (!data.adminRut || !validarRut(data.adminRut)) {
       return { success: false, error: 'El R.U.T. del administrador no es válido.' };
     }
-    if (!data.adminEmail || !data.adminEmail.includes('@')) {
-      return { success: false, error: 'El correo electrónico del administrador es inválido.' };
+    if (!data.adminEmail || !validarEmail(data.adminEmail)) {
+      return { success: false, error: 'El correo electrónico del administrador no tiene un formato válido.' };
+    }
+    if (data.adminTelefono && !validarTelefonoChileno(data.adminTelefono)) {
+      return { success: false, error: 'El teléfono de contacto debe tener 9 dígitos (+56 9 XXXX XXXX).' };
     }
     if (!data.adminPassword || data.adminPassword.length < 6) {
       return { success: false, error: 'La contraseña debe tener al menos 6 caracteres.' };
