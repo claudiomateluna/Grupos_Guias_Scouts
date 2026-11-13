@@ -9,6 +9,7 @@ import Link from 'next/link'
 import SecondaryHeader from '@/components/SecondaryHeader'
 import { validarRut } from '@/lib/validation-utils'
 import { checkIsFirstRun } from '@/app/setup/actions'
+import { resolveAuthEmailAction } from './actions'
 
 const loginSchema = z.object({
   rut: z.string().min(8, 'RUT inválido').refine(validarRut, { message: 'RUT inválido' }),
@@ -42,7 +43,7 @@ export default function LoginPage() {
     }
   }, [])
 
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   })
 
@@ -52,6 +53,9 @@ export default function LoginPage() {
     try {
       const cleanRut = data.rut.trim().toUpperCase().replace(/\./g, '').toLowerCase()
 
+      // 1. Resolver el email exacto registrado en Supabase Auth mediante Server Action
+      const resolved = await resolveAuthEmailAction(data.rut)
+
       const candidateDomains = [
         process.env.NEXT_PUBLIC_AUTH_DOMAIN,
         process.env.NEXT_PUBLIC_SITE_DOMAIN,
@@ -60,15 +64,21 @@ export default function LoginPage() {
         'gruposcout.internal',
       ].filter((d): d is string => typeof d === 'string' && !d.includes(':'))
 
-      const uniqueDomains = Array.from(new Set(candidateDomains))
+      const domainCandidates = candidateDomains.map((d) => `${cleanRut}@${d}`)
+      const allCandidates = [
+        resolved.email,
+        ...(resolved.candidateEmails || []),
+        ...domainCandidates,
+      ].filter((e): e is string => Boolean(e))
+
+      const uniqueEmails = Array.from(new Set(allCandidates))
 
       let lastError: any = null
       let authenticated = false
 
-      for (const domain of uniqueDomains) {
-        const emailAlias = `${cleanRut}@${domain}`
+      for (const email of uniqueEmails) {
         const { error: authError } = await supabase.auth.signInWithPassword({
-          email: emailAlias,
+          email,
           password: data.password,
         })
 
@@ -120,13 +130,14 @@ export default function LoginPage() {
               <label className="block text-[0.8em] font-black uppercase tracking-widest text-clr4 dark:text-dclr4 mb-2 ml-4">R.U.N. de Usuario</label>
               <input 
                 type="text" 
-                {...register('rut')} 
+                {...register('rut', {
+                  onChange: (e) => {
+                    let v = e.target.value.toUpperCase().replace(/[^0-9K]/g, ''); 
+                    if (v.length > 1) v = v.slice(0, -1) + '-' + v.slice(-1); 
+                    setValue('rut', v, { shouldValidate: true });
+                  }
+                })} 
                 placeholder="12345678-9"
-                onInput={(e: React.FormEvent<HTMLInputElement>) => {
-                  let v = e.currentTarget.value.toUpperCase().replace(/[^0-9K]/g, ''); 
-                  if (v.length > 1) v = v.slice(0, -1) + '-' + v.slice(-1); 
-                  e.currentTarget.value = v;
-                }}
                 className="w-full bg-clr1 dark:bg-dclr1 border-2 border-transparent border-clr7 dark:border-dclr7 focus:border-clr6 dark:focus:border-dclr6 rounded-2xl p-4 text-clr2 dark:text-dclr2 outline-none transition-all font-bold text-lg text-center tracking-widest shadow-inner placeholder:text-clr3/50 dark:placeholder:text-dclr3/50" 
               />
               {errors.rut && <p className="text-clr7 dark:text-dclr7 text-[0.8em] mt-2 ml-4 font-black uppercase tracking-wider">{errors.rut.message}</p>}

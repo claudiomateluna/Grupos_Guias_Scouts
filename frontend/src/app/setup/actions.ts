@@ -2,7 +2,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { revalidateTag, revalidatePath } from 'next/cache';
-import { validarRut } from '@/lib/validation-utils';
+import { validarRut, normalizeRut } from '@/lib/validation-utils';
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
@@ -113,7 +113,7 @@ export async function completeSetupAction(data: SetupFormData): Promise<{
     }
 
     const supabase = getAdminClient();
-    const cleanRut = data.adminRut.trim().toUpperCase().replace(/\./g, '');
+    const cleanRut = normalizeRut(data.adminRut) || data.adminRut.trim().toUpperCase().replace(/\./g, '');
 
     // 3. Crear usuario en auth.users
     const siteDomain = process.env.NEXT_PUBLIC_SITE_DOMAIN || 'migrupoguiascout.cl';
