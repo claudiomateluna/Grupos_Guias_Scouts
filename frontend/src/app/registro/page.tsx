@@ -420,17 +420,36 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Qué tipo de usuario eres?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Elige el tipo de usuario que estás registrando en nuestro sitio web.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {['golondrina', 'lobato (a)', 'guia', 'scout', 'pionera (o)', 'caminante', 'dirigente', 'guiadora', 'apoderado'].map(r => (
-                    <label key={r} className={`flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all ${rol === r ? 'border-clr4 bg-clr4' : 'border-clr7 dark:border-dclr7 hover:border-clr4'}`}>
-                      <input type="radio" value={r} {...register('rol')} className="hidden" />
-                      <span className="font-bold uppercase text-[0.8em] tracking-widest text-clr4 dark:text-dclr4">{r}</span>
-                    </label>
-                  ))}
+                  {['golondrina', 'lobato (a)', 'guia', 'scout', 'pionera (o)', 'caminante', 'dirigente', 'guiadora', 'apoderado'].map(r => {
+                    const isSelected = rol === r;
+                    return (
+                      <label 
+                        key={r} 
+                        className={`flex items-center p-4 border-2 rounded-2xl cursor-pointer transition-all ${
+                          isSelected 
+                            ? 'border-clr4 dark:border-dclr4 bg-clr4 dark:bg-dclr4 shadow-md' 
+                            : 'border-clr7 dark:border-dclr7 bg-transparent hover:border-clr4 dark:hover:border-dclr4'
+                        }`}
+                      >
+                        <input type="radio" value={r} {...register('rol')} className="hidden" />
+                        <span className={`font-bold uppercase text-[0.8em] tracking-widest ${
+                          isSelected 
+                            ? 'text-white dark:text-white font-black' 
+                            : 'text-clr4 dark:text-dclr4'
+                        }`}>
+                          {r}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
 
                 <p className={infoBoxStyle}>Selecciona un tipo de usuario de la lista. <br></br><br></br>De acuerdo a la opción seleccionada los campos de más adelante serán diferentes, por esto es fundamental que elijas adecuadamente. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
                 {(rol === 'dirigente' || rol === 'guiadora') && (
-                  <p className="mt-6 p-4 bg-clr5 dark:bg-dclr5 text-clr5 dark:text-dclr5 text-xs font-bold rounded-2xl border border-clr5 dark:border-dclr5">Nota: El registro como {rol} será validado manualmente por la directiva.</p>
+                  <p className="mt-6 p-4 bg-amber-500/15 dark:bg-amber-500/20 text-amber-950 dark:text-amber-200 text-xs font-bold rounded-2xl border border-amber-500/40 dark:border-amber-500/40 flex items-center gap-2">
+                    <span className="text-base">⚠️</span>
+                    <span>Nota: El registro como <span className="uppercase">{rol}</span> será validado manualmente por la directiva.</span>
+                  </p>
                 )}
               </div>
             )}
