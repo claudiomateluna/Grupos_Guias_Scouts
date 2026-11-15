@@ -11,6 +11,7 @@ import { validarRut } from '@/lib/validation-utils'
 import { toast } from 'sonner';
 import { useSiteConfigSafe } from '@/contexts/site-config-context';
 import { validarClaveRegistroAction } from './actions';
+import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/territorio-agsch';
 
 // --- FUNCIONES DE AYUDA ---
 const aplicarMascaraTelefono = (val: string) => {
@@ -93,7 +94,7 @@ function RegistroContent() {
   const siteConfig = useSiteConfigSafe()
   const nombreGrupo = siteConfig?.branding?.nombre_grupo || 'Grupo Guía y Scout'
   const dominioGrupo = (siteConfig as any)?.branding?.dominio || process.env.NEXT_PUBLIC_SITE_DOMAIN || 'migrupoguiascout.cl'
-  const defaultZona = siteConfig?.branding?.zona || 'La Florida'
+  const defaultZona = normalizarZonaAGSCh(siteConfig?.branding?.zona)
   const defaultDistrito = siteConfig?.branding?.distrito || 'Mapurayen'
   const [currentStep, setCurrentStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -126,7 +127,8 @@ function RegistroContent() {
   // Sincronizar zona y distrito desde siteConfig o directamente desde configuracion_sitio
   useEffect(() => {
     if (siteConfig?.branding?.zona) {
-      setValue('zona', siteConfig.branding.zona)
+      const zNorm = normalizarZonaAGSCh(siteConfig.branding.zona)
+      setValue('zona', zNorm)
       if (siteConfig.branding.distrito) {
         setValue('distrito', siteConfig.branding.distrito)
       }
@@ -152,11 +154,12 @@ function RegistroContent() {
             if (row.clave === 'distrito' && typeof val === 'string') bDistrito = val
           }
           if (bZona) {
-            setValue('zona', bZona)
-            if (bDistrito && zonasDistritos[bZona]?.includes(bDistrito)) {
+            const zNorm = normalizarZonaAGSCh(bZona)
+            setValue('zona', zNorm)
+            if (bDistrito && (zonasDistritos[zNorm]?.includes(bDistrito) || zonasDistritos[bZona]?.includes(bDistrito))) {
               setValue('distrito', bDistrito)
-            } else if (zonasDistritos[bZona]?.[0]) {
-              setValue('distrito', zonasDistritos[bZona][0])
+            } else if (zonasDistritos[zNorm]?.[0]) {
+              setValue('distrito', zonasDistritos[zNorm][0])
             }
           }
         }
@@ -184,17 +187,7 @@ function RegistroContent() {
   const relaciones = ['No Aplica', 'Madre', 'Padre', 'Hermana (o)', 'Tía (o)', 'Abuela (o)', 'Sobrina (o)', 'Hija (o)', 'Otra']
   const unidades = ['No Aplica', 'Bandada', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad']
   
-  const zonasDistritos: Record<string, string[]> = {
-    'Cajón del Maipo': ['Camilo Henríquez', 'Las Vizcachas', 'Puente Alto Poniente'],
-    'Santiago Centro': ['Cerro Huelén', 'Santiago Centro', 'Providencia'],
-    'Santiago Cordillera': ['Apoquindo', 'Los Leones', 'Manquehue', 'Vitacura'],
-    'La Florida': ['Bellavista', 'Mapurayen', 'Peñimahuida'],
-    'Maipo': ['San Bernardo', 'El Bosque', 'Valle del Maipo'],
-    'Santiago Norte': ['Chacabuco', 'Conchalí', 'La Cañadilla', 'Quilicura', 'Renca'],
-    'Santiago Oeste': ['Cerrillos', 'Maipú Nuevo Extremo', 'Melipilla', 'Pila del Ganso', 'Quilamapu', 'Quinta Normal-Cerro Navia', 'Talakanta'],
-    'Santiago Oriente': ['La Reina', 'Macul', 'Ñuñoa', 'Pedro de Valdivia', 'Peñalolén'],
-    'Santiago Sur': ['La Cisterna', 'La Granja', 'Pedro Aguirre Cerda', 'San Joaquín', 'San Miguel', 'Santa Rosa']
-  }
+  const zonasDistritos = ZONAS_DISTRITOS_AGSCH
 
   const enfermedadesOpciones = ['Diabetes mellitus', 'Hipertensión arterial', 'Patología cardiaca', 'Dolor de cabeza', 'Asma', 'Tuberculosis', 'Epilepsia', 'Enfermedad renal', 'Alteraciones sanguíneas', 'Enfermedad autoinmune', 'Hipo/Hipertiroidismo', 'Ninguna', 'Otra']
   const nacionalidades = ['Argentina', 'Boliviana', 'Brasileña', 'Chilena', 'Colombiana', 'Costarricense', 'Cubana', 'Ecuatoriana', 'Salvadoreña', 'Guatemalteca', 'Haitiana', 'Hondureña', 'Mexicana', 'Nicaragüense', 'Panameña', 'Paraguaya', 'Peruana', 'Dominicana', 'Uruguaya', 'Venezolana', 'Otra']
@@ -583,7 +576,7 @@ function RegistroContent() {
                   <div className="space-y-2">
                     <label className="text-[0.8em] font-black uppercase text-clr3 tracking-widest ml-4">Zona Administrativa</label>
                     <select {...register('zona', { onChange: (e) => { const nZ = e.target.value; const pD = zonasDistritos[nZ]?.[0] || ''; setValue('distrito', pD); } })} className={inputStyle}>
-                      {Object.keys(zonasDistritos).map(z => <option key={z} value={z}>{z}</option>)}
+                      {ZONAS_AGSCH.map(z => <option key={z} value={z}>{z}</option>)}
                     </select>
                   </div>
                   <div className="space-y-2">
@@ -594,7 +587,7 @@ function RegistroContent() {
                   </div>
                 </div>
 
-                <p className={infoBoxStyle}>Indica la Zona y Distrito administrativo de la Asociación de Guías y Scouts de Chile a la que pertenece tu grupo. Normalmente es Zona "{siteConfig?.branding?.zona || 'La Florida'}" y Distrito "{siteConfig?.branding?.distrito || 'Mapurayen'}". <br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios</span></p>
+                <p className={infoBoxStyle}>Indica la Zona y Distrito administrativo de la Asociación de Guías y Scouts de Chile a la que pertenece tu grupo. Normalmente es Zona "{normalizarZonaAGSCh(siteConfig?.branding?.zona)}" y Distrito "{siteConfig?.branding?.distrito || 'Mapurayen'}". <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Estos campos son obligatorios</span></p>
               </div>
             )}
 

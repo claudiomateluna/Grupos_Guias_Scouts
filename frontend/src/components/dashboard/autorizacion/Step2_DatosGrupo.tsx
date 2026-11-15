@@ -3,10 +3,11 @@
 import DOMPurify from 'dompurify'
 import type { StepProps } from '@/types/autorizacion'
 import { useSiteConfigSafe } from '@/contexts/site-config-context'
+import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/territorio-agsch'
 
 export default function Step2_DatosGrupo({ formData, setFormData, perfil }: StepProps) {
   const siteConfig = useSiteConfigSafe()
-  const defaultZona = siteConfig?.branding?.zona || 'La Florida'
+  const defaultZona = normalizarZonaAGSCh(siteConfig?.branding?.zona)
   const defaultDistrito = siteConfig?.branding?.distrito || 'Mapurayen'
 
   const unidadesMap: Record<number, string> = { 1: 'Manada', 2: 'Compañía', 3: 'Tropa', 4: 'Avanzada', 5: 'Clan' };
@@ -21,17 +22,7 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
   const tooltipStyle = "fixed z-[300] left-1/2 -translate-x-1/2 top-1/4 w-[90%] max-w-lg p-6 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[1em] font-medium leading-relaxed rounded-[2rem] shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 border-2 border-pclr14 backdrop-blur-md";
 
   const unidades = ['No Aplica', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad'];
-  const zonasDistritos: Record<string, string[]> = {
-    'Cajón del Maipo': ['Camilo Henríquez', 'Las Vizcachas', 'Puente Alto Poniente'],
-    'Santiago Centro': ['Cerro Huelén', 'Santiago Centro', 'Providencia'],
-    'Santiago Cordillera': ['Apoquindo', 'Los Leones', 'Manquehue', 'Vitacura'],
-    'La Florida': ['Bellavista', 'Mapurayen', 'Peñimahuida'],
-    'Maipo': ['San Bernardo', 'El Bosque', 'Valle del Maipo'],
-    'Santiago Norte': ['Chacabuco', 'Conchalí', 'La Cañadilla', 'Quilicura', 'Renca'],
-    'Santiago Oeste': ['Cerrillos', 'Maipú Nuevo Extremo', 'Melipilla', 'Pila del Ganso', 'Quilamapu', 'Quinta Normal-Cerro Navia', 'Talakanta'],
-    'Santiago Oriente': ['La Reina', 'Macul', 'Ñuñoa', 'Pedro de Valdivia', 'Peñalolén'],
-    'Santiago Sur': ['La Cisterna', 'La Granja', 'Pedro Aguirre Cerda', 'San Joaquín', 'San Miguel', 'Santa Rosa']
-  };
+  const zonasDistritos = ZONAS_DISTRITOS_AGSCH;
 
   const currentZona = formData.zona || perfil.zona || defaultZona;
 
@@ -85,7 +76,7 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
 
         <Field label="¿En que Zona está tu grupo?" info={`Indica la Zona administrativa de la Asociación de Guías y Scouts de Chile a la que pertenece el grupo Guía y Scout que seleccionaste antes, normalmente es '${defaultZona}'.<br/> *Este Dato es Obligatorio`}>
           <select defaultValue={currentZona} onChange={(e) => setFormData({ ...formData, zona: e.target.value, distrito: zonasDistritos[e.target.value][0] })} className={inputStyle}>
-            {Object.keys(zonasDistritos).map(z => <option key={z} value={z}>{z}</option>)}
+            {ZONAS_AGSCH.map(z => <option key={z} value={z}>{z}</option>)}
           </select>
         </Field>
 
