@@ -10,6 +10,7 @@ import SecondaryHeader from '@/components/SecondaryHeader'
 import { validarRut } from '@/lib/validation-utils'
 import { toast } from 'sonner';
 import { useSiteConfigSafe } from '@/contexts/site-config-context';
+import { validarClaveRegistroAction } from './actions';
 
 // --- FUNCIONES DE AYUDA ---
 const aplicarMascaraTelefono = (val: string) => {
@@ -27,7 +28,7 @@ const aplicarMascaraTelefono = (val: string) => {
 
 // --- ESQUEMA DE VALIDACIÓN ---
 const registroSchema = z.object({
-  claveAutorizacion: z.string().min(1, 'La clave es requerida').refine(val => val === (process.env.NEXT_PUBLIC_REGISTRATION_KEY || '2005'), { message: 'Clave incorrecta' }),
+  claveAutorizacion: z.string().min(1, 'La clave es requerida'),
   rol: z.enum(['golondrina', 'lobato (a)', 'guia', 'scout', 'pionera (o)', 'caminante', 'dirigente', 'guiadora', 'apoderado']),
   nombres: z.string().min(2, 'Requerido'),
   apellidos: z.string().min(2, 'Requerido'),
@@ -98,7 +99,7 @@ function RegistroContent() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [registroError, setRegistroError] = useState<string | null>(null)
 
-  const { register, handleSubmit, watch, control, setValue, formState: { errors }, trigger } = useForm<z.infer<typeof registroSchema>>({
+  const { register, handleSubmit, watch, control, setValue, setError, clearErrors, formState: { errors }, trigger } = useForm<z.infer<typeof registroSchema>>({
     resolver: zodResolver(registroSchema) as never,
     mode: 'onChange',
     defaultValues: {
@@ -199,6 +200,30 @@ function RegistroContent() {
   const nacionalidades = ['Argentina', 'Boliviana', 'Brasileña', 'Chilena', 'Colombiana', 'Costarricense', 'Cubana', 'Ecuatoriana', 'Salvadoreña', 'Guatemalteca', 'Haitiana', 'Hondureña', 'Mexicana', 'Nicaragüense', 'Panameña', 'Paraguaya', 'Peruana', 'Dominicana', 'Uruguaya', 'Venezolana', 'Otra']
 
   const nextStep = async () => {
+    if (currentStep === 1) {
+      clearErrors('claveAutorizacion')
+      const clave = watch('claveAutorizacion')
+      if (!clave || !clave.trim()) {
+        setError('claveAutorizacion', { message: 'La clave es requerida' })
+        return
+      }
+      setIsSubmitting(true)
+      try {
+        const res = await validarClaveRegistroAction(clave)
+        if (!res.valid) {
+          setError('claveAutorizacion', { message: res.error || 'Clave incorrecta' })
+          setIsSubmitting(false)
+          return
+        }
+      } catch {
+        setError('claveAutorizacion', { message: 'Error al verificar la clave' })
+        setIsSubmitting(false)
+        return
+      } finally {
+        setIsSubmitting(false)
+      }
+    }
+
     const fieldsByStep: Record<number, any[]> = {
       1: ['claveAutorizacion'], 2: ['rol'], 3: ['nombres', 'apellidos', 'nombreSocial', 'nacionalidad'], 4: ['rut'],
       6: ['fechaNacimiento'], 7: ['email'], 8: ['direccion', 'comuna'], 9: ['sexo'], 10: ['religion'],
@@ -230,6 +255,12 @@ function RegistroContent() {
     setIsSubmitting(true)
     setRegistroError(null)
     try {
+      // 0. Validar clave de registro con el servidor antes de proceder
+      const validacionClave = await validarClaveRegistroAction(data.claveAutorizacion)
+      if (!validacionClave.valid) {
+        throw new Error(validacionClave.error || 'La clave de autorización es incorrecta.')
+      }
+
       // 1. Crear Usuario en Supabase Auth usando el RUT como identificador (alias)
       const emailAlias = `${data.rut.toLowerCase()}@${dominioGrupo}`;
       
