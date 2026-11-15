@@ -90,6 +90,8 @@ function RegistroContent() {
   const apoderadoIdParam = searchParams.get('apoderado_id')
 
   const siteConfig = useSiteConfigSafe()
+  const nombreGrupo = siteConfig?.branding?.nombre_grupo || 'Grupo Guía y Scout'
+  const dominioGrupo = (siteConfig as any)?.branding?.dominio || process.env.NEXT_PUBLIC_SITE_DOMAIN || 'migrupoguiascout.cl'
   const defaultZona = siteConfig?.branding?.zona || 'La Florida'
   const defaultDistrito = siteConfig?.branding?.distrito || 'Mapurayen'
   const [currentStep, setCurrentStep] = useState(1)
@@ -229,7 +231,7 @@ function RegistroContent() {
     setRegistroError(null)
     try {
       // 1. Crear Usuario en Supabase Auth usando el RUT como identificador (alias)
-      const emailAlias = `${data.rut.toLowerCase()}@nuamana.cl`;
+      const emailAlias = `${data.rut.toLowerCase()}@${dominioGrupo}`;
       
       const { data: auth, error: authE } = await supabase.auth.signUp({
         email: emailAlias,
@@ -271,7 +273,7 @@ function RegistroContent() {
         distrito: data.distrito,
         sexo: data.sexo,
         religion: data.religion,
-        pertenece_grupo_nua_mana: data.perteneceNuaMana === 'Guías y Scouts Nua Mana',
+        pertenece_grupo_nua_mana: Boolean(data.perteneceNuaMana && (data.perteneceNuaMana === nombreGrupo || data.perteneceNuaMana !== 'Otro')),
         nombre_grupo: data.perteneceNuaMana,
         colegio: data.colegio,
         nivel_educacional: data.nivelEducacional,
@@ -342,7 +344,7 @@ function RegistroContent() {
         toast.success('Registro completado. Tu cuenta de ' + data.rol + ' está en revisión por la directiva. Te avisaremos cuando sea activada.')
         window.location.href = '/login'
       } else {
-        toast.info('¡Bienvenido a Nua Mana! Ya puedes acceder a tu panel.')
+        toast.info(`¡Bienvenido a ${nombreGrupo}! Ya puedes acceder a tu panel.`)
         window.location.href = '/panel'
       }
     } catch (e: unknown) {
@@ -363,7 +365,7 @@ function RegistroContent() {
         <div className="w-full max-w-2xl bg-clr1 dark:bg-dclr1 rounded-[1rem] p-2 md:p-4 shadow-2xl border border-clr7 dark:border-dclr7 animate-in fade-in zoom-in duration-700">
           <div className="mb-12 space-y-4">
             <div className="flex justify-between items-end">
-              <h1 className="text-2xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter leading-none">Inscripción Nua Mana</h1>
+              <h1 className="text-2xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter leading-none">Inscripción {nombreGrupo}</h1>
               <span className="text-[0.8em] font-black text-clr3 uppercase tracking-widest">Paso {currentStep} de 25</span>
             </div>
             <div className="h-2 w-full bg-clr7 dark:bg-dclr7 rounded-full overflow-hidden">
@@ -467,7 +469,7 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Cuál es tu Correo?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Escribe tu correo electrónico, con este correo podrás luego restablecer tu contraseña y/o iniciar sesión en la página.</p>
                 <input type="email" {...register('email')} placeholder="email@dominio.com" className={inputStyle} />
-                <p className={infoBoxStyle}>Ingrese el correo electrónico de la persona que esta registrando<br></br><br></br>El correo electrónico es obligatorio ya que es necesario en caso de necesitar restablecer la contraseña de la página o donde se enviaran las copias de formulario y autorizaciones que complete, el correo tiene un formato nombre@dominio.extensión. <br></br><br></br>En caso de ser menor de edad y no tener un correo electrónico puede completar este campo con el RUT y el dominio del grupo, Ejemplo: 12345678-9@nuamana.cl <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Ingrese el correo electrónico de la persona que esta registrando<br></br><br></br>El correo electrónico es obligatorio ya que es necesario en caso de necesitar restablecer la contraseña de la página o donde se enviaran las copias de formulario y autorizaciones que complete, el correo tiene un formato nombre@dominio.extensión. <br></br><br></br>En caso de ser menor de edad y no tener un correo electrónico puede completar este campo con el RUT y el dominio del grupo, Ejemplo: 12345678-9@{dominioGrupo} <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -514,7 +516,7 @@ function RegistroContent() {
                   <div className="space-y-4">
                     <label className="text-[0.8em] font-black uppercase text-clr3 tracking-widest ml-4">Grupo</label>
                     <div className="flex flex-col gap-2">
-                      {['Guías y Scouts Nua Mana', 'Otro'].map(g => (
+                      {[nombreGrupo, 'Otro'].map(g => (
                         <label key={g} className="flex items-center gap-2 font-bold dark:text-dclr2 text-[1em]">
                           <input type="radio" value={g} {...register('perteneceNuaMana')} /> {g}
                         </label>
@@ -759,7 +761,7 @@ function RegistroContent() {
             {currentStep === 23 && (
               <div className="animate-in fade-in duration-500">
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8 text-center">Uso de Imagen</h2>
-                <p className={infoBoxStyle}>Esto incluye el uso de la imagen y la voz de la persona registrada para promover, difundir y documentar las actividades, eventos y programas de <b>Guías y Scouts Nua Mana</b>. La imagen y voz podrán ser utilizadas en materiales informativos, educativos, promocionales, comerciales o para cualquier otro fin que <b>Guías y Scouts Nua Mana</b> estime conveniente, sin limitación de tiempo o de territorios. Esto incluye, pero no se limita a, impresiones, publicaciones digitales, sitios web, redes sociales y otros medios o plataformas, actuales o futuros.<br></br><br></br>Declaro que la persona registrada ha sido informado sobre esta autorización, que asiente y se encuentra de acuerdo con la utilización de su imagen y voz.<br></br><br></br>Reconozco y acepto que <b>Guías y Scouts Nua Mana</b> tiene el derecho de editar, modificar, adaptar y alterar el material audiovisual y gráfico de acuerdo con sus necesidades, respetando siempre los principios de moral y buenas costumbres. Entiendo que <b>Guías y Scouts Nua Mana</b> puede optar por no utilizar el material capturado o utilizar solo una parte de este, y que no tengo derecho a recibir compensación económica alguna por el uso de dicho material. Aunque la autorización es amplia, tengo el derecho de solicitar la eliminación de la imagen y voz de la persona registrada de futuros materiales mediante notificación escrita a quien corresponda en <b>Guías y Scouts Nua Mana</b> (Nivel Grupal, Distrital, Zonal o Nacional), quien procederá a efectuar la eliminación en un plazo razonable.<br></br><br></br>Declaro que he leído y comprendido en su totalidad el contenido de este documento y confirmo que soy la tutora o el tutor legal, de la persona registrada mencionada, con la capacidad legal para otorgar esta autorización.</p>
+                <p className={infoBoxStyle}>Esto incluye el uso de la imagen y la voz de la persona registrada para promover, difundir y documentar las actividades, eventos y programas de <b>{nombreGrupo}</b>. La imagen y voz podrán ser utilizadas en materiales informativos, educativos, promocionales, comerciales o para cualquier otro fin que <b>{nombreGrupo}</b> estime conveniente, sin limitación de tiempo o de territorios. Esto incluye, pero no se limita a, impresiones, publicaciones digitales, sitios web, redes sociales y otros medios o plataformas, actuales o futuros.<br></br><br></br>Declaro que la persona registrada ha sido informado sobre esta autorización, que asiente y se encuentra de acuerdo con la utilización de su imagen y voz.<br></br><br></br>Reconozco y acepto que <b>{nombreGrupo}</b> tiene el derecho de editar, modificar, adaptar y alterar el material audiovisual y gráfico de acuerdo con sus necesidades, respetando siempre los principios de moral y buenas costumbres. Entiendo que <b>{nombreGrupo}</b> puede optar por no utilizar el material capturado o utilizar solo una parte de este, y que no tengo derecho a recibir compensación económica alguna por el uso de dicho material. Aunque la autorización es amplia, tengo el derecho de solicitar la eliminación de la imagen y voz de la persona registrada de futuros materiales mediante notificación escrita a quien corresponda en <b>{nombreGrupo}</b> (Nivel Grupal, Distrital, Zonal o Nacional), quien procederá a efectuar la eliminación en un plazo razonable.<br></br><br></br>Declaro que he leído y comprendido en su totalidad el contenido de este documento y confirmo que soy la tutora o el tutor legal, de la persona registrada mencionada, con la capacidad legal para otorgar esta autorización.</p>
                 <div className="flex justify-center gap-10 mt-10">
                   <label className="flex items-center gap-2 font-black dark:text-dclr2"><input type="radio" value="si" {...register('autorizaFotos')} /> AUTORIZO</label>
                   <label className="flex items-center gap-2 font-black dark:text-dclr2"><input type="radio" value="no" {...register('autorizaFotos')} /> NO AUTORIZO</label>

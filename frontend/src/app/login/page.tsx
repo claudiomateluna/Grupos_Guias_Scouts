@@ -171,16 +171,26 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {isFirstRun && !setupSuccess && (
-            <div className="mt-8 text-center pt-6 border-t border-clr7/30">
+          <div className="mt-8 text-center pt-6 border-t border-clr7/30 space-y-3">
+            <p className="text-[0.85em] text-clr2 dark:text-dclr2 font-medium">
+              ¿Aún no tienes una cuenta?{' '}
+              <Link 
+                href="/registro" 
+                className="text-clr4 dark:text-dclr4 font-black hover:underline uppercase tracking-wider text-[0.9em]"
+              >
+                Regístrate aquí ➔
+              </Link>
+            </p>
+
+            {isFirstRun && !setupSuccess && (
               <Link 
                 href="/setup" 
-                className="text-[0.75em] text-clr3 dark:text-dclr3 hover:text-clr4 font-bold uppercase tracking-wider transition-colors block mb-2"
+                className="text-[0.75em] text-clr3 dark:text-dclr3 hover:text-clr4 font-bold uppercase tracking-wider transition-colors block"
               >
                 ¿Primera instalación? Asistente Inicial (/setup) ⚜️
               </Link>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </main>
     </div>
