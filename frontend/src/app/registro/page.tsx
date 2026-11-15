@@ -434,7 +434,7 @@ function RegistroContent() {
                         <input type="radio" value={r} {...register('rol')} className="hidden" />
                         <span className={`font-bold uppercase text-[0.8em] tracking-widest ${
                           isSelected 
-                            ? 'text-white dark:text-white font-black' 
+                            ? 'text-clr1 font-black' 
                             : 'text-clr4 dark:text-dclr4'
                         }`}>
                           {r}
@@ -446,9 +446,9 @@ function RegistroContent() {
 
                 <p className={infoBoxStyle}>Selecciona un tipo de usuario de la lista. <br></br><br></br>De acuerdo a la opción seleccionada los campos de más adelante serán diferentes, por esto es fundamental que elijas adecuadamente. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
                 {(rol === 'dirigente' || rol === 'guiadora') && (
-                  <p className="mt-6 p-4 bg-amber-500/15 dark:bg-amber-500/20 text-amber-950 dark:text-amber-200 text-xs font-bold rounded-2xl border border-amber-500/40 dark:border-amber-500/40 flex items-center gap-2">
-                    <span className="text-base">⚠️</span>
-                    <span>Nota: El registro como <span className="uppercase">{rol}</span> será validado manualmente por la directiva.</span>
+                  <p className="mt-6 p-4 bg-clr5/15 dark:bg-dclr5/20 text-clr2 dark:text-dclr2 text-xs font-bold rounded-2xl border border-clr5 dark:border-dclr5 flex items-center gap-2">
+                    <span className="text-base text-clr5 dark:text-dclr5">⚠️</span>
+                    <span>Nota: El registro como <span className="uppercase text-clr4 dark:text-dclr4">{rol}</span> será validado manualmente por la directiva.</span>
                   </p>
                 )}
               </div>
