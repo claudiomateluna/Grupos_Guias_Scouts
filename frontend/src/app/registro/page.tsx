@@ -176,6 +176,8 @@ function RegistroContent() {
   const seguroComp = watch('seguroComplementario')
   const tieneAlergias = watch('tieneAlergias')
   const tieneIntol = watch('tieneIntolerancia')
+  const sexo = watch('sexo')
+  const tipoSangre = watch('tipoSangre')
 
   const { fields: pupiloFields, append: appendPupilo, remove: removePupilo } = useFieldArray({ control, name: 'pupilos' })
   const { fields: emergencyFields, append: appendEmergency, remove: removeEmergency } = useFieldArray({ control, name: 'contactosEmergencia' })
@@ -379,7 +381,7 @@ function RegistroContent() {
     }
   }
 
-  const inputStyle = "w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 rounded-2xl p-4 font-bold outline-none transition-all shadow-inner";
+  const inputStyle = "w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 dark:focus:border-dclr4 rounded-2xl p-4 font-bold outline-none transition-all shadow-inner";
   const infoBoxStyle = "mt-6 text-[0.9em] text-clr2 dark:text-dclr2 bg-clr7 dark:bg-dclr7 p-4 border border-clr7 dark:border-dclr7 rounded-2xl leading-relaxed italic";
 
   return (
@@ -393,7 +395,7 @@ function RegistroContent() {
               <span className="text-[0.8em] font-black text-clr3 uppercase tracking-widest">Paso {currentStep} de 25</span>
             </div>
             <div className="h-2 w-full bg-clr7 dark:bg-dclr7 rounded-full overflow-hidden">
-              <div className="h-full bg-clr4 transition-all duration-700 ease-out" style={{ width: `${(currentStep / 25) * 100}%` }} />
+              <div className="h-full bg-clr4 dark:bg-dclr4 transition-all duration-700 ease-out" style={{ width: `${(currentStep / 25) * 100}%` }} />
             </div>
           </div>
 
@@ -402,8 +404,8 @@ function RegistroContent() {
               <div className="animate-in fade-in duration-500">
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-4">Bienvenido al Registro</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Para comenzar, necesitamos la contraseña de registro que fue compartida con el grupo de apoderados.</p>
-                <input type="password" {...register('claveAutorizacion')} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 rounded-2xl p-5 text-2xl tracking-[0.5em] text-center outline-none transition-all shadow-inner" />
-                {errors.claveAutorizacion && <p className="mt-4 text-clr4 text-[1em] font-black uppercase text-center">{(errors.claveAutorizacion as any).message}</p>}
+                <input type="password" {...register('claveAutorizacion')} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 dark:focus:border-dclr4 rounded-2xl p-5 text-2xl tracking-[0.5em] text-center outline-none transition-all shadow-inner" />
+                {errors.claveAutorizacion && <p className="mt-4 text-clr4 dark:text-dclr4 text-[1em] font-black uppercase text-center">{(errors.claveAutorizacion as any).message}</p>}
                 <p className={infoBoxStyle}>La clave de autorización de registro o clave de autorización para registrarse fue compartida al grupo de apoderados en Whatsapp si tiene dudas consulte con el dirigente a cargo de la unidad de la niña, niño o joven.</p>
               </div>
             )}
@@ -437,7 +439,7 @@ function RegistroContent() {
                   })}
                 </div>
 
-                <p className={infoBoxStyle}>Selecciona un tipo de usuario de la lista. <br></br><br></br>De acuerdo a la opción seleccionada los campos de más adelante serán diferentes, por esto es fundamental que elijas adecuadamente. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Selecciona un tipo de usuario de la lista. <br></br><br></br>De acuerdo a la opción seleccionada los campos de más adelante serán diferentes, por esto es fundamental que elijas adecuadamente. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
                 {(rol === 'dirigente' || rol === 'guiadora') && (
                   <p className="mt-6 p-4 bg-clr5/15 dark:bg-dclr5/20 text-clr2 dark:text-dclr2 text-xs font-bold rounded-2xl border border-clr5 dark:border-dclr5 flex items-center gap-2">
                     <span className="text-base text-clr5 dark:text-dclr5">⚠️</span>
@@ -473,7 +475,7 @@ function RegistroContent() {
                     </select>
                   </div>
                 </div>
-                <p className={infoBoxStyle}>Escribe el nombre completo de la persona que se está registrando. Si tienes un nombre social o un apodo por el cual prefieres que te llamen, indícalo también. <br></br><br></br><span className="font-black text-clr4">* Los campos de Nombre y Apellido son obligatorios</span></p>
+                <p className={infoBoxStyle}>Escribe el nombre completo de la persona que se está registrando. Si tienes un nombre social o un apodo por el cual prefieres que te llamen, indícalo también. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Los campos de Nombre y Apellido son obligatorios</span></p>
               </div>
             )}
 
@@ -483,9 +485,9 @@ function RegistroContent() {
                 <p className="text-clr3 text-[1em] font-bold mb-8">Cuéntanos cuál es tu R.U.N. o R.U.T.</p>
                 <input {...register('rut')} placeholder="12345678-9" onInput={(e: React.FormEvent<HTMLInputElement>) => {
                   let v = e.currentTarget.value.toUpperCase().replace(/[^0-9K]/g, ''); if (v.length > 1) v = v.slice(0, -1) + '-' + v.slice(-1); e.currentTarget.value = v
-                }} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 rounded-2xl p-5 text-2xl tracking-[0.2em] font-bold text-center outline-none transition-all shadow-inner" />
-                {errors.rut && <p className="mt-4 text-clr4 text-[0.8em] font-black uppercase text-center">{(errors.rut as any).message}</p>}
-                <p className={infoBoxStyle}>Escribe el R.U.T. o R.U.N., de la persona que se esta registrando, sin puntos y con guión y dígito verificador, por ejemplo, 12345678-9. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                }} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 dark:focus:border-dclr4 rounded-2xl p-5 text-2xl tracking-[0.2em] font-bold text-center outline-none transition-all shadow-inner" />
+                {errors.rut && <p className="mt-4 text-clr4 dark:text-dclr4 text-[0.8em] font-black uppercase text-center">{(errors.rut as any).message}</p>}
+                <p className={infoBoxStyle}>Escribe el R.U.T. o R.U.N., de la persona que se esta registrando, sin puntos y con guión y dígito verificador, por ejemplo, 12345678-9. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -494,7 +496,7 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Cuál es tu teléfono?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Escribe el número de teléfono de la persona que estás registrando, NO del apoderado</p>
                 <input type="tel" {...register('telefono')} placeholder="+56 9..." onInput={(e: React.FormEvent<HTMLInputElement>) => e.currentTarget.value = aplicarMascaraTelefono(e.currentTarget.value)} className={inputStyle} />
-                <p className={infoBoxStyle}>Si la persona que esta registrando es un niño o niña y no tiene teléfono móvil, o usted como adulta o adulto no quiere entregar esta información, <span className="font-black text-clr4">NO coloque el teléfono del apoderado aquí</span> para esa información hay un espacio más adelante. <br></br><br></br><span className="font-black text-clr4">* Este campo es opcional</span></p>
+                <p className={infoBoxStyle}>Si la persona que esta registrando es un niño o niña y no tiene teléfono móvil, o usted como adulta o adulto no quiere entregar esta información, <span className="font-black text-clr4 dark:text-dclr4">NO coloque el teléfono del apoderado aquí</span> para esa información hay un espacio más adelante. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es opcional</span></p>
               </div>
             )}
 
@@ -503,7 +505,7 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Cuándo Naciste?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Selecciona en el cuadro tu fecha de nacimiento</p>
                 <input type="date" {...register('fechaNacimiento')} className={inputStyle} />
-                <p className={infoBoxStyle}>Ingrese la fecha de nacimiento de la persona que está registrando <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Ingrese la fecha de nacimiento de la persona que está registrando <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -512,7 +514,7 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Cuál es tu Correo?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Escribe tu correo electrónico, con este correo podrás luego restablecer tu contraseña y/o iniciar sesión en la página.</p>
                 <input type="email" {...register('email')} placeholder="email@dominio.com" className={inputStyle} />
-                <p className={infoBoxStyle}>Ingrese el correo electrónico de la persona que esta registrando<br></br><br></br>El correo electrónico es obligatorio ya que es necesario en caso de necesitar restablecer la contraseña de la página o donde se enviaran las copias de formulario y autorizaciones que complete, el correo tiene un formato nombre@dominio.extensión. <br></br><br></br>En caso de ser menor de edad y no tener un correo electrónico puede completar este campo con el RUT y el dominio del grupo, Ejemplo: 12345678-9@{dominioGrupo} <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Ingrese el correo electrónico de la persona que esta registrando<br></br><br></br>El correo electrónico es obligatorio ya que es necesario en caso de necesitar restablecer la contraseña de la página o donde se enviaran las copias de formulario y autorizaciones que complete, el correo tiene un formato nombre@dominio.extensión. <br></br><br></br>En caso de ser menor de edad y no tener un correo electrónico puede completar este campo con el RUT y el dominio del grupo, Ejemplo: 12345678-9@{dominioGrupo} <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -524,7 +526,7 @@ function RegistroContent() {
                   <div className="md:col-span-2"><input {...register('direccion')} placeholder="Dirección" className={inputStyle} /></div>
                   <select {...register('comuna')} className={inputStyle}>{comunas.map(c => <option key={c} value={c}>{c}</option>)}</select>
                 </div>
-                <p className={infoBoxStyle}>Escribe la Dirección y selecciona la Comuna de la persona que se está registrando en nuestro grupo, esta información es necesaria para poder hacer el registro y ambos campos son obligatorios. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Escribe la Dirección y selecciona la Comuna de la persona que se está registrando en nuestro grupo, esta información es necesaria para poder hacer el registro y ambos campos son obligatorios. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -533,11 +535,24 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Cuál es la asignación Femenina/Masculina entregada al nacer?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">selecciona de la lista la asignación que se te entrego al nacer.</p>
                 <div className="flex gap-4">
-                  {['femenina', 'masculina'].map(s => (
-                    <label key={s} className="flex-1 p-4 border rounded-2xl text-center cursor-pointer font-bold uppercase text-xs tracking-widest hover:border-clr4 dark:text-dclr2"><input type="radio" value={s} {...register('sexo')} className="mr-2" /> {s}</label>
-                  ))}
+                  {['femenina', 'masculina'].map(s => {
+                    const isSelected = sexo === s;
+                    return (
+                      <label 
+                        key={s} 
+                        className={`flex-1 p-4 border-2 rounded-2xl text-center cursor-pointer font-bold uppercase text-xs tracking-widest transition-all ${
+                          isSelected 
+                            ? 'border-clr4 dark:border-dclr4 bg-clr4 dark:bg-dclr4 text-clr1 font-black shadow-md' 
+                            : 'border-clr7 dark:border-dclr7 bg-clr1 dark:bg-dclr1 text-clr4 dark:text-dclr4 hover:border-clr4 dark:hover:border-dclr4'
+                        }`}
+                      >
+                        <input type="radio" value={s} {...register('sexo')} className="hidden" /> 
+                        {s}
+                      </label>
+                    );
+                  })}
                 </div>
-                <p className={infoBoxStyle}>Selecciona la asignación femenina/masculina entregada al nacer de la persona que estás registrando. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Selecciona la asignación femenina/masculina entregada al nacer de la persona que estás registrando. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -548,7 +563,7 @@ function RegistroContent() {
                 <select {...register('religion')} className={inputStyle}>
                   {religiones.map(r => <option key={r} value={r}>{r}</option>)}
                 </select>
-                <p className={infoBoxStyle}>Seleccione la creencia espiritual de la persona que está registrando. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Seleccione la creencia espiritual de la persona que está registrando. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -601,7 +616,7 @@ function RegistroContent() {
                     {['Educación Básica', 'Educación Media', 'Educación Superior', 'Egresado'].map(n => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </div>
-                <p className={infoBoxStyle}>Seleccione el colegio al que asiste el niño, niña o joven, e indique el nivel educacional en el que se encuentra el curso que actualmente está cursando.<br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios</span></p>
+                <p className={infoBoxStyle}>Seleccione el colegio al que asiste el niño, niña o joven, e indique el nivel educacional en el que se encuentra el curso que actualmente está cursando.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Estos campos son obligatorios</span></p>
               </div>
             )}
 
@@ -616,7 +631,7 @@ function RegistroContent() {
                     <input type="tel" {...register('telefonoApoderado')} placeholder="+56 9..." onInput={(e: React.FormEvent<HTMLInputElement>) => e.currentTarget.value = aplicarMascaraTelefono(e.currentTarget.value)} className={inputStyle} />
                   </div>
                 </div>
-                <p className={infoBoxStyle}>Indica los datos de tu apoderada (o), un teléfono donde ubicarla y selecciona la relación o parentesco que tiene contigo. estos datos serán agregados a los grupos de whatsapp del grupo.<br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios</span></p>
+                <p className={infoBoxStyle}>Indica los datos de tu apoderada (o), un teléfono donde ubicarla y selecciona la relación o parentesco que tiene contigo. estos datos serán agregados a los grupos de whatsapp del grupo.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Estos campos son obligatorios</span></p>
               </div>
             )}
 
@@ -632,12 +647,12 @@ function RegistroContent() {
                         <select {...register(`pupilos.${i}.relacion` as const)} className={inputStyle}>{relaciones.map(r => <option key={r} value={r}>{r}</option>)}</select>
                         <select {...register(`pupilos.${i}.unidad` as const)} className={inputStyle}>{unidades.map(u => <option key={u} value={u}>{u}</option>)}</select>
                       </div>
-                      {i > 0 && <button type="button" onClick={() => removePupilo(i)} className="text-clr4 text-[0.8em] font-black uppercase tracking-widest ml-4">Eliminar</button>}
+                      {i > 0 && <button type="button" onClick={() => removePupilo(i)} className="text-clr4 dark:text-dclr4 text-[0.8em] font-black uppercase tracking-widest ml-4 hover:underline">Eliminar</button>}
                     </div>
                   ))}
-                  <button type="button" onClick={() => appendPupilo({})} className="w-full py-4 border-2 border-dashed border-clr7 dark:border-dclr7 rounded-[2rem] text-clr3 font-bold uppercase text-[0.8em] tracking-widest hover:text-clr4 transition-all">+ Agregar Pupilo</button>
+                  <button type="button" onClick={() => appendPupilo({})} className="w-full py-4 border-2 border-dashed border-clr7 dark:border-dclr7 rounded-[2rem] text-clr3 font-bold uppercase text-[0.8em] tracking-widest hover:text-clr4 dark:hover:text-dclr4 transition-all">+ Agregar Pupilo</button>
                 </div>
-                <p className={infoBoxStyle}>Indica los datos de la pupila (o) tu relación o parentesco con el pupilo, y la unidad a la que pertenece.<br></br><br></br>Seleccione la unidad a la que pertenece la niña, niño o joven de acuerdo a la edad del mismo.<br></br><br></br><b>Bandada</b> - niñas entre 7 y 11 años (rama Golondrinas).<br></br><b>Manada</b> - niños y niñas entre 7 y 11 años (unidad mixta).<br></br><b>Compañía</b> - niñas y jóvenes mujeres entre 11 y 15 años (unidad femenina).<br></br><b>Tropa</b> - niños y jóvenes entre 11 y 15 años (unidad masculina).<br></br><b>Avanzada</b> - jóvenes entre 15 y 17 años (unidad mixta).<br></br><b>Clan</b> - jóvenes entre 17 y 20 años (unidad mixta).<br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios</span></p>
+                <p className={infoBoxStyle}>Indica los datos de la pupila (o) tu relación o parentesco con el pupilo, y la unidad a la que pertenece.<br></br><br></br>Seleccione la unidad a la que pertenece la niña, niño o joven de acuerdo a la edad del mismo.<br></br><br></br><b>Bandada</b> - niñas entre 7 y 11 años (rama Golondrinas).<br></br><b>Manada</b> - niños y niñas entre 7 y 11 años (unidad mixta).<br></br><b>Compañía</b> - niñas y jóvenes mujeres entre 11 y 15 años (unidad femenina).<br></br><b>Tropa</b> - niños y jóvenes entre 11 y 15 años (unidad masculina).<br></br><b>Avanzada</b> - jóvenes entre 15 y 17 años (unidad mixta).<br></br><b>Clan</b> - jóvenes entre 17 y 20 años (unidad mixta).<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Estos campos son obligatorios</span></p>
               </div>
             )}
 
@@ -653,12 +668,12 @@ function RegistroContent() {
                         <select {...register(`contactosEmergencia.${i}.relacion` as const)} className={inputStyle}>{relaciones.map(r => <option key={r} value={r}>{r}</option>)}</select>
                         <input type="tel" {...register(`contactosEmergencia.${i}.telefono` as const)} placeholder="+56 9..." onInput={(e: React.FormEvent<HTMLInputElement>) => e.currentTarget.value = aplicarMascaraTelefono(e.currentTarget.value)} className={inputStyle} />
                       </div>
-                      {i > 0 && <button type="button" onClick={() => removeEmergency(i)} className="text-clr4 text-[0.8em] font-black uppercase tracking-widest ml-4">Eliminar</button>}
+                      {i > 0 && <button type="button" onClick={() => removeEmergency(i)} className="text-clr4 dark:text-dclr4 text-[0.8em] font-black uppercase tracking-widest ml-4 hover:underline">Eliminar</button>}
                     </div>
                   ))}
-                  <button type="button" onClick={() => appendEmergency({})} className="w-full py-4 border-2 border-dashed border-clr7 dark:border-dclr7 rounded-[2rem] text-clr3 font-bold uppercase text-[0.8em] tracking-widest hover:text-clr4 transition-all">+ Agregar Contacto</button>
+                  <button type="button" onClick={() => appendEmergency({})} className="w-full py-4 border-2 border-dashed border-clr7 dark:border-dclr7 rounded-[2rem] text-clr3 font-bold uppercase text-[0.8em] tracking-widest hover:text-clr4 dark:hover:text-dclr4 transition-all">+ Agregar Contacto</button>
                 </div>
-                <p className={infoBoxStyle}>Agrega los datos de contactos de emergencia donde podamos dar aviso en caso de alguna situación.<br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios</span></p>
+                <p className={infoBoxStyle}>Agrega los datos de contactos de emergencia donde podamos dar aviso en caso de alguna situación.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Estos campos son obligatorios</span></p>
               </div>
             )}
 
@@ -710,7 +725,7 @@ function RegistroContent() {
                     )}
                   </div>
                 </div>
-                <p className={infoBoxStyle}>Esta información es necesaria para que en caso de emergencia podamos dirigirnos rápidamente al centro de urgencia adecuado.<br></br><br></br><span className="font-black text-clr4">* Estos campos son obligatorios.</span></p>
+                <p className={infoBoxStyle}>Esta información es necesaria para que en caso de emergencia podamos dirigirnos rápidamente al centro de urgencia adecuado.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Estos campos son obligatorios.</span></p>
               </div>
             )}
 
@@ -719,11 +734,24 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8 text-center">¿Cuál es tu tipo de sangre?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Este dato puede salvar tu vida</p>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {['A+', 'A-', 'AB+', 'AB-', 'B+', 'B-', 'O+', 'O-', 'No Sabe'].map(s => (
-                    <label key={s} className="p-4 border-2 border-clr7 dark:border-dclr7 rounded-2xl text-center font-bold cursor-pointer hover:border-clr4 dark:text-dclr2"><input type="radio" value={s} {...register('tipoSangre')} className="mr-2" /> {s}</label>
-                  ))}
+                  {['A+', 'A-', 'AB+', 'AB-', 'B+', 'B-', 'O+', 'O-', 'No Sabe'].map(s => {
+                    const isSelected = tipoSangre === s;
+                    return (
+                      <label 
+                        key={s} 
+                        className={`p-4 border-2 rounded-2xl text-center font-bold cursor-pointer transition-all ${
+                          isSelected 
+                            ? 'border-clr4 dark:border-dclr4 bg-clr4 dark:bg-dclr4 text-clr1 font-black shadow-md' 
+                            : 'border-clr7 dark:border-dclr7 bg-clr1 dark:bg-dclr1 text-clr4 dark:text-dclr4 hover:border-clr4 dark:hover:border-dclr4'
+                        }`}
+                      >
+                        <input type="radio" value={s} {...register('tipoSangre')} className="hidden" /> 
+                        {s}
+                      </label>
+                    );
+                  })}
                 </div>
-                <p className={infoBoxStyle}>Indique el tipo de sangre, este es un dato vital en caso de una emergencia médica. <br></br><br></br><span className="font-black text-clr4">* Esto es Obligatorio</span></p>
+                <p className={infoBoxStyle}>Indique el tipo de sangre, este es un dato vital en caso de una emergencia médica. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Esto es Obligatorio</span></p>
               </div>
             )}
 
@@ -755,7 +783,7 @@ function RegistroContent() {
                     </div>
                   )}
                 </div>
-                <p className={infoBoxStyle}>Indique si posee alguna alergia relevante. Si marcó "NO" y luego tiene un cambio, podrá actualizarlo en su perfil.<br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Indique si posee alguna alergia relevante. Si marcó "NO" y luego tiene un cambio, podrá actualizarlo en su perfil.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -765,13 +793,13 @@ function RegistroContent() {
                 <p className="text-clr3 text-[1em] font-bold mb-8">Selecciona si tienes enfermedades crónicas o importantes.</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
                   {enfermedadesOpciones.map(e => (
-                    <label key={e} className="flex items-center p-3 border rounded-xl cursor-pointer hover:bg-clr7 dark:text-dclr2 text-[12px] font-bold">
+                    <label key={e} className="flex items-center p-3 border border-clr7 dark:border-dclr7 rounded-xl cursor-pointer hover:bg-clr7 dark:hover:bg-dclr7 text-clr2 dark:text-dclr2 text-[12px] font-bold transition-colors">
                       <input type="checkbox" value={e} {...register('enfermedadesCronicas')} className="mr-2" /> {e}
                     </label>
                   ))}
                 </div>
                 <textarea {...register('antecedentesMedicos')} className={inputStyle + " h-32 resize-none"} placeholder="Detalle adicional o cirugías de relevancia..." />
-                <p className={infoBoxStyle}>Si no presenta ninguna enfermedad ni cirugía, por favor marque "Ninguna" y escriba "NO TIENE" en el cuadro.<br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span>.</p>
+                <p className={infoBoxStyle}>Si no presenta ninguna enfermedad ni cirugía, por favor marque "Ninguna" y escriba "NO TIENE" en el cuadro.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span>.</p>
               </div>
             )}
 
@@ -780,7 +808,7 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Está haciendo algún Tratamiento Médico?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Dinos si tienes alguna información medica relevante, si tienes algún tratamiento especial</p>
                 <textarea {...register('tratamientosMedicos')} className={inputStyle + " h-40 resize-none"} placeholder="¿Realiza algún tratamiento médico actualmente?" />
-                <p className={infoBoxStyle}>Descripción de cuidados médicos necesarios. Si no tiene cuidados médicos especiales, por favor escriba <b>NINGUNO</b>.<br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Descripción de cuidados médicos necesarios. Si no tiene cuidados médicos especiales, por favor escriba <b>NINGUNO</b>.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -789,7 +817,7 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Está consumiendo algún medicamento?</h2>
                 <p className="text-clr3 text-[1em] font-bold mb-8">Dinos si consumes algún medicamento con regularidad, dinos los horarios y/o frecuencias</p>
                 <textarea {...register('medicamentos')} className={inputStyle + " h-40 resize-none"} placeholder="¿Consume algún fármaco regularmente? Indique horarios." />
-                <p className={infoBoxStyle}>Indique si está consumiendo algún Tipo de medicamento <br></br><br></br>(**indique cual y su horario**) <br></br><br></br>Si no consume, por favor escriba <b>No Consume</b>.<br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Indique si está consumiendo algún Tipo de medicamento <br></br><br></br>(**indique cual y su horario**) <br></br><br></br>Si no consume, por favor escriba <b>No Consume</b>.<br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -799,7 +827,7 @@ function RegistroContent() {
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {['Menú General', 'Menú Vegetariano', 'Menú Vegano', 'Celiaco', 'Intolerante Lactosa'].map(d => (
-                      <label key={d} className="p-3 border rounded-xl font-bold cursor-pointer hover:bg-clr7 dark:text-dclr2 text-[12px]">
+                      <label key={d} className="p-3 border border-clr7 dark:border-dclr7 rounded-xl font-bold cursor-pointer hover:bg-clr7 dark:hover:bg-dclr7 text-clr2 dark:text-dclr2 text-[12px] transition-colors">
                         <input type="checkbox" value={d} {...register('dietaAlimentaria')} className="mr-2" /> {d}
                       </label>
                     ))}
@@ -830,7 +858,7 @@ function RegistroContent() {
                     )}
                   </div>
                 </div>
-                <p className={infoBoxStyle}>Selecciona el tipo de comida que consumes. Esta respuesta es fundamental para establecer el menú de campamento. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Selecciona el tipo de comida que consumes. Esta respuesta es fundamental para establecer el menú de campamento. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
@@ -860,17 +888,17 @@ function RegistroContent() {
               <div className="animate-in fade-in duration-500 text-center">
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Cuál será tu Contraseña?</h2>
                 <div className="space-y-4">
-                  <input type="password" {...register('password')} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 rounded-2xl p-5 text-2xl tracking-[0.5em] text-center outline-none transition-all shadow-inner" placeholder="••••" />
-                  <input type="password" {...register('confirmPassword')} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 rounded-2xl p-5 text-2xl tracking-[0.5em] text-center outline-none transition-all shadow-inner" placeholder="••••" />
-                  {errors.confirmPassword && <p className="text-clr4 text-[0.8em] font-black uppercase mt-2">{(errors.confirmPassword as any).message}</p>}
+                  <input type="password" {...register('password')} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 dark:focus:border-dclr4 rounded-2xl p-5 text-2xl tracking-[0.5em] text-center outline-none transition-all shadow-inner" placeholder="••••" />
+                  <input type="password" {...register('confirmPassword')} className="w-full bg-clr7 dark:bg-dclr7 dark:text-dclr2 border-2 border-transparent focus:border-clr4 dark:focus:border-dclr4 rounded-2xl p-5 text-2xl tracking-[0.5em] text-center outline-none transition-all shadow-inner" placeholder="••••" />
+                  {errors.confirmPassword && <p className="text-clr4 dark:text-dclr4 text-[0.8em] font-black uppercase mt-2">{(errors.confirmPassword as any).message}</p>}
                 </div>
-                <p className={infoBoxStyle}>Crea una contraseña segura para tu cuenta.<br></br><br></br> La contraseña debe tener al menos 6 caracteres, no puede ser números consecutivos, y debe tener al menos una mayúscula y un número. <br></br><br></br><span className="font-black text-clr4">* Este campo es obligatorio</span></p>
+                <p className={infoBoxStyle}>Crea una contraseña segura para tu cuenta.<br></br><br></br> La contraseña debe tener al menos 6 caracteres, no puede ser números consecutivos, y debe tener al menos una mayúscula y un número. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>
             )}
 
             <div className="flex justify-between pt-12 border-t border-clr7 dark:border-dclr7">
               {currentStep > 1 ? (
-                <button type="button" onClick={prevStep} className="px-8 py-4 text-clr3 font-black uppercase text-[0.8em] tracking-widest hover:text-clr4 transition-colors">← Atrás</button>
+                <button type="button" onClick={prevStep} className="px-8 py-4 text-clr3 font-black uppercase text-[0.8em] tracking-widest hover:text-clr4 dark:hover:text-dclr4 transition-colors">← Atrás</button>
               ) : <div />}
               <div className="ml-auto">
                 {currentStep < 25 ? (
