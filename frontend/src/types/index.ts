@@ -104,6 +104,11 @@ export interface Perfil {
   unidad_id?: number | null
   created_at?: string | null
   pertenece_grupo_nua_mana?: boolean | null
+  nombre_grupo?: string | null
+  zona?: string | null
+  distrito?: string | null
+  nombre_social?: string | null
+  nacionalidad?: string | null
   apoderado_id?: string | null
 
   // Datos personales
