@@ -412,7 +412,8 @@ CREATE TABLE IF NOT EXISTS "public"."actividades_programadas" (
     "unidad_id" integer,
     "creado_por" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"(),
-    "activa" boolean NOT NULL DEFAULT true
+    "activa" boolean NOT NULL DEFAULT true,
+    "estado" character varying(50) DEFAULT 'borrador'::character varying
 );
 
 
@@ -3978,6 +3979,7 @@ CREATE TABLE IF NOT EXISTS public.paginas_contenido (
 
 CREATE INDEX IF NOT EXISTS idx_paginas_contenido_categoria ON public.paginas_contenido(categoria);
 CREATE INDEX IF NOT EXISTS idx_paginas_contenido_slug ON public.paginas_contenido(slug);
+CREATE INDEX IF NOT EXISTS idx_actividades_programadas_estado ON public.actividades_programadas(estado);
 ALTER TABLE public.paginas_contenido ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "paginas_contenido_public_read" ON public.paginas_contenido FOR SELECT USING (true);
