@@ -685,16 +685,27 @@ function RegistroContent() {
                   <div className="p-6 bg-clr7 dark:bg-dclr7 rounded-3xl border border-clr7 dark:border-dclr7">
                     <label className="text-[0.8em] font-black uppercase text-clr3 tracking-widest ml-2 mb-4 block">¿Tienes Seguro Complementario?</label>
                     <div className="flex gap-4 mb-4">
-                      {['si', 'no'].map(o => (
-                        <label key={o} className={`flex-1 p-3 border-2 rounded-xl text-center cursor-pointer font-bold uppercase text-[0.8em] transition-all ${seguroComp === o ? 'border-clr4 bg-clr4' : 'border-clr7 dark:border-dclr7'}`}>
-                          <input type="radio" value={o} {...register('seguroComplementario')} className="hidden" /> {o}
-                        </label>
-                      ))}
+                      {['si', 'no'].map(o => {
+                        const isSelected = seguroComp === o;
+                        return (
+                          <label 
+                            key={o} 
+                            className={`flex-1 p-3 border-2 rounded-xl text-center cursor-pointer font-bold uppercase text-[0.8em] transition-all ${
+                              isSelected 
+                                ? 'border-clr4 dark:border-dclr4 bg-clr4 dark:bg-dclr4 text-clr1 font-black shadow-md' 
+                                : 'border-clr8 dark:border-dclr8 bg-clr1 dark:bg-dclr1 text-clr4 dark:text-dclr4 hover:border-clr4 dark:hover:border-dclr4'
+                            }`}
+                          >
+                            <input type="radio" value={o} {...register('seguroComplementario')} className="hidden" /> 
+                            {o}
+                          </label>
+                        );
+                      })}
                     </div>
                     {seguroComp === 'si' && (
                       <div className="space-y-2 animate-in slide-in-from-top-2 duration-300">
                         <input {...register('nombreSeguroComplementario')} placeholder="Nombre del Seguro" className={inputStyle} />
-                        <p className="text-[0.8em] text-clr4 font-bold italic ml-2">* Debe adjuntar documentación del seguro complementario</p>
+                        <p className="text-[0.8em] text-clr4 dark:text-dclr4 font-bold italic ml-2">* Debe adjuntar documentación del seguro complementario</p>
                       </div>
                     )}
                   </div>
@@ -721,11 +732,22 @@ function RegistroContent() {
                 <h2 className="text-3xl font-black font-display text-clr4 dark:text-dclr4 uppercase tracking-tighter mb-8">¿Tienes alguna Alergia?</h2>
                 <div className="space-y-6">
                   <div className="flex gap-4">
-                    {['si', 'no'].map(o => (
-                      <label key={o} className={`flex-1 p-4 border-2 rounded-2xl text-center cursor-pointer font-bold uppercase text-xs tracking-widest transition-all ${tieneAlergias === o ? 'border-clr4 bg-clr4' : 'border-clr7 dark:border-dclr7'}`}>
-                        <input type="radio" value={o} {...register('tieneAlergias')} className="hidden" /> {o}
-                      </label>
-                    ))}
+                    {['si', 'no'].map(o => {
+                      const isSelected = tieneAlergias === o;
+                      return (
+                        <label 
+                          key={o} 
+                          className={`flex-1 p-4 border-2 rounded-2xl text-center cursor-pointer font-bold uppercase text-xs tracking-widest transition-all ${
+                            isSelected 
+                              ? 'border-clr4 dark:border-dclr4 bg-clr4 dark:bg-dclr4 text-clr1 font-black shadow-md' 
+                              : 'border-clr7 dark:border-dclr7 bg-clr1 dark:bg-dclr1 text-clr4 dark:text-dclr4 hover:border-clr4 dark:hover:border-dclr4'
+                          }`}
+                        >
+                          <input type="radio" value={o} {...register('tieneAlergias')} className="hidden" /> 
+                          {o}
+                        </label>
+                      );
+                    })}
                   </div>
                   {tieneAlergias === 'si' && (
                     <div className="animate-in slide-in-from-top-2 duration-300">
@@ -786,11 +808,22 @@ function RegistroContent() {
                   <div className="p-6 bg-clr7 dark:bg-dclr7 rounded-3xl border border-clr7 dark:border-dclr7">
                     <label className="text-[0.8em] font-black uppercase text-clr3 tracking-widest ml-2 mb-4 block">¿Tienes Intolerancia Alimentaria?</label>
                     <div className="flex gap-4 mb-4">
-                      {['si', 'no'].map(o => (
-                        <label key={o} className={`flex-1 p-3 border-2 rounded-xl text-center cursor-pointer font-bold uppercase text-[0.8em] transition-all ${tieneIntol === o ? 'border-clr4 bg-clr4' : 'border-clr7 dark:border-dclr7'}`}>
-                          <input type="radio" value={o} {...register('tieneIntolerancia')} className="hidden" /> {o}
-                        </label>
-                      ))}
+                      {['si', 'no'].map(o => {
+                        const isSelected = tieneIntol === o;
+                        return (
+                          <label 
+                            key={o} 
+                            className={`flex-1 p-3 border-2 rounded-xl text-center cursor-pointer font-bold uppercase text-[0.8em] transition-all ${
+                              isSelected 
+                                ? 'border-clr4 dark:border-dclr4 bg-clr4 dark:bg-dclr4 text-clr1 font-black shadow-md' 
+                                : 'border-clr8 dark:border-dclr8 bg-clr1 dark:bg-dclr1 text-clr4 dark:text-dclr4 hover:border-clr4 dark:hover:border-dclr4'
+                            }`}
+                          >
+                            <input type="radio" value={o} {...register('tieneIntolerancia')} className="hidden" /> 
+                            {o}
+                          </label>
+                        );
+                      })}
                     </div>
                     {tieneIntol === 'si' && (
                       <input {...register('describeIntolerancia')} placeholder="¿A qué alimento eres intolerante?" className={inputStyle} />
