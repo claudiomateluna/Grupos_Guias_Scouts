@@ -11,7 +11,7 @@ import { validarRut } from '@/lib/validation-utils'
 import { toast } from 'sonner';
 import { useSiteConfigSafe } from '@/contexts/site-config-context';
 import { validarClaveRegistroAction } from './actions';
-import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/territorio-agsch';
+import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh, COMUNAS_CHILE } from '@/lib/territorio-agsch';
 
 // --- FUNCIONES DE AYUDA ---
 const aplicarMascaraTelefono = (val: string) => {
@@ -109,6 +109,7 @@ function RegistroContent() {
       dietaAlimentaria: [],
       enfermedadesCronicas: [],
       nacionalidad: 'Chilena',
+      comuna: '',
       zona: defaultZona,
       distrito: defaultDistrito,
       unidad: '',
@@ -184,7 +185,7 @@ function RegistroContent() {
   const { fields: emergencyFields, append: appendEmergency, remove: removeEmergency } = useFieldArray({ control, name: 'contactosEmergencia' })
 
   // Listas
-  const comunas = ['Cerrillos', 'Cerro Navia', 'Colina', 'Conchalí', 'El Bosque', 'Estación Central', 'Huechuraba', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja', 'La Pintana', 'La Reina', 'Lampa', 'Las Condes', 'Lo Barnechea', 'Lo Espejo', 'Lo Prado', 'Macul', 'Maipú', 'Ñuñoa', 'Padre Hurtado', 'Pedro Aguirre Cerda', 'Peñaflor', 'Peñalolén', 'Pirque', 'Providencia', 'Pudahuel', 'Puente Alto', 'Quilicura', 'Quinta Normal', 'Recoleta', 'Renca', 'San Bernardo', 'San Joaquín', 'San José de Maipo', 'San Miguel', 'San Ramón', 'Santiago', 'Vitacura'].sort()
+  const comunas = COMUNAS_CHILE
   const religiones = ['No Conocido', 'No Específica', 'No Tiene', 'Agnostico', 'Catolico', 'Evangelico', 'Protestante', 'Bautista', 'Últimos Dias', 'Testigo Jehova', 'Budista', 'Cristiana', 'Luterana', 'Creyente', 'Anglicana', 'Adventista', 'Metodista', 'Ortodoxo', 'Are Krishna', 'Musulman', 'Islam', 'Sunita', 'Chiita', 'Bahai', 'Rastafari', 'Deista', 'Hinduista', 'Sijes', 'Taoista', 'Sintoista', 'Jainista', 'Confusiano', 'Zoroastriano', 'Vedista', 'Brahmanista', 'Wicca', 'Druida', 'Asatru', 'Judio', 'Otra']
   const colegios = ['No Conocido', 'Colegio Los Navíos', 'Colegio Alma Mater', 'Colegio Arzobispo Crescente Errázuriz', 'Colegio Bahía Darwin', 'Colegio Christian Garden', 'Colegio Cardenal José María Caro', 'Colegio Los Pensamientos', 'Colegio Maria Elena', 'Colegio Poeta Neruda', 'Colegio Polivalente Jorge Huneeus Zegers', 'Colegio San Alberto Magno', 'Colegio San Marcelo', 'Colegio Santo Tomás', 'Colegio Técnico Profesional Aprender', 'Escuela Básica Profesora Aurelia Rojas Burgos', 'Escuela Benjamín Subercaseaux', 'Liceo Bicentenario Nuestra Señora de Guadalupe', 'Liceo Técnico Profesional Patricio Aylwin Azócar', 'Saint Christian College', 'Otro']
   const relaciones = ['No Aplica', 'Madre', 'Padre', 'Hermana (o)', 'Tía (o)', 'Abuela (o)', 'Sobrina (o)', 'Hija (o)', 'Otra']
@@ -546,7 +547,10 @@ function RegistroContent() {
                 <p className="text-clr3 text-[1em] font-bold mb-8">Escribe la dirección y comuna donde vive de la persona que estas registrando.</p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-2"><input {...register('direccion')} placeholder="Dirección" className={inputStyle} /></div>
-                  <select {...register('comuna')} className={inputStyle}>{comunas.map(c => <option key={c} value={c}>{c}</option>)}</select>
+                  <select {...register('comuna')} className={inputStyle}>
+                    <option value="">Selecciona tu Comuna...</option>
+                    {comunas.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
                 </div>
                 <p className={infoBoxStyle}>Escribe la Dirección y selecciona la Comuna de la persona que se está registrando en nuestro grupo, esta información es necesaria para poder hacer el registro y ambos campos son obligatorios. <br></br><br></br><span className="font-black text-clr4 dark:text-dclr4">* Este campo es obligatorio</span></p>
               </div>

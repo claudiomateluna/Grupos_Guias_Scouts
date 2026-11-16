@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { isAdmin, isDirigenteOrGuiadora, isNNJ, getRoleIds, Rol as RolId } from '@/lib/roles'
 import type { Perfil, ContactoEmergencia, Unidad } from '@/types'
 import { toast } from 'sonner';
+import { COMUNAS_CHILE } from '@/lib/territorio-agsch';
 
 interface ContactoEmergenciaLocal {
   id?: string
@@ -31,7 +32,7 @@ interface DashModPerfilProps {
   onSuccess: () => void
 }
 
-const COMUNAS = ['Cerrillos', 'Cerro Navia', 'Colina', 'Conchalí', 'El Bosque', 'Estación Central', 'Huechuraba', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja', 'La Pintana', 'La Reina', 'Lampa', 'Las Condes', 'Lo Barnechea', 'Lo Espejo', 'Lo Prado', 'Macul', 'Maipú', 'Ñuñoa', 'Padre Hurtado', 'Pedro Aguirre Cerda', 'Peñaflor', 'Peñalolén', 'Pirque', 'Providencia', 'Pudahuel', 'Puente Alto', 'Quilicura', 'Quinta Normal', 'Recoleta', 'Renca', 'San Bernardo', 'San Joaquín', 'San José de Maipo', 'San Miguel', 'San Ramón', 'Santiago', 'Vitacura']
+const COMUNAS = COMUNAS_CHILE
 const RELIGIONES = ['no-conocido', 'no-especifica', 'no-tiene', 'agnostico', 'catolico', 'evangelico', 'protestante', 'bautista', 'ultimos-dias', 'testigo-jehova', 'budista', 'cristiana', 'luterana', 'creyente', 'anglicana', 'adventista', 'metodista', 'ortodoxo', 'are-krishna', 'musulman', 'bahai', 'rastafari', 'deista', 'hinduista', 'sijes', 'taoista', 'sintoista', 'jainista', 'confusiano', 'zoroastriano', 'sunita', 'chiita', 'vedista', 'brahmanista', 'wicca', 'druida', 'asatru', 'judio', 'otra']
 const TIPOS_SANGRE = ['No Aplica', 'A+', 'A-', 'AB+', 'AB-', 'B+', 'B-', 'O+', 'O-', 'No Sabe']
 const DIETAS = ['No Aplica', 'Menú general', 'Menú vegetariano', 'Menú vegano', 'Menú celíaco', 'Intolerante a la lactosa']

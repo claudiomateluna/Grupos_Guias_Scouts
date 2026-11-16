@@ -106,3 +106,6 @@ export function normalizarZonaAGSCh(zona?: string | null): string {
   if (zTrim === 'Chiloe') return 'Chiloé';
   return zTrim;
 }
+
+export * from './comunas-chile';
+
