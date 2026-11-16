@@ -31,14 +31,18 @@ export default function DashUsuarios({ userPerfil, usuarios = [], onEdit, onVer,
   }), [filtered])
 
   const handleExportarExcel = () => {
-    exportarNominaExcel(usuarios, 'Nomina_Grupo_NuaMana', 'Nómina Grupo')
+    const nombreGrupo = userPerfil.nombre_grupo || 'Grupo'
+    const safeName = nombreGrupo.replace(/[^a-zA-Z0-9_-]/g, '_')
+    exportarNominaExcel(usuarios, `Nomina_${safeName}`, `Nómina ${nombreGrupo}`)
   }
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-[1.8em] font-black text-pclr4 dark:text-pdclr4 uppercase tracking-tighter">Gestión de Grupo</h2>
+          <h2 className="text-[1.8em] font-black text-pclr4 dark:text-pdclr4 uppercase tracking-tighter">
+            Gestión de Grupo {userPerfil.nombre_grupo ? `- ${userPerfil.nombre_grupo}` : ''}
+          </h2>
           {isDirectivo(userPerfil) && (
             <button
               type="button"
