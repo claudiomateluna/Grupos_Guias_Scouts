@@ -14,7 +14,7 @@ import {
 import { db } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import { useDashboardContext } from '@/contexts/DashboardContext'
-import { isAdmin } from '@/lib/roles'
+import { isAdmin, isDirectivo } from '@/lib/roles'
 import { CampamentoPresupuestoGlobalTab } from './CampamentoPresupuestoGlobalTab'
 import { CampamentoTransporteTab } from './CampamentoTransporteTab'
 import { CampamentoEstadiaTab } from './CampamentoEstadiaTab'
@@ -36,14 +36,22 @@ export const FALLBACK_JEFATURAS: JefaturaResponsable[] = [
 ]
 
 export const DashCampamentosHub: React.FC = () => {
-  const { perfil } = useDashboardContext()
+  const { perfil, directivo } = useDashboardContext()
   const esAdmin = !!perfil && isAdmin(perfil)
+  const esDirectivo = directivo || (!!perfil && isDirectivo(perfil))
 
   const [campamentos, setCampamentos] = useState<CampamentoPreparacion[]>([])
   const [selectedCampId, setSelectedCampId] = useState<string>('')
   const [activeTab, setActiveTab] = useState<'presupuesto' | 'menu' | 'transporte' | 'estadia' | 'programa'>('presupuesto')
   const [guardadoStatus, setGuardadoStatus] = useState<string | null>(null)
   const [costoAlimentacion, setCostoAlimentacion] = useState<number>(0)
+
+  // Asegurar que usuarios no directivos siempre se mantengan en la vista de presupuesto/costos
+  useEffect(() => {
+    if (!esDirectivo && activeTab !== 'presupuesto') {
+      setActiveTab('presupuesto')
+    }
+  }, [esDirectivo, activeTab])
 
   // Estado para el modal de Nuevo Campamento
   const [modalNuevoCampAbierto, setModalNuevoCampAbierto] = useState(false)
@@ -373,7 +381,9 @@ export const DashCampamentosHub: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 min-w-0">
           <div className="space-y-1 min-w-0 max-w-xl">
             <p className="text-[0.9em] text-pclr7 dark:text-pdclr7 font-medium">
-              Gestión centralizada de presupuestos, menús específicos, cotizaciones de buses con inspección técnica y terrenos.
+              {esDirectivo
+                ? 'Gestión centralizada de presupuestos, menús específicos, cotizaciones de buses con inspección técnica y terrenos.'
+                : 'Resumen oficial de costos, cuota por participante y división presupuestaria del campamento.'}
             </p>
           </div>
 
@@ -415,74 +425,84 @@ export const DashCampamentosHub: React.FC = () => {
                 </button>
               )}
 
-              <button
-                onClick={abrirModalNuevoCampamento}
-                className="flex-1 sm:flex-initial px-4 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
-              >
-                <span>➕</span> Nuevo Campamento
-              </button>
+              {esDirectivo && (
+                <button
+                  onClick={abrirModalNuevoCampamento}
+                  className="flex-1 sm:flex-initial px-4 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <span>➕</span> Nuevo Campamento
+                </button>
+              )}
             </div>
           </div>
         </div>
 
         {/* Pestañas de Navegación del Campamento Activo (solo si hay campamento seleccionado) */}
         {campamentoActivo && (
-          <div className="flex border-b border-pclr13 dark:border-pdclr13 pt-2 gap-2 overflow-x-auto max-w-full">
-            <button
-              onClick={() => setActiveTab('presupuesto')}
-              className={`pb-3 px-4 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-                activeTab === 'presupuesto'
-                  ? 'border-[#001558] text-[#001558]'
-                  : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
-              }`}
-            >
-              <span>📊</span> Presupuesto
-            </button>
+          esDirectivo ? (
+            <div className="flex border-b border-pclr13 dark:border-pdclr13 pt-2 gap-2 overflow-x-auto max-w-full">
+              <button
+                onClick={() => setActiveTab('presupuesto')}
+                className={`pb-3 px-4 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+                  activeTab === 'presupuesto'
+                    ? 'border-[#001558] text-[#001558]'
+                    : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+                }`}
+              >
+                <span>📊</span> Presupuesto
+              </button>
 
-            <button
-              onClick={() => setActiveTab('menu')}
-              className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-                activeTab === 'menu'
-                  ? 'border-[#001558] text-[#001558]'
-                  : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
-              }`}
-            >
-              <span>🍲</span> Alimentación
-            </button>
+              <button
+                onClick={() => setActiveTab('menu')}
+                className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+                  activeTab === 'menu'
+                    ? 'border-[#001558] text-[#001558]'
+                    : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+                }`}
+              >
+                <span>🍲</span> Alimentación
+              </button>
 
-            <button
-              onClick={() => setActiveTab('transporte')}
-              className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-                activeTab === 'transporte'
-                  ? 'border-[#001558] text-[#001558]'
-                  : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
-              }`}
-            >
-              <span>🚌</span> Transporte ({campamentoActivo.cotizaciones_bus?.length || 0})
-            </button>
+              <button
+                onClick={() => setActiveTab('transporte')}
+                className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+                  activeTab === 'transporte'
+                    ? 'border-[#001558] text-[#001558]'
+                    : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+                }`}
+              >
+                <span>🚌</span> Transporte ({campamentoActivo.cotizaciones_bus?.length || 0})
+              </button>
 
-            <button
-              onClick={() => setActiveTab('estadia')}
-              className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-                activeTab === 'estadia'
-                  ? 'border-[#001558] text-[#001558]'
-                  : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
-              }`}
-            >
-              <span>🏕️</span> Lugar ({campamentoActivo.cotizaciones_lugar?.length || 0})
-            </button>
+              <button
+                onClick={() => setActiveTab('estadia')}
+                className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+                  activeTab === 'estadia'
+                    ? 'border-[#001558] text-[#001558]'
+                    : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+                }`}
+              >
+                <span>🏕️</span> Lugar ({campamentoActivo.cotizaciones_lugar?.length || 0})
+              </button>
 
-            <button
-              onClick={() => setActiveTab('programa')}
-              className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
-                activeTab === 'programa'
-                  ? 'border-[#001558] text-[#001558]'
-                  : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
-              }`}
-            >
-              <span>🎯</span> Cronogramas
-            </button>
-          </div>
+              <button
+                onClick={() => setActiveTab('programa')}
+                className={`pb-2 px-2 font-semibold text-[1em] border-b-2 transition flex items-center gap-2 whitespace-nowrap ${
+                  activeTab === 'programa'
+                    ? 'border-[#001558] text-[#001558]'
+                    : 'border-transparent text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+                }`}
+              >
+                <span>🎯</span> Cronogramas
+              </button>
+            </div>
+          ) : (
+            <div className="flex border-b border-pclr13 dark:border-pdclr13 pt-2 gap-2 overflow-x-auto max-w-full">
+              <div className="pb-3 px-4 font-bold text-[1em] border-b-2 border-[#001558] text-[#001558] dark:border-pdclr4 dark:text-pdclr4 flex items-center gap-2">
+                <span>📊</span> División de Costos y Cuota
+              </div>
+            </div>
+          )
         )}
       </div>
 
@@ -494,19 +514,23 @@ export const DashCampamentosHub: React.FC = () => {
           </div>
           <div className="space-y-1.5">
             <h3 className="text-xl font-black font-display uppercase tracking-tight text-pclr4 dark:text-pdclr4">
-              No hay campamentos registrados aún
+              {esDirectivo ? 'No hay campamentos registrados aún' : 'No hay campamentos publicados aún'}
             </h3>
             <p className="text-[0.9em] text-pclr7 dark:text-pdclr7 max-w-md mx-auto">
-              Comienza planificando un nuevo campamento desde cero. Podrás gestionar presupuesto global, menús por día, cotizaciones de buses e inspección técnica, terreno y cronogramas.
+              {esDirectivo
+                ? 'Comienza planificando un nuevo campamento desde cero. Podrás gestionar presupuesto global, menús por día, cotizaciones de buses e inspección técnica, terreno y cronogramas.'
+                : 'Aún no se han publicado costos o planificación de campamentos para este período por parte de la jefatura.'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={abrirModalNuevoCampamento}
-            className="px-5 py-2.5 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition inline-flex items-center gap-2"
-          >
-            <span>➕</span> Planificar Primer Campamento
-          </button>
+          {esDirectivo && (
+            <button
+              type="button"
+              onClick={abrirModalNuevoCampamento}
+              className="px-5 py-2.5 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition inline-flex items-center gap-2"
+            >
+              <span>➕</span> Planificar Primer Campamento
+            </button>
+          )}
         </div>
       ) : (
         <>
@@ -549,10 +573,11 @@ export const DashCampamentosHub: React.FC = () => {
               campamento={campamentoActivo}
               resultado={resultadoPresupuesto}
               onUpdateCampamento={handleUpdateCampamento}
+              readOnly={!esDirectivo}
             />
           )}
 
-          {activeTab === 'menu' && resultadoPresupuesto && (
+          {esDirectivo && activeTab === 'menu' && resultadoPresupuesto && (
             <DashCampamentoMenuManager
               actividadIdInicial={campamentoActivo.id}
               diasCampamento={campamentoActivo.dias_totales}
@@ -560,7 +585,7 @@ export const DashCampamentosHub: React.FC = () => {
             />
           )}
 
-          {activeTab === 'transporte' && resultadoPresupuesto && (
+          {esDirectivo && activeTab === 'transporte' && resultadoPresupuesto && (
             <CampamentoTransporteTab
               cotizaciones={campamentoActivo.cotizaciones_bus || []}
               busAdjudicadoId={campamentoActivo.bus_adjudicado_id}
@@ -571,7 +596,7 @@ export const DashCampamentosHub: React.FC = () => {
             />
           )}
 
-          {activeTab === 'estadia' && resultadoPresupuesto && (
+          {esDirectivo && activeTab === 'estadia' && resultadoPresupuesto && (
             <CampamentoEstadiaTab
               cotizaciones={campamentoActivo.cotizaciones_lugar || []}
               lugarAdjudicadoId={campamentoActivo.lugar_adjudicado_id}
@@ -581,7 +606,7 @@ export const DashCampamentosHub: React.FC = () => {
             />
           )}
 
-          {activeTab === 'programa' && (
+          {esDirectivo && activeTab === 'programa' && (
             <CampamentoProgramaTab
               programa={campamentoActivo.programa || { momentos_grupales: generarMomentosGrupalesPredeterminados(campamentoActivo.dias_totales), actividades_unidades: [] }}
               diasTotales={campamentoActivo.dias_totales}
@@ -591,8 +616,8 @@ export const DashCampamentosHub: React.FC = () => {
         </>
       )}
 
-      {/* MODAL: Planificar Nuevo Campamento en Blanco */}
-      {modalNuevoCampAbierto && (
+      {/* MODAL: Planificar Nuevo Campamento en Blanco (exclusivo directivos) */}
+      {esDirectivo && modalNuevoCampAbierto && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-pclr13 dark:border-pdclr13 pb-3">

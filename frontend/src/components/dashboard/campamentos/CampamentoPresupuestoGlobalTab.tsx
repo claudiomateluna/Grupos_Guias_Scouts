@@ -11,12 +11,14 @@ interface Props {
   campamento: CampamentoPreparacion
   resultado: CalculoPresupuestoGlobalResultado
   onUpdateCampamento: (cambios: Partial<CampamentoPreparacion>) => void
+  readOnly?: boolean
 }
 
 export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
   campamento,
   resultado,
-  onUpdateCampamento
+  onUpdateCampamento,
+  readOnly = false
 }) => {
   const [nuevoGasto, setNuevoGasto] = useState<Partial<OtroCostoCampamentoItem>>({
     descripcion: '',
@@ -106,7 +108,9 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
               <span>👥</span> Asistentes y Exención para Voluntarios
             </h3>
             <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
-              Configura la cantidad de asistentes por estamento y define si la jefatura y apoderados pagan o son exentos.
+              {readOnly 
+                ? 'Detalle de participantes proyectados y políticas de exención aplicadas al campamento.' 
+                : 'Configura la cantidad de asistentes por estamento y define si la jefatura y apoderados pagan o son exentos.'}
             </p>
           </div>
           <button
@@ -143,97 +147,169 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
         )}
 
         {/* Conteo de asistentes */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-              Lobatos / Scouts / Guías (NNJ)
-            </label>
-            <input
-              type="number"
-              min={1}
-              value={campamento.asistentes_nnj}
-              onChange={e => onUpdateCampamento({ asistentes_nnj: Math.max(0, Number(e.target.value) || 0) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-              Guiadoras y Dirigentes
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={campamento.asistentes_jefatura}
-              onChange={e => onUpdateCampamento({ asistentes_jefatura: Math.max(0, Number(e.target.value) || 0) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-              Apoderados de Apoyo / Cocina
-            </label>
-            <input
-              type="number"
-              min={0}
-              value={campamento.asistentes_apoderados}
-              onChange={e => onUpdateCampamento({ asistentes_apoderados: Math.max(0, Number(e.target.value) || 0) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-              Margen de Imprevistos (%)
-            </label>
-            <input
-              type="number"
-              min={0}
-              max={25}
-              value={campamento.margen_imprevistos_pct}
-              onChange={e => onUpdateCampamento({ margen_imprevistos_pct: Math.max(0, Number(e.target.value) || 0) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-            />
-          </div>
-        </div>
-
-        {/* Toggles de exención */}
-        <div className="bg-pclr2 dark:bg-pdclr2 p-4 rounded-xl flex flex-col sm:flex-row gap-6">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={campamento.eximir_jefatura}
-              onChange={e => onUpdateCampamento({ eximir_jefatura: e.target.checked })}
-              className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
-            />
-            <div>
-              <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
-                Eximir a Dirigentes y Guiadoras del pago
+        {readOnly ? (
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                Lobatos / Scouts / Guías (NNJ)
               </span>
-              <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
-                La cuota de jefatura voluntaria se prorratea solidariamente entre los beneficiarios.
-              </span>
+              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                {campamento.asistentes_nnj} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">participantes</span>
+              </p>
             </div>
-          </label>
 
-          <label className="flex items-center gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={campamento.eximir_apoderados}
-              onChange={e => onUpdateCampamento({ eximir_apoderados: e.target.checked })}
-              className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
-            />
-            <div>
-              <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
-                Eximir a Apoderados de Apoyo (Cocina)
+            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                Guiadoras y Dirigentes
               </span>
-              <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
-                Los apoderados que apoyan en intendencia y cocina asisten con costo $0.
-              </span>
+              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                {campamento.asistentes_jefatura} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">jefatura</span>
+              </p>
             </div>
-          </label>
-        </div>
+
+            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                Apoderados de Apoyo / Cocina
+              </span>
+              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                {campamento.asistentes_apoderados} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">apoyo</span>
+              </p>
+            </div>
+
+            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                Margen de Imprevistos
+              </span>
+              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                {campamento.margen_imprevistos_pct}% <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">contingencia</span>
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                Lobatos / Scouts / Guías (NNJ)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={campamento.asistentes_nnj}
+                onChange={e => onUpdateCampamento({ asistentes_nnj: Math.max(0, Number(e.target.value) || 0) })}
+                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                Guiadoras y Dirigentes
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={campamento.asistentes_jefatura}
+                onChange={e => onUpdateCampamento({ asistentes_jefatura: Math.max(0, Number(e.target.value) || 0) })}
+                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                Apoderados de Apoyo / Cocina
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={campamento.asistentes_apoderados}
+                onChange={e => onUpdateCampamento({ asistentes_apoderados: Math.max(0, Number(e.target.value) || 0) })}
+                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                Margen de Imprevistos (%)
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={25}
+                value={campamento.margen_imprevistos_pct}
+                onChange={e => onUpdateCampamento({ margen_imprevistos_pct: Math.max(0, Number(e.target.value) || 0) })}
+                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Toggles o estado de exención */}
+        {readOnly ? (
+          <div className="bg-pclr2 dark:bg-pdclr2 p-4 rounded-xl flex flex-col sm:flex-row gap-6">
+            <div className="flex items-start gap-3">
+              <span className="text-xl">{campamento.eximir_jefatura ? '✅' : 'ℹ️'}</span>
+              <div>
+                <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
+                  Dirigentes y Guiadoras: {campamento.eximir_jefatura ? 'Exentos de pago' : 'Pagan cuota'}
+                </span>
+                <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                  {campamento.eximir_jefatura
+                    ? 'La cuota de jefatura voluntaria se prorratea solidariamente entre los beneficiarios.'
+                    : 'Cada dirigente abona su cuota individual de campamento.'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <span className="text-xl">{campamento.eximir_apoderados ? '✅' : 'ℹ️'}</span>
+              <div>
+                <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
+                  Apoderados de Apoyo (Cocina): {campamento.eximir_apoderados ? 'Exentos de pago' : 'Pagan cuota'}
+                </span>
+                <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                  {campamento.eximir_apoderados
+                    ? 'Los apoderados que apoyan en intendencia y cocina asisten con costo $0.'
+                    : 'Los apoderados de apoyo financian su cuota de campamento.'}
+                </span>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-pclr2 dark:bg-pdclr2 p-4 rounded-xl flex flex-col sm:flex-row gap-6">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={campamento.eximir_jefatura}
+                onChange={e => onUpdateCampamento({ eximir_jefatura: e.target.checked })}
+                className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
+              />
+              <div>
+                <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
+                  Eximir a Dirigentes y Guiadoras del pago
+                </span>
+                <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                  La cuota de jefatura voluntaria se prorratea solidariamente entre los beneficiarios.
+                </span>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={campamento.eximir_apoderados}
+                onChange={e => onUpdateCampamento({ eximir_apoderados: e.target.checked })}
+                className="w-5 h-5 rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558]"
+              />
+              <div>
+                <span className="font-semibold text-pclr4 dark:text-pdclr4 block">
+                  Eximir a Apoderados de Apoyo (Cocina)
+                </span>
+                <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                  Los apoderados que apoyan en intendencia y cocina asisten con costo $0.
+                </span>
+              </div>
+            </label>
+          </div>
+        )}
       </div>
 
       {/* Desglose de Gastos y Porcentajes */}
@@ -331,13 +407,15 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                       <span className="font-bold text-pclr4 dark:text-pdclr4">
                         ${o.monto_clp.toLocaleString('es-CL')}
                       </span>
-                      <button
-                        onClick={() => eliminarOtroGasto(o.id)}
-                        className="text-red-500 hover:text-red-700 text-[0.9em]"
-                        title="Eliminar gasto"
-                      >
-                        ✕
-                      </button>
+                      {!readOnly && (
+                        <button
+                          onClick={() => eliminarOtroGasto(o.id)}
+                          className="text-red-500 hover:text-red-700 text-[0.9em]"
+                          title="Eliminar gasto"
+                        >
+                          ✕
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -347,34 +425,36 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
             )}
           </div>
 
-          {/* Formulario rápido para agregar otro gasto */}
-          <form onSubmit={agregarOtroGasto} className="pt-3 border-t border-pclr13 dark:border-pdclr13 space-y-2">
-            <div className="grid grid-cols-12 gap-2">
-              <input
-                type="text"
-                required
-                placeholder="Gasto (ej: Leña, Botiquín, Gas)"
-                value={nuevoGasto.descripcion || ''}
-                onChange={e => setNuevoGasto({ ...nuevoGasto, descripcion: e.target.value })}
-                className="col-span-6 px-2.5 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
-              />
-              <input
-                type="number"
-                min={1}
-                required
-                placeholder="Monto CLP"
-                value={nuevoGasto.monto_clp || ''}
-                onChange={e => setNuevoGasto({ ...nuevoGasto, monto_clp: Number(e.target.value) || 0 })}
-                className="col-span-4 px-2.5 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
-              />
-              <button
-                type="submit"
-                className="col-span-2 bg-[#001558] hover:bg-[#b02920] text-white rounded-lg text-[0.8em] font-bold"
-              >
-                +
-              </button>
-            </div>
-          </form>
+          {/* Formulario rápido para agregar otro gasto (solo directivos) */}
+          {!readOnly && (
+            <form onSubmit={agregarOtroGasto} className="pt-3 border-t border-pclr13 dark:border-pdclr13 space-y-2">
+              <div className="grid grid-cols-12 gap-2">
+                <input
+                  type="text"
+                  required
+                  placeholder="Gasto (ej: Leña, Botiquín, Gas)"
+                  value={nuevoGasto.descripcion || ''}
+                  onChange={e => setNuevoGasto({ ...nuevoGasto, descripcion: e.target.value })}
+                  className="col-span-6 px-2.5 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                />
+                <input
+                  type="number"
+                  min={1}
+                  required
+                  placeholder="Monto CLP"
+                  value={nuevoGasto.monto_clp || ''}
+                  onChange={e => setNuevoGasto({ ...nuevoGasto, monto_clp: Number(e.target.value) || 0 })}
+                  className="col-span-4 px-2.5 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                />
+                <button
+                  type="submit"
+                  className="col-span-2 bg-[#001558] hover:bg-[#b02920] text-white rounded-lg text-[0.8em] font-bold"
+                >
+                  +
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>
