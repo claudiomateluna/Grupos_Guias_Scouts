@@ -218,8 +218,8 @@ export function useEspecialidades({ perfil, userPerfil }: UseEspecialidadesProps
       } else {
         setAvailableActivityArticles([])
       }
-    } catch (err) {
-      console.error('Error al cargar especialidades:', err)
+    } catch (err: any) {
+      console.error('Error al cargar especialidades:', err?.message || err)
     } finally {
       setLoadingEspecialidades(false)
     }
