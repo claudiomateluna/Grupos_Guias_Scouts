@@ -25,27 +25,7 @@ interface DashModActividadCrearProps {
   editingActividad?: EditingActividad | null
 }
 
-const COMUNAS_RM = [
-  'Cerrillos', 'Cerro Navia', 'Colina', 'Conchalí', 'El Bosque', 'Estación Central',
-  'Huechuraba', 'Independencia', 'La Cisterna', 'La Florida', 'La Granja', 'La Pintana',
-  'La Reina', 'Lampa', 'Las Condes', 'Lo Barnechea', 'Lo Espejo', 'Lo Prado', 'Macul',
-  'Maipú', 'Ñuñoa', 'Padre Hurtado', 'Pedro Aguirre Cerda', 'Peñaflor', 'Peñalolén',
-  'Pirque', 'Providencia', 'Pudahuel', 'Puente Alto', 'Quilicura', 'Quinta Normal',
-  'Recoleta', 'Renca', 'San Bernardo', 'San Joaquín', 'San José de Maipo', 'San Miguel',
-  'San Ramón', 'Santiago', 'Vitacura'
-].sort()
-
-const ZONAS_DISTRITOS: Record<string, string[]> = {
-  'La Florida': ['Mapurayen', 'Bellavista', 'Peñimahuida'],
-  'Cajón del Maipo': ['Camilo Henríquez', 'Las Vizcachas', 'Puente Alto Poniente'],
-  'Santiago Centro': ['Cerro Huelén', 'Santiago Centro', 'Providencia'],
-  'Santiago Cordillera': ['Apoquindo', 'Los Leones', 'Manquehue', 'Vitacura'],
-  'Maipo': ['San Bernardo', 'El Bosque', 'Valle del Maipo'],
-  'Santiago Norte': ['Chacabuco', 'Conchalí', 'La Cañadilla', 'Quilicura', 'Renca'],
-  'Santiago Oeste': ['Cerrillos', 'Maipú Nuevo Extremo', 'Melipilla', 'Pila del Ganso', 'Quilamapu', 'Quinta Normal-Cerro Navia', 'Talakanta'],
-  'Santiago Oriente': ['La Reina', 'Macul', 'Ñuñoa', 'Pedro de Valdivia', 'Peñalolén'],
-  'Santiago Sur': ['La Cisterna', 'La Granja', 'Pedro Aguirre Cerda', 'San Joaquín', 'San Miguel', 'Santa Rosa']
-}
+import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh, COMUNAS_CHILE } from '@/lib/territorio-agsch'
 
 export default function DashModActividadCrear({
   isOpen,
@@ -58,9 +38,10 @@ export default function DashModActividadCrear({
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const siteConfig = useSiteConfigSafe()
-  const defaultZona = siteConfig?.branding?.zona || 'La Florida'
-  const defaultDistrito = siteConfig?.branding?.distrito || 'Mapurayen'
-  const defaultComuna = siteConfig?.contact?.ciudad || 'La Granja'
+  const rawZona = siteConfig?.branding?.zona || 'Santiago Sur'
+  const defaultZona = normalizarZonaAGSCh(rawZona) || 'Santiago Sur'
+  const defaultDistrito = siteConfig?.branding?.distrito || ZONAS_DISTRITOS_AGSCH[defaultZona]?.[0] || 'San Miguel'
+  const defaultComuna = siteConfig?.contact?.ciudad || 'San Miguel'
   const sigCanvas = useRef<SignatureCanvas>(null)
   const [firmaCapturada, setFirmaCapturada] = useState(false)
 
@@ -125,9 +106,13 @@ export default function DashModActividadCrear({
 
     // 1. Aplicar primero desde siteConfig si está disponible
     if (siteConfig?.branding?.zona) {
-      setZona(siteConfig.branding.zona)
-      if (siteConfig.branding.distrito) {
+      const zNorm = normalizarZonaAGSCh(siteConfig.branding.zona)
+      setZona(zNorm)
+      const dists = ZONAS_DISTRITOS_AGSCH[zNorm] || []
+      if (siteConfig.branding.distrito && dists.includes(siteConfig.branding.distrito)) {
         setDistrito(siteConfig.branding.distrito)
+      } else if (dists[0]) {
+        setDistrito(dists[0])
       }
     }
     if (siteConfig?.contact?.ciudad) {
@@ -164,14 +149,16 @@ export default function DashModActividadCrear({
           }
 
           if (bZona) {
-            setZona(bZona)
-            if (bDistrito && ZONAS_DISTRITOS[bZona]?.includes(bDistrito)) {
+            const zNorm = normalizarZonaAGSCh(bZona)
+            setZona(zNorm)
+            const distritosDisponibles = ZONAS_DISTRITOS_AGSCH[zNorm] || []
+            if (bDistrito && distritosDisponibles.includes(bDistrito)) {
               setDistrito(bDistrito)
-            } else if (ZONAS_DISTRITOS[bZona]?.[0]) {
-              setDistrito(ZONAS_DISTRITOS[bZona][0])
+            } else if (distritosDisponibles.length > 0) {
+              setDistrito(distritosDisponibles[0])
             }
           }
-          if (cCiudad && COMUNAS_RM.includes(cCiudad)) {
+          if (cCiudad) {
             setComuna(cCiudad)
           }
         }
@@ -567,12 +554,12 @@ export default function DashModActividadCrear({
                     onChange={e => {
                       const nuevaZona = e.target.value
                       setZona(nuevaZona)
-                      const primerDistrito = ZONAS_DISTRITOS[nuevaZona]?.[0] || ''
+                      const primerDistrito = ZONAS_DISTRITOS_AGSCH[nuevaZona]?.[0] || ''
                       setDistrito(primerDistrito)
                     }}
                     className={inputStyle}
                   >
-                    {Object.keys(ZONAS_DISTRITOS).map(z => (
+                    {ZONAS_AGSCH.map(z => (
                       <option key={z} value={z}>{z}</option>
                     ))}
                   </select>
@@ -585,7 +572,7 @@ export default function DashModActividadCrear({
                     onChange={e => setDistrito(e.target.value)}
                     className={inputStyle}
                   >
-                    {ZONAS_DISTRITOS[zona]?.map(d => (
+                    {(ZONAS_DISTRITOS_AGSCH[zona] || []).map(d => (
                       <option key={d} value={d}>{d}</option>
                     ))}
                   </select>
@@ -599,7 +586,7 @@ export default function DashModActividadCrear({
                   onChange={e => setComuna(e.target.value)}
                   className={inputStyle}
                 >
-                  {COMUNAS_RM.map(c => (
+                  {COMUNAS_CHILE.map(c => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>

@@ -24,6 +24,7 @@ import { gridRowGroups } from '@/lib/admin-zones';
 import { schemaResolver } from '@/lib/site-config.validation';
 import { saveSiteConfig } from '@/app/(admin)/actions/save-site-config';
 import type { SiteConfigRecord } from '@/lib/site-config.types';
+import { ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/territorio-agsch';
 
 interface ZoneConfigFormProps {
   config: SiteConfigRecord;
@@ -180,12 +181,15 @@ function SectionCard({ section, config }: SectionCardProps) {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, dirtyFields },
   } = useForm<Record<string, unknown>>({
     resolver: buildResolver(section),
     defaultValues,
     mode: 'onBlur',
   });
+
+  const watchedZona = watch('zona') as string | undefined;
 
   const onSubmit = async (data: Record<string, unknown>) => {
     setSaving(true);
@@ -275,7 +279,13 @@ function SectionCard({ section, config }: SectionCardProps) {
     }
 
     if (field.type === 'select') {
-      const opts = field.options || [];
+      let opts = field.options || [];
+      if (field.key === 'distrito' && watchedZona) {
+        const distritosDeZona = ZONAS_DISTRITOS_AGSCH[normalizarZonaAGSCh(watchedZona)];
+        if (distritosDeZona && distritosDeZona.length > 0) {
+          opts = distritosDeZona;
+        }
+      }
       return (
         <div key={field.key} className="space-y-2">
           {labelRow}

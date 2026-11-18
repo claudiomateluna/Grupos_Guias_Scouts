@@ -93,6 +93,10 @@ export const ZONAS_DISTRITOS_AGSCH: Record<string, string[]> = {
   'Bio Bio': ['Biobío', 'Concepción', 'Nahuelbuta', 'Río Andalién', 'Talcahuano']
 };
 
+export const DISTRITOS_AGSCH: string[] = Array.from(
+  new Set(Object.values(ZONAS_DISTRITOS_AGSCH).flat())
+).sort();
+
 /**
  * Normaliza nombres históricos o abreviados a la nomenclatura oficial AGSCh.
  */

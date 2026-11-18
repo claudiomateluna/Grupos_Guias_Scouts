@@ -6,6 +6,8 @@ import Link from 'next/link';
 import SecondaryHeader from '@/components/SecondaryHeader';
 import { checkIsFirstRun, completeSetupAction, type SetupFormData, type SetupUnitInput } from './actions';
 import { validarRut, validarEmail, aplicarMascaraTelefono, validarTelefonoChileno } from '@/lib/validation-utils';
+import { supabase } from '@/lib/supabase';
+import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh, COMUNAS_CHILE } from '@/lib/territorio-agsch';
 
 const DEFAULT_UNIDADES: SetupUnitInput[] = [
   { id: 6, activa: true, nombreUnidad: 'Bandada de Golondrinas' },
@@ -59,6 +61,51 @@ export default function SetupWizardPage() {
       try {
         const res = await checkIsFirstRun();
         setIsFirstRun(res.isFirstRun);
+
+        // Pre-cargar valores por defecto desde configuracion_sitio si existen
+        const { data: configRows } = await supabase
+          .from('configuracion_sitio')
+          .select('categoria, clave, valor')
+          .in('categoria', ['branding', 'contact']);
+
+        if (configRows && configRows.length > 0) {
+          let bZona = '';
+          let bDistrito = '';
+          let cCiudad = '';
+          let bNombre = '';
+          let bNombreCorto = '';
+          let bSlogan = '';
+          let bMision = '';
+
+          for (const row of configRows) {
+            let val = row.valor;
+            if (typeof val === 'string') {
+              try { val = JSON.parse(val); } catch { /* ya deserializado */ }
+            }
+            if (row.categoria === 'branding' && row.clave === 'zona' && typeof val === 'string') bZona = val;
+            if (row.categoria === 'branding' && row.clave === 'distrito' && typeof val === 'string') bDistrito = val;
+            if (row.categoria === 'contact' && row.clave === 'ciudad' && typeof val === 'string') cCiudad = val;
+            if (row.categoria === 'branding' && row.clave === 'nombre_grupo' && typeof val === 'string') bNombre = val;
+            if (row.categoria === 'branding' && row.clave === 'nombre_corto' && typeof val === 'string') bNombreCorto = val;
+            if (row.categoria === 'branding' && row.clave === 'slogan' && typeof val === 'string') bSlogan = val;
+            if (row.categoria === 'branding' && row.clave === 'mision' && typeof val === 'string') bMision = val;
+          }
+
+          setFormData((prev) => {
+            const zNorm = normalizarZonaAGSCh(bZona || prev.zona || 'Santiago Sur');
+            const dists = ZONAS_DISTRITOS_AGSCH[zNorm] || [];
+            return {
+              ...prev,
+              nombreGrupo: bNombre || prev.nombreGrupo,
+              nombreCorto: bNombreCorto || prev.nombreCorto,
+              slogan: bSlogan || prev.slogan,
+              mision: bMision || prev.mision,
+              zona: zNorm,
+              distrito: bDistrito && dists.includes(bDistrito) ? bDistrito : (dists[0] || prev.distrito),
+              comuna: cCiudad || prev.comuna || 'San Miguel',
+            };
+          });
+        }
       } catch {
         setIsFirstRun(false);
       } finally {
@@ -345,30 +392,59 @@ export default function SetupWizardPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
                     Zona Scout
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={formData.zona}
-                    onChange={(e) => setFormData({ ...formData, zona: e.target.value })}
-                    placeholder="Ej: La Florida o Santiago Oriente"
+                    onChange={(e) => {
+                      const nuevaZona = e.target.value;
+                      const dists = ZONAS_DISTRITOS_AGSCH[normalizarZonaAGSCh(nuevaZona)] || [];
+                      setFormData({
+                        ...formData,
+                        zona: nuevaZona,
+                        distrito: dists[0] || ''
+                      });
+                    }}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4"
-                  />
+                  >
+                    <option value="">Selecciona Zona...</option>
+                    {ZONAS_AGSCH.map((z) => (
+                      <option key={z} value={z}>{z}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
                     Distrito Scout
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={formData.distrito}
                     onChange={(e) => setFormData({ ...formData, distrito: e.target.value })}
-                    placeholder="Ej: Mapurayen o Bellavista"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4"
-                  />
+                  >
+                    <option value="">Selecciona Distrito...</option>
+                    {(ZONAS_DISTRITOS_AGSCH[normalizarZonaAGSCh(formData.zona)] || []).map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[0.8em] font-bold uppercase text-clr3 dark:text-dclr3 mb-1">
+                    Comuna Base
+                  </label>
+                  <select
+                    value={formData.comuna}
+                    onChange={(e) => setFormData({ ...formData, comuna: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4"
+                  >
+                    <option value="">Selecciona Comuna...</option>
+                    {COMUNAS_CHILE.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
