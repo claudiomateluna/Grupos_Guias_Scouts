@@ -884,7 +884,7 @@ export default function DashModActividadCrear({
                     <button
                       type="button"
                       onClick={confirmarFirma}
-                      className="text-xs font-black uppercase px-3 py-1 bg-clr4 text-clr1 rounded-lg hover:brightness-110 transition-all"
+                      className="text-xs font-black uppercase px-3 py-1 bg-clr4 dark:bg-dclr4 text-white rounded-lg hover:brightness-110 transition-all"
                     >
                       Confirmar Trazo
                     </button>
@@ -924,7 +924,7 @@ export default function DashModActividadCrear({
               <button
                 type="button"
                 onClick={avanzarPaso}
-                className="flex-1 py-4 bg-clr7 dark:bg-dclr7 text-clr1 dark:text-dclr1 font-black uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest text-xs font-display"
+                className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest text-xs font-display"
               >
                 Siguiente Paso →
               </button>
@@ -932,7 +932,7 @@ export default function DashModActividadCrear({
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 py-4 bg-clr7 dark:bg-dclr7 text-clr1 dark:text-dclr1 font-black uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest text-xs font-display disabled:opacity-50"
+                className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest text-xs font-display disabled:opacity-50"
               >
                 {loading
                   ? '⌛ Guardando y Enviando Documentos...'

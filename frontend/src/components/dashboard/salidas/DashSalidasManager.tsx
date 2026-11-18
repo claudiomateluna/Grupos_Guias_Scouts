@@ -207,7 +207,7 @@ export default function DashSalidasManager({
             <button
               type="button"
               onClick={onCrearSalida}
-              className="px-4 py-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl text-[0.8em] font-black uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shadow-sm cursor-pointer"
+              className="px-4 py-2 bg-clr4 dark:bg-dclr4 text-white rounded-xl text-[0.8em] font-black uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shadow-sm cursor-pointer"
             >
               + Nueva Salida
             </button>
@@ -464,7 +464,7 @@ export default function DashSalidasManager({
                           <button
                             type="button"
                             onClick={() => onVerAutorizacion(asistente.authOriginal || authOriginal, p)}
-                            className="w-full py-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl text-[0.8em] font-black uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shadow-sm cursor-pointer"
+                            className="w-full py-2 bg-clr4 dark:bg-dclr4 text-white rounded-xl text-[0.8em] font-black uppercase tracking-wider hover:brightness-110 active:scale-95 transition-all shadow-sm cursor-pointer"
                           >
                             📄 Ver Autorización Firmada
                           </button>
