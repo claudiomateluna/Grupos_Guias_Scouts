@@ -308,7 +308,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
             </button>
             <button
               onClick={() => abrirNuevoMomento(diaActualParaNuevo)}
-              className="px-4 py-1.5 bg-[#001558] hover:bg-[#b02920] text-white rounded-xl font-medium text-[0.8em] shadow-sm transition"
+              className="px-4 py-1.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 rounded-xl font-medium text-[0.8em] shadow-sm transition"
             >
               + Nuevo Momento Grupal
             </button>
@@ -853,7 +853,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-1.5 bg-[#001558] hover:bg-[#b02920] text-white rounded-lg font-bold text-[0.9em] transition"
+                  className="px-5 py-1.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 rounded-lg font-bold text-[0.9em] transition"
                 >
                   {diasSeleccionadosMomento.length > 1
                     ? `Guardar en ${diasSeleccionadosMomento.length} Días`

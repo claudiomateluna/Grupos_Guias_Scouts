@@ -613,7 +613,7 @@ export default function DashModPerfil({
             </div>
           </div>
           <div className="flex gap-4 pt-8 border-t-2 mt-6">
-            <button type="submit" disabled={saving} className="flex-1 py-5 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-black uppercase rounded-2xl shadow-2xl tracking-widest text-[0.9em] hover:scale-[1.02] transition-all disabled:opacity-50">
+            <button type="submit" disabled={saving} className="flex-1 py-5 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-2xl shadow-2xl tracking-widest text-[0.9em] hover:brightness-110 active:scale-95 transition-all disabled:opacity-50">
               {saving ? '⌛ Guardando...' : '💾 Guardar Ficha Permanente'}
             </button>
             <button type="button" onClick={onClose} className="px-12 py-5 bg-pclr3 dark:bg-pdclr3 text-pclr7 font-black uppercase rounded-2xl tracking-widest text-[0.9em]">Cancelar</button>

@@ -285,7 +285,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           </div>
 
           <div className="flex gap-3 pt-4">
-            <button type="submit" disabled={saving || uploading} className="flex-1 py-5 bg-pclr6 text-pclr12 font-black uppercase rounded-[1.5rem] shadow-xl hover:brightness-110 tracking-widest transition-all disabled:opacity-50">
+            <button type="submit" disabled={saving || uploading} className="flex-1 py-5 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-[1.5rem] shadow-xl hover:brightness-110 active:scale-95 transition-all disabled:opacity-50">
               {saving ? '⌛ Guardando...' : editingItem ? '💾 Actualizar Recurso' : '💾 Crear Recurso'}
             </button>
             <button type="button" onClick={onClose} className="px-8 py-5 bg-pclr3 dark:bg-pdclr3 text-pclr7 font-bold uppercase rounded-[1.5rem] tracking-widest">

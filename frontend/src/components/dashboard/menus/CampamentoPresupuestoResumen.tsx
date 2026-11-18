@@ -90,7 +90,7 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
           </div>
           <button
             onClick={() => setModoImpresion(!modoImpresion)}
-            className="px-4 py-2 border border-[#001558] text-[#001558] hover:bg-[#001558]/10 font-medium rounded-lg text-[0.85em] flex items-center gap-2 transition"
+            className="px-4 py-2 border border-clr4 dark:border-dclr4 text-clr4 dark:text-dclr4 hover:bg-clr4/10 font-medium rounded-lg text-[0.85em] flex items-center gap-2 transition"
           >
             <span>{modoImpresion ? '🔙 Volver al Panel' : '🖨️ Ficha Imprimible de Cocina'}</span>
           </button>

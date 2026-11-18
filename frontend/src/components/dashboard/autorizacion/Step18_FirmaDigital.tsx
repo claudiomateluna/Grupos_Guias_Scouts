@@ -136,8 +136,8 @@ export default function Step18_FirmaDigital({ formData, setFormData, perfil, apo
               disabled={firmaCapturada}
               className={`px-6 py-2 text-[0.8em] font-black uppercase rounded-xl transition-all border-2 ${
                 !firmaCapturada
-                  ? 'bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 border-pclr14 hover:brightness-110 active:scale-95 shadow-lg'
-                  : 'bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12 border-pclr6 cursor-default'
+                  ? 'bg-clr4 dark:bg-dclr4 text-white border-clr4 dark:border-dclr4 hover:brightness-110 active:scale-95 shadow-lg'
+                  : 'bg-green-600 text-white border-green-600 cursor-default'
               }`}
             >
               {firmaCapturada ? '✓ Firma Confirmada' : '✍ Confirmar Firma'}

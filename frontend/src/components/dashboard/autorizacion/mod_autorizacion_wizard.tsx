@@ -519,7 +519,7 @@ export default function DashModAutorizacionWizard({ isOpen, onClose, perfil, act
           {step < 18 ? (
             <button 
               onClick={handleNext} 
-              className="px-4 py-2.5 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-black uppercase rounded-xl shadow-lg text-[0.85em] sm:text-[1em] tracking-widest min-h-[44px] flex items-center justify-center hover:brightness-110 active:scale-95 transition-all"
+              className="px-4 py-2.5 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-xl shadow-lg text-[0.85em] sm:text-[1em] tracking-widest min-h-[44px] flex items-center justify-center hover:brightness-110 active:scale-95 transition-all"
             >
               Siguiente →
             </button>
@@ -527,7 +527,7 @@ export default function DashModAutorizacionWizard({ isOpen, onClose, perfil, act
             <button 
               onClick={handleFinalSave} 
               disabled={saving} 
-              className={`px-4 py-2.5 bg-pclr6 text-pclr12 font-black uppercase rounded-xl shadow-lg text-[0.85em] sm:text-[1em] tracking-widest min-h-[44px] flex items-center justify-center transition-all ${saving ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110 active:scale-95'}`}
+              className={`px-4 py-2.5 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-xl shadow-lg text-[0.85em] sm:text-[1em] tracking-widest min-h-[44px] flex items-center justify-center transition-all ${saving ? 'opacity-50 cursor-not-allowed' : 'hover:brightness-110 active:scale-95'}`}
             >
               {saving ? 'Guardando...' : '✍️ FINALIZAR'}
             </button>

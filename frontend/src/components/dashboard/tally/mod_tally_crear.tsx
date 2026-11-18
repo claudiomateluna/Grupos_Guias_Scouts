@@ -290,7 +290,7 @@ export default function DashModBitacoraCrear({ isOpen, onClose, perfil, unidadId
             <button 
               type="submit" 
               disabled={saving || uploading}
-              className="px-6 py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-black font-display uppercase rounded-xl shadow-lg hover:shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-wider text-[0.9em] disabled:opacity-50"
+              className="px-6 py-3 bg-clr4 dark:bg-dclr4 text-white font-black font-display uppercase rounded-xl shadow-lg hover:shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-wider text-[0.9em] disabled:opacity-50"
             >
               {saving ? 'Guardando...' : `💾 Guardar en el ${unitName}`}
             </button>

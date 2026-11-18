@@ -203,7 +203,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
             </button>
             <button
               onClick={handleAbrirModalNuevaCot}
-              className="px-4 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 shadow-sm transition"
+              className="px-4 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 shadow-sm transition"
             >
               <span>➕</span> Nueva Cotización
             </button>
@@ -472,7 +472,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl shadow-sm transition"
                 >
                   Guardar Cotización
                 </button>
@@ -786,7 +786,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={handleGuardarInspeccion}
-                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl shadow-sm transition"
                 >
                   Guardar Inspección
                 </button>

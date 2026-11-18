@@ -256,7 +256,7 @@ export default function DashModMovimiento({ isOpen, onClose, onSuccess, editingM
           </div>
 
           <div className="flex gap-3 pt-4">
-            <button type="submit" disabled={saving} className="flex-1 py-4 bg-pclr6 text-pclr12 font-black uppercase rounded-2xl shadow-xl hover:brightness-110 tracking-widest transition-all">
+            <button type="submit" disabled={saving} className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all">
               {saving ? '⌛ Procesando...' : editingMov ? '💾 Actualizar' : '💾 Registrar'}
             </button>
             <button type="button" onClick={onClose} className="px-8 py-4 bg-pclr3 dark:bg-pdclr3 text-pclr7 font-bold uppercase rounded-2xl tracking-widest">

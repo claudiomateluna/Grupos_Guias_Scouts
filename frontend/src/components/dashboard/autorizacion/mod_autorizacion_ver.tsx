@@ -207,7 +207,7 @@ export default function DashModAutorizacionVer({ isOpen, onClose, auth, perfil: 
             <button 
               onClick={handleDelete} 
               disabled={isDeleting}
-              className="px-4 py-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl font-bold uppercase text-[0.8em] border border-pclr14 hover:bg-pclr10/80 transition-all cursor-pointer"
+              className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold uppercase text-[0.8em] transition-all cursor-pointer disabled:opacity-50"
             >
               {isDeleting ? '...' : '🗑️ Eliminar'}
             </button>
@@ -217,7 +217,7 @@ export default function DashModAutorizacionVer({ isOpen, onClose, auth, perfil: 
                   generateOfficialPDF((resolvedAuth || auth) as any, currentPerfil as any, fichaMedica, true)
                 }
               }} 
-              className="px-4 py-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl font-bold uppercase text-[0.8em] hover:brightness-110 shadow-lg cursor-pointer"
+              className="px-4 py-2 bg-clr4 dark:bg-dclr4 text-white rounded-xl font-bold uppercase text-[0.8em] hover:brightness-110 shadow-lg cursor-pointer"
             >
               📥 Descargar
             </button>

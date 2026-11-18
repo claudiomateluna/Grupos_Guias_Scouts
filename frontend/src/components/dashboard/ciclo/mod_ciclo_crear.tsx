@@ -103,7 +103,7 @@ export default function DashModCicloCrear({ isOpen, onClose, perfil, unidadId, o
             <button 
               type="submit" 
               disabled={loading}
-              className="flex-1 py-5 bg-pclr6 text-pclr12 font-black font-display uppercase rounded-[1.5rem] shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest"
+              className="flex-1 py-5 bg-clr4 dark:bg-dclr4 text-white font-black font-display uppercase rounded-[1.5rem] shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest"
             >
               {loading ? '⌛ Iniciando...' : '🚀 Lanzar Ciclo de Programa'}
             </button>

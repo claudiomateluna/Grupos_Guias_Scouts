@@ -279,7 +279,7 @@ export const CampamentoCompraDetalleModal: React.FC<Props> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
+              className="px-5 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-medium rounded-lg shadow-sm transition text-[0.9em]"
             >
               Guardar Cambios
             </button>

@@ -369,7 +369,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.9em] shadow-sm transition"
+                  className="px-5 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-medium rounded-lg text-[0.9em] shadow-sm transition"
                 >
                   Guardar Terreno
                 </button>

@@ -130,7 +130,7 @@ export default function DashModRecaudacionCrear({ isOpen, onClose, onSuccess, pe
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-3 bg-pclr6 text-pclr12 rounded-xl text-[0.85em] font-bold uppercase hover:brightness-110 shadow-lg transition-all disabled:opacity-50"
+              className="px-6 py-3 bg-clr4 dark:bg-dclr4 text-white rounded-xl text-[0.85em] font-bold uppercase hover:brightness-110 shadow-lg transition-all disabled:opacity-50"
             >
               {saving ? 'Creando...' : 'Crear Recaudación'}
             </button>

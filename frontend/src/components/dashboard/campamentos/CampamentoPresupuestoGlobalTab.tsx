@@ -448,7 +448,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                 />
                 <button
                   type="submit"
-                  className="col-span-2 bg-[#001558] hover:bg-[#b02920] text-white rounded-lg text-[0.8em] font-bold"
+                  className="col-span-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 rounded-lg text-[0.8em] font-bold"
                 >
                   +
                 </button>

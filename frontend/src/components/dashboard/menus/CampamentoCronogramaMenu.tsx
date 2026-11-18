@@ -315,7 +315,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenPlantillasModal}
-            className="px-3.5 py-1.5 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5 shadow-xs"
+            className="px-3.5 py-1.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5 shadow-xs"
           >
             <span>🍱</span> Plantillas de Menú ({plantillas.length})
           </button>
@@ -877,7 +877,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={guardarCambiosBloque}
-                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
+                  className="px-5 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-medium rounded-lg shadow-sm transition text-[0.9em]"
                 >
                   Guardar Cambios
                 </button>
@@ -942,7 +942,7 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleAgregarComidaAlDia}
-                className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-medium rounded-lg shadow-sm transition text-[0.9em]"
+                className="px-5 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-medium rounded-lg shadow-sm transition text-[0.9em]"
               >
                 Agregar Comida
               </button>

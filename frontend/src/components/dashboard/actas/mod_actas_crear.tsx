@@ -708,7 +708,7 @@ export default function DashModActaCrear({ isOpen, onClose, perfil, miembrosUnid
           </div>
 
           <div className="flex gap-2 pt-8 border-t">
-            <button type="submit" disabled={saving} className="flex-1 py-4 bg-pclr6 text-pclr12 uppercase rounded-2xl shadow-xl font-inika font-bold tracking-widest text-[1em] hover:brightness-110">
+            <button type="submit" disabled={saving} className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white uppercase rounded-2xl shadow-xl font-inika font-bold tracking-widest text-[1em] hover:brightness-110 active:scale-95 transition-all">
               {saving ? '⌛ PROCESANDO...' : editingActa ? '💾 ACTUALIZAR LIBRO' : '💾 GUARDAR ACTA'}
             </button>
             <button type="button" onClick={onClose} className="px-10 py-4 bg-pclr3 dark:bg-pdclr3 rounded-[1em] font-bold uppercase tracking-widest text-[1em]">CANCELAR</button>

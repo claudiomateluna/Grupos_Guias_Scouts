@@ -428,7 +428,7 @@ export const DashCampamentosHub: React.FC = () => {
               {esDirectivo && (
                 <button
                   onClick={abrirModalNuevoCampamento}
-                  className="flex-1 sm:flex-initial px-4 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="flex-1 sm:flex-initial px-4 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl text-[0.95em] shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <span>➕</span> Nuevo Campamento
                 </button>
@@ -526,7 +526,7 @@ export const DashCampamentosHub: React.FC = () => {
             <button
               type="button"
               onClick={abrirModalNuevoCampamento}
-              className="px-5 py-2.5 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl text-[0.95em] shadow-sm transition inline-flex items-center gap-2"
+              className="px-5 py-2.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl text-[0.95em] shadow-sm transition inline-flex items-center gap-2"
             >
               <span>➕</span> Planificar Primer Campamento
             </button>
@@ -806,7 +806,7 @@ export const DashCampamentosHub: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#001558] hover:bg-[#b02920] text-white font-bold rounded-xl shadow-sm transition"
+                  className="px-5 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl shadow-sm transition"
                 >
                   Comenzar Planificación
                 </button>

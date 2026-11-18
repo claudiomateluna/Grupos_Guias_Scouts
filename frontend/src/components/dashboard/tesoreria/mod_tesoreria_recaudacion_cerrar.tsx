@@ -229,7 +229,7 @@ export default function DashModRecaudacionCerrar({
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl text-[0.85em] font-bold uppercase hover:brightness-110 shadow-lg transition-all disabled:opacity-50"
+              className="px-6 py-3 bg-clr4 dark:bg-dclr4 text-white rounded-xl text-[0.85em] font-bold uppercase hover:brightness-110 shadow-lg transition-all disabled:opacity-50"
             >
               {saving ? 'Procesando...' : 'Completar y Registrar'}
             </button>
