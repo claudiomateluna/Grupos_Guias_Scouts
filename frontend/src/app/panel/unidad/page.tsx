@@ -99,7 +99,7 @@ export default function UnidadPage() {
 
         const [miembrosRes, actividadesRes] = await Promise.all([
           miembrosQuery,
-          supabase.from('actividades_programadas').select('*, unidades(nombre)').eq('unidad_id', unidadActualId).order('fecha_inicio', { ascending: false }),
+          supabase.from('actividades_programadas').select('*, unidades(nombre)').or(`unidad_id.eq.${unidadActualId},unidad_id.is.null`).order('fecha_inicio', { ascending: false }),
         ])
 
         const miembrosData = (miembrosRes.data || []) as Perfil[]
@@ -140,7 +140,7 @@ export default function UnidadPage() {
         : []
 
       setMiembros(filteredPerfiles as any[])
-      setActividades(localActs.filter(a => a.unidad_id === unidadActualId) as any[])
+      setActividades(localActs.filter(a => a.unidad_id === unidadActualId || !a.unidad_id) as any[])
       setAutorizaciones(localAuths as any[])
     } catch (offlineErr) {
       console.error('Error al consultar base de datos offline:', offlineErr)

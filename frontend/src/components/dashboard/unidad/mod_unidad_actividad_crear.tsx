@@ -14,6 +14,7 @@ interface EditingActividad {
   lugar: string
   fecha_inicio: string
   fecha_fin: string
+  unidad_id?: number | null
 }
 
 interface DashModActividadCrearProps {
@@ -56,14 +57,77 @@ export default function DashModActividadCrear({
   const [fechaInicio, setFechaInicio] = useState(editingActividad?.fecha_inicio || '')
   const [fechaFin, setFechaFin] = useState(editingActividad?.fecha_fin || '')
   
-  // Unidades seleccionadas
-  const [unidadesSel, setUnidadesSel] = useState({
-    manada: true,
-    cia: true,
-    tropa: true,
-    avanzada: true,
-    clan: true,
-  })
+  // Unidades de la BD y seleccionadas
+  const [listaUnidades, setListaUnidades] = useState<Unidad[]>(unidades || [])
+  const [selectedUnitIds, setSelectedUnitIds] = useState<number[]>([])
+
+  // Cargar unidades de la BD si no se recibieron por props
+  useEffect(() => {
+    if (unidades && unidades.length > 0) {
+      setListaUnidades(unidades)
+    } else {
+      supabase
+        .from('unidades')
+        .select('*')
+        .order('id')
+        .then(({ data }) => {
+          if (data && data.length > 0) {
+            setListaUnidades(data as Unidad[])
+          }
+        })
+    }
+  }, [unidades, isOpen])
+
+  // Inicializar selección según edición o perfil
+  useEffect(() => {
+    if (listaUnidades.length === 0) return
+
+    if (isEditing && editingActividad) {
+      if (editingActividad.unidad_id) {
+        setSelectedUnitIds([editingActividad.unidad_id])
+      } else {
+        setSelectedUnitIds(listaUnidades.map(u => u.id))
+      }
+    } else if (selectedUnitIds.length === 0) {
+      if (perfil.unidad_id && listaUnidades.some(u => u.id === perfil.unidad_id)) {
+        setSelectedUnitIds([perfil.unidad_id])
+      } else {
+        setSelectedUnitIds(listaUnidades.map(u => u.id))
+      }
+    }
+  }, [listaUnidades, isEditing, editingActividad?.id])
+
+  const toggleUnit = (unitId: number) => {
+    setSelectedUnitIds(prev =>
+      prev.includes(unitId) ? prev.filter(id => id !== unitId) : [...prev, unitId]
+    )
+  }
+
+  const toggleTodoGrupo = () => {
+    if (selectedUnitIds.length === listaUnidades.length) {
+      setSelectedUnitIds([])
+    } else {
+      setSelectedUnitIds(listaUnidades.map(u => u.id))
+    }
+  }
+
+  const getUnitIcon = (u: Unidad) => {
+    const rama = (u.rama || u.nombre || '').toLowerCase()
+    if (rama.includes('bandada') || rama.includes('golondrina')) return '🕊️'
+    if (rama.includes('manada') || rama.includes('lobato')) return '🐾'
+    if (rama.includes('compania') || rama.includes('compañía') || rama.includes('guia') || rama.includes('guía')) return '🌻'
+    if (rama.includes('tropa') || rama.includes('scout')) return '🏕️'
+    if (rama.includes('avanzada') || rama.includes('pioner')) return '🚀'
+    if (rama.includes('clan') || rama.includes('rover') || rama.includes('caminante')) return '⚜️'
+    return '⚜️'
+  }
+
+  const getUnitDisplayName = (u: Unidad) => {
+    if (u.nombre_unidad && u.nombre_unidad.trim() && u.nombre_unidad !== u.nombre) {
+      return `${u.nombre} (${u.nombre_unidad})`
+    }
+    return u.nombre
+  }
 
   // Paso 2: Aforo y Ubicación
   const [zona, setZona] = useState(defaultZona)
@@ -184,17 +248,7 @@ export default function DashModActividadCrear({
     return ''
   }
 
-  const toggleTodoGrupo = () => {
-    const todosMarcados = Object.values(unidadesSel).every(Boolean)
-    const nuevoValor = !todosMarcados
-    setUnidadesSel({
-      manada: nuevoValor,
-      cia: nuevoValor,
-      tropa: nuevoValor,
-      avanzada: nuevoValor,
-      clan: nuevoValor,
-    })
-  }
+
 
   const limpiarFirma = () => {
     sigCanvas.current?.clear()
@@ -229,7 +283,7 @@ export default function DashModActividadCrear({
       }
       if (!fechaInicio) { toast.error('Selecciona la fecha de inicio'); return false; }
       if (!fechaFin) { toast.error('Selecciona la fecha de término'); return false; }
-      if (tipo !== 'Especialidad' && !Object.values(unidadesSel).some(Boolean)) {
+      if (tipo !== 'Especialidad' && selectedUnitIds.length === 0) {
         toast.error('Selecciona al menos una unidad participante');
         return false;
       }
@@ -289,14 +343,23 @@ export default function DashModActividadCrear({
     setLoading(true)
     try {
       // 1. Guardar o actualizar en base de datos `actividades_programadas`
-      const todosMarcados = Object.values(unidadesSel).every(Boolean)
+      // Si todas las unidades están seleccionadas: null (actividad grupal de todo el grupo)
+      // Si hay una sola unidad seleccionada: id de esa unidad
+      // Si hay un subconjunto: si incluye la unidad del perfil se prioriza, si no la primera seleccionada
+      const esTodaGrupal = selectedUnitIds.length === listaUnidades.length || selectedUnitIds.length === 0
+      const targetUnidadId = esTodaGrupal
+        ? null
+        : (selectedUnitIds.length === 1
+            ? selectedUnitIds[0]
+            : (perfil.unidad_id && selectedUnitIds.includes(perfil.unidad_id) ? perfil.unidad_id : selectedUnitIds[0]))
+
       const actividadData = {
         tipo,
         nombre,
         lugar,
         fecha_inicio: fechaInicio,
         fecha_fin: fechaFin,
-        unidad_id: todosMarcados ? null : perfil.unidad_id || null,
+        unidad_id: targetUnidadId,
         creado_por: perfil.id,
         estado: 'borrador',
       }
@@ -331,7 +394,28 @@ export default function DashModActividadCrear({
             numero_dirigentes: Number(numDirigentes) || 0,
             numero_nnj: Number(numNnj) || 0,
             numero_apoderados: Number(numApoderados) || 0,
-            unidades_seleccionadas: unidadesSel,
+            unidades_seleccionadas: (() => {
+              const pdfMap: Record<string, boolean> = {
+                bandada: false,
+                manada: false,
+                cia: false,
+                tropa: false,
+                avanzada: false,
+                clan: false,
+              }
+              for (const u of listaUnidades) {
+                if (selectedUnitIds.includes(u.id)) {
+                  const rama = (u.rama || u.nombre || '').toLowerCase()
+                  if (rama.includes('bandada') || rama.includes('golondrina')) pdfMap.bandada = true
+                  else if (rama.includes('manada') || rama.includes('lobato')) pdfMap.manada = true
+                  else if (rama.includes('compania') || rama.includes('compañía') || rama.includes('guia') || rama.includes('guía')) pdfMap.cia = true
+                  else if (rama.includes('tropa') || rama.includes('scout')) pdfMap.tropa = true
+                  else if (rama.includes('avanzada') || rama.includes('pioner')) pdfMap.avanzada = true
+                  else if (rama.includes('clan') || rama.includes('rover') || rama.includes('caminante')) pdfMap.clan = true
+                }
+              }
+              return pdfMap
+            })(),
             responsable,
             telefono: telefonoResp,
             nombre_emergencia_1: emergencia1Nombre,
@@ -507,36 +591,33 @@ export default function DashModActividadCrear({
                       onClick={toggleTodoGrupo}
                       className="text-xs font-black uppercase px-3 py-1 bg-clr4/10 text-clr4 dark:text-dclr4 rounded-lg hover:bg-clr4 hover:text-clr1 transition-all"
                     >
-                      {Object.values(unidadesSel).every(Boolean) ? 'Deseleccionar Todo' : '⚜️ Todo el Grupo'}
+                      {selectedUnitIds.length === listaUnidades.length && listaUnidades.length > 0 ? 'Deseleccionar Todo' : '⚜️ Todo el Grupo'}
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                    {[
-                      { key: 'manada', label: '🐾 Manada' },
-                      { key: 'cia', label: '🌻 Compañía' },
-                      { key: 'tropa', label: '🏕️ Tropa' },
-                      { key: 'avanzada', label: '🚀 Avanzada' },
-                      { key: 'clan', label: '⚜️ Clan' },
-                    ].map(u => (
-                      <label
-                        key={u.key}
-                        className={`flex items-center gap-2 p-2.5 rounded-xl border-2 text-xs font-bold uppercase cursor-pointer transition-all ${
-                          unidadesSel[u.key as keyof typeof unidadesSel]
-                            ? 'bg-clr4/15 border-clr4 text-clr4 dark:text-dclr4'
-                            : 'bg-clr1 dark:bg-dclr1 border-clr7 dark:border-dclr7 text-clr3 opacity-70'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={unidadesSel[u.key as keyof typeof unidadesSel]}
-                          onChange={e =>
-                            setUnidadesSel({ ...unidadesSel, [u.key]: e.target.checked })
-                          }
-                          className="w-4 h-4 rounded text-clr4 focus:ring-clr4"
-                        />
-                        <span>{u.label}</span>
-                      </label>
-                    ))}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {listaUnidades.map(u => {
+                      const isSelected = selectedUnitIds.includes(u.id)
+                      const icon = getUnitIcon(u)
+                      const displayName = getUnitDisplayName(u)
+                      return (
+                        <label
+                          key={u.id}
+                          className={`flex items-center gap-2 p-2.5 rounded-xl border-2 text-xs font-bold uppercase cursor-pointer transition-all ${
+                            isSelected
+                              ? 'bg-clr4/15 border-clr4 text-clr4 dark:text-dclr4 shadow-sm'
+                              : 'bg-clr1 dark:bg-dclr1 border-clr7 dark:border-dclr7 text-clr3 opacity-70'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => toggleUnit(u.id)}
+                            className="w-4 h-4 rounded text-clr4 focus:ring-clr4"
+                          />
+                          <span className="truncate">{icon} {displayName}</span>
+                        </label>
+                      )
+                    })}
                   </div>
                 </div>
               )}

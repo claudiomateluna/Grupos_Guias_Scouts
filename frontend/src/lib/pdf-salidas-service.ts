@@ -14,6 +14,7 @@ export interface SalidaPdfData {
   numero_nnj: number;
   numero_apoderados: number;
   unidades_seleccionadas: {
+    bandada?: boolean;
     manada?: boolean;
     cia?: boolean;
     tropa?: boolean;
@@ -83,6 +84,7 @@ export async function generarPdfComunicacionDistrito(
 
   // Unidades con "X"
   const u = data.unidades_seleccionadas || {};
+  if (u.bandada) setField('bandada', 'X');
   if (u.manada) setField('manada', 'X');
   if (u.cia) setField('cia', 'X');
   if (u.tropa) setField('tropa', 'X');

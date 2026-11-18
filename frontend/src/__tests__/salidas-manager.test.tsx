@@ -46,8 +46,8 @@ describe('DashSalidasManager component', () => {
       nombre: 'Salida al Cerro San Cristóbal',
       tipo: 'Salida por el día',
       lugar: 'Cerro San Cristóbal',
-      fecha_inicio: '2026-11-15',
-      fecha_fin: '2026-11-15',
+      fecha_inicio: '2099-11-15',
+      fecha_fin: '2099-11-15',
       unidad_id: 1
     },
     {
