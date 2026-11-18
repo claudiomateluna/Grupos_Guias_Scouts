@@ -157,9 +157,9 @@ describe('Asignación Multi-Unidad para Dirigentes y Guiadoras', () => {
       ]
     }
 
-    const lobato: Perfil = { id: 'l1', nombres: 'Lobato', apellidos: 'Uno', unidad_id: 1, rol_id: 9 }
-    const scout: Perfil = { id: 's1', nombres: 'Scout', apellidos: 'Uno', unidad_id: 3, rol_id: 11 }
-    const guia: Perfil = { id: 'g1', nombres: 'Guía', apellidos: 'Uno', unidad_id: 2, rol_id: 10 }
+    const lobato: Perfil = { id: 'l1', nombres: 'Lobato', apellidos: 'Uno', unidad_id: 1, rol_id: 9, rut: '11.111.111-1' }
+    const scout: Perfil = { id: 's1', nombres: 'Scout', apellidos: 'Uno', unidad_id: 3, rol_id: 11, rut: '22.222.222-2' }
+    const guia: Perfil = { id: 'g1', nombres: 'Guía', apellidos: 'Uno', unidad_id: 2, rol_id: 10, rut: '33.333.333-3' }
 
     expect(verificarLiderazgoProgresion(dirigente, lobato)).toBe(true)
     expect(verificarLiderazgoProgresion(dirigente, scout)).toBe(true)

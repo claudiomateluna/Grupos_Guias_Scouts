@@ -575,3 +575,5 @@ export interface DashModalProps {
 /** Callback genérico para acciones de éxito que recargan datos. */
 export type onSuccessCallback = () => void | Promise<void>
 
+export type { AuthData, PerfilData, FichaMedicaData, EspecialidadData } from '@/lib/pdf-service'
+

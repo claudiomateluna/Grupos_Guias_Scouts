@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect } from 'react'
 import DOMPurify from 'dompurify'
 import type { StepProps } from '@/types/autorizacion'
 import { useSiteConfigSafe } from '@/contexts/site-config-context'
@@ -7,24 +8,40 @@ import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/t
 
 export default function Step2_DatosGrupo({ formData, setFormData, perfil }: StepProps) {
   const siteConfig = useSiteConfigSafe()
+  const nombreGrupoConfig = siteConfig?.branding?.nombre_grupo || 'Guías y Scouts'
   const defaultZona = normalizarZonaAGSCh(siteConfig?.branding?.zona)
   const defaultDistrito = siteConfig?.branding?.distrito || 'Mapurayen'
 
-  const unidadesMap: Record<number, string> = { 1: 'Manada', 2: 'Compañía', 3: 'Tropa', 4: 'Avanzada', 5: 'Clan' };
+  const unidadesMap: Record<number, string> = { 1: 'Manada', 2: 'Compañía', 3: 'Tropa', 4: 'Avanzada', 5: 'Clan', 6: 'Bandada' }
 
-  const titleStyle = "text-[1.2em] font-black text-pclr4 dark:text-pdclr4 uppercase tracking-tighter mb-8 border-b-2 border-pclr14 pb-2";
-  const labelContainerStyle = "flex items-center gap-2 mb-1";
-  const labelStyle = "text-[0.9em] font-black uppercase text-pclr7 tracking-widest block";
-  const inputStyle = "w-full bg-pclr3 dark:bg-pdclr3 dark:text-pdclr4 border-2 border-transparent focus:border-pclr14 rounded-xl p-3 text-[1em] font-bold outline-none transition-all shadow-inner";
+  const titleStyle = "text-[1.2em] font-black text-pclr4 dark:text-pdclr4 uppercase tracking-tighter mb-8 border-b-2 border-pclr14 pb-2"
+  const labelContainerStyle = "flex items-center gap-2 mb-1"
+  const labelStyle = "text-[0.9em] font-black uppercase text-pclr7 tracking-widest block"
+  const inputStyle = "w-full bg-pclr3 dark:bg-pdclr3 dark:text-pdclr4 border-2 border-transparent focus:border-pclr14 rounded-xl p-3 text-[1em] font-bold outline-none transition-all shadow-inner"
   
-  const infoIconContainerStyle = "inline-block";
-  const infoIconStyle = "text-pclr4 dark:text-pdclr4 cursor-help text-[1.1em] hover:scale-110 transition-transform flex items-center justify-center";
-  const tooltipStyle = "fixed z-[300] left-1/2 -translate-x-1/2 top-1/4 w-[90%] max-w-lg p-6 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[1em] font-medium leading-relaxed rounded-[2rem] shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 border-2 border-pclr14 backdrop-blur-md";
+  const infoIconContainerStyle = "inline-block"
+  const infoIconStyle = "text-pclr4 dark:text-pdclr4 cursor-help text-[1.1em] hover:scale-110 transition-transform flex items-center justify-center"
+  const tooltipStyle = "fixed z-[300] left-1/2 -translate-x-1/2 top-1/4 w-[90%] max-w-lg p-6 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[1em] font-medium leading-relaxed rounded-[2rem] shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-300 border-2 border-pclr14 backdrop-blur-md"
 
-  const unidades = ['No Aplica', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad'];
-  const zonasDistritos = ZONAS_DISTRITOS_AGSCH;
+  const unidades = ['No Aplica', 'Bandada', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad']
+  const zonasDistritos = ZONAS_DISTRITOS_AGSCH
 
-  const currentZona = formData.zona || perfil.zona || defaultZona;
+  const currentZona = formData.zona || perfil.zona || defaultZona
+
+  useEffect(() => {
+    if (formData.pertenece_grupo_nua_mana === undefined) {
+      setFormData({
+        ...formData,
+        pertenece_grupo_nua_mana: perfil.pertenece_grupo_nua_mana ?? true,
+        nombre_grupo: (perfil.pertenece_grupo_nua_mana ?? true) ? nombreGrupoConfig : (formData.nombre_grupo || 'Otro')
+      })
+    } else if (formData.pertenece_grupo_nua_mana && (!formData.nombre_grupo || formData.nombre_grupo === 'Guias y Scouts Nua Mana')) {
+      setFormData({
+        ...formData,
+        nombre_grupo: nombreGrupoConfig
+      })
+    }
+  }, [nombreGrupoConfig])
 
   const Field = ({ label, info, children, fullWidth = false }: { label: string; info: string; children: React.ReactNode; fullWidth?: boolean }) => {
     return (
@@ -45,8 +62,12 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
         </div>
         {children}
       </div>
-    );
-  };
+    )
+  }
+
+  const perteneceGrupo = formData.pertenece_grupo_nua_mana !== undefined 
+    ? formData.pertenece_grupo_nua_mana 
+    : (formData.nombre_grupo ? formData.nombre_grupo === nombreGrupoConfig : (perfil.pertenece_grupo_nua_mana ?? true))
 
   return (
     <div className="animate-in fade-in duration-500 p-4 pb-10 pt-4">
@@ -54,21 +75,44 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         
-        <Field fullWidth label="¿A que grupo Guía y Scout perteneces?" info="Seleccione el grupo guía / scout al que pertenece el niño, niña o joven, normalmente debería ser Nua Mana. *Este Dato es Obligatorio">
+        <Field fullWidth label="¿A que grupo Guía y Scout perteneces?" info={`Seleccione el grupo guía / scout al que pertenece el niño, niña o joven, normalmente debería ser ${nombreGrupoConfig}. *Este Dato es Obligatorio`}>
           <div className="flex gap-4">
-            {['Guias y Scouts Nua Mana', 'Otro'].map(g => {
-              const perteneceNuaMana = formData.pertenece_grupo_nua_mana !== undefined ? formData.pertenece_grupo_nua_mana : (perfil.pertenece_grupo_nua_mana ?? true);
-              const isChecked = (g === 'Guias y Scouts Nua Mana' && perteneceNuaMana) || (g === 'Otro' && !perteneceNuaMana);
+            {[nombreGrupoConfig, 'Otro'].map(g => {
+              const isChecked = (g === nombreGrupoConfig && perteneceGrupo) || (g === 'Otro' && !perteneceGrupo)
               return (
-                <label key={g} className={`flex-1 p-3 border-2 rounded-xl text-center cursor-pointer font-bold uppercase text-[0.9em] tracking-widest transition-all ${isChecked ? 'border-pclr14 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 shadow-lg scale-105' : 'border-pclr13 dark:border-pdclr13 dark:text-pdclr4 hover:border-pclr14'}`}>
-                  <input type="radio" name="nombre_grupo" checked={isChecked} onChange={() => setFormData({ ...formData, nombre_grupo: g, pertenece_grupo_nua_mana: g === 'Guias y Scouts Nua Mana' })} className="hidden" /> {g}
+                <label key={g} className={`flex-1 p-3 border-2 rounded-xl text-center cursor-pointer font-bold uppercase text-[0.9em] tracking-widest transition-all ${isChecked ? 'border-clr4 dark:border-dclr4 bg-clr4 dark:bg-dclr4 text-white shadow-lg scale-105' : 'border-pclr13 dark:border-pdclr13 dark:text-pdclr4 hover:border-clr4'}`}>
+                  <input 
+                    type="radio" 
+                    name="nombre_grupo" 
+                    checked={isChecked} 
+                    onChange={() => {
+                      const esEsteGrupo = g === nombreGrupoConfig
+                      setFormData({ 
+                        ...formData, 
+                        nombre_grupo: esEsteGrupo ? nombreGrupoConfig : (formData.otro_grupo || 'Otro'), 
+                        pertenece_grupo_nua_mana: esEsteGrupo 
+                      })
+                    }} 
+                    className="hidden" 
+                  /> {g}
                 </label>
-              );
+              )
             })}
           </div>
+          {!perteneceGrupo && (
+            <div className="mt-3 animate-in fade-in duration-300">
+              <input
+                type="text"
+                placeholder="Indica el nombre de tu grupo Guía y Scout"
+                value={formData.nombre_grupo && formData.nombre_grupo !== nombreGrupoConfig && formData.nombre_grupo !== 'Otro' ? formData.nombre_grupo : (formData.otro_grupo || '')}
+                onChange={(e) => setFormData({ ...formData, nombre_grupo: e.target.value, otro_grupo: e.target.value })}
+                className={inputStyle}
+              />
+            </div>
+          )}
         </Field>
 
-        <Field label="¿A que unidad perteneces?" info="Seleccione la unidad a la que pertenece la niña, niño o joven de acuerdo a la edad del mismo (si es adulto seleccione su unidad)<br></br><br></br><b>Manada</b> – niños y niñas entre 7 y 11 años (unidad mixta)<br></br><b>Compañía</b> – niñas y jóvenes mujeres entre 11 y 15 años (unidad femenina)<br></br><b>Tropa</b> – niños y jóvenes entre 11 y 15 años (unidad masculina)<br></br><b>Avanzada</b> – jóvenes entre 15 y 17 años (unidad mixta)<br></br><b>Clan</b> – jóvenes entre 17 y 20 años (unidad mixta)<br></br><br></br><span class='font-black text-pclr4 dark:text-pdclr4'>* Estos campos son obligatorios</span>">
+        <Field label="¿A que unidad perteneces?" info="Seleccione la unidad a la que pertenece la niña, niño o joven de acuerdo a la edad del mismo (si es adulto seleccione su unidad)<br></br><br></br><b>Bandada</b> – niñas entre 7 y 11 años (rama Golondrinas)<br></br><b>Manada</b> – niños y niñas entre 7 y 11 años (unidad mixta)<br></br><b>Compañía</b> – niñas y jóvenes mujeres entre 11 y 15 años (unidad femenina)<br></br><b>Tropa</b> – niños y jóvenes entre 11 y 15 años (unidad masculina)<br></br><b>Avanzada</b> – jóvenes entre 15 y 17 años (unidad mixta)<br></br><b>Clan</b> – jóvenes entre 17 y 20 años (unidad mixta)<br></br><br></br><span class='font-black text-pclr4 dark:text-pdclr4'>* Estos campos son obligatorios</span>">
           <select defaultValue={formData.unidad_nombre || (perfil.unidad_id ? unidadesMap[perfil.unidad_id] : undefined) || 'Manada'} onChange={(e) => setFormData({ ...formData, unidad_nombre: e.target.value })} className={inputStyle}>
             {unidades.map(u => <option key={u} value={u}>{u}</option>)}
           </select>

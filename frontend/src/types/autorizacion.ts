@@ -95,6 +95,7 @@ export interface WizardFormData {
 
   // Step 2: Datos grupo
   nombre_grupo?: string
+  otro_grupo?: string
   pertenece_grupo_nua_mana?: boolean
   unidad_nombre?: string
   zona?: string

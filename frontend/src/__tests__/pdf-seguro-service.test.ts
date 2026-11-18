@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import path from 'path'
 import fs from 'fs'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, StandardFonts } from 'pdf-lib'
 import {
   generateConstanciaAGSCh,
   generateFormularioMAPFRE,
@@ -62,7 +62,7 @@ describe('pdf-seguro-service', () => {
 
   it('wrapText divide un texto largo en líneas dentro del ancho límite', async () => {
     const pdfDoc = await PDFDocument.create()
-    const font = await pdfDoc.embedStandardFont('Helvetica')
+    const font = await pdfDoc.embedStandardFont(StandardFonts.Helvetica)
     const text = 'Este es un texto de prueba relativamente largo para verificar que el divisor de palabras funcione exactamente como se espera en las descripciones de accidentes.'
     const lines = wrapText(text, 150, font, 10)
     expect(lines.length).toBeGreaterThan(1)

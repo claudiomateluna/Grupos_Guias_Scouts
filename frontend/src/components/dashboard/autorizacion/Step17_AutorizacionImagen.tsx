@@ -4,8 +4,11 @@ import { format } from 'date-fns'
 import { es } from 'date-fns/locale'
 import { validarRut } from '@/lib/validation-utils'
 import type { StepWithActividadProps } from '@/types/autorizacion'
+import { useSiteConfigSafe } from '@/contexts/site-config-context'
 
 export default function Step17_AutorizacionImagen({ formData, setFormData, perfil, apoderadoData }: StepWithActividadProps) {
+  const siteConfig = useSiteConfigSafe()
+  const nombreGrupo = siteConfig?.branding?.nombre_grupo || 'Guías y Scouts'
   const isAdult = (perfil.edad ?? 0) >= 18;
   const fechaHoyStr = format(new Date(), "dd/MM/yyyy", { locale: es });
   const fechaHoyISO = format(new Date(), "yyyy-MM-dd");
@@ -22,9 +25,9 @@ export default function Step17_AutorizacionImagen({ formData, setFormData, perfi
 
   const legalTextAdult = (
     <>
-      Esto incluye el uso de mi imagen y voz para promover, difundir y documentar las actividades, eventos y programas de la AGSCh y Guías y Scouts Nua Mana. Mi imagen y voz podrán ser utilizadas en materiales informativos, educativos, promocionales, comerciales o para cualquier otro fin que la AGSCh y Guías y Scouts Nua Mana estime conveniente, sin limitación de tiempo o de territorios. Esto incluye, pero no se limita a, impresiones, publicaciones digitales, sitios web, redes sociales y otros medios o/y plataformas, actuales o futuros.
+      Esto incluye el uso de mi imagen y voz para promover, difundir y documentar las actividades, eventos y programas de la AGSCh y {nombreGrupo}. Mi imagen y voz podrán ser utilizadas en materiales informativos, educativos, promocionales, comerciales o para cualquier otro fin que la AGSCh y {nombreGrupo} estime conveniente, sin limitación de tiempo o de territorios. Esto incluye, pero no se limita a, impresiones, publicaciones digitales, sitios web, redes sociales y otros medios o/y plataformas, actuales o futuros.
       <br /><br />
-      Reconozco y acepto que la AGSCh y Guías y Scouts Nua Mana tiene el derecho de editar, modificar, adaptar y alterar el material audiovisual y gráfico de acuerdo con sus necesidades, respetando siempre los principios de moral y buenas costumbres. Entiendo que la AGSCh y Guías y Scouts Nua Mana pueden optar por no utilizar el material capturado o utilizar solo una parte de este, y que no tengo derecho a recibir compensación económica alguna por el uso de dicho material. Aunque la autorización es amplia, tengo el derecho de solicitar la eliminación de mi imagen y voz de futuros materiales mediante notificación escrita a quien corresponda en Guías y Scouts Nua Mana y la AGSCh (Nivel Grupal, Distrital, Zonal o Nacional), quien procederá a efectuar la eliminación en un plazo razonable.
+      Reconozco y acepto que la AGSCh y {nombreGrupo} tiene el derecho de editar, modificar, adaptar y alterar el material audiovisual y gráfico de acuerdo con sus necesidades, respetando siempre los principios de moral y buenas costumbres. Entiendo que la AGSCh y {nombreGrupo} pueden optar por no utilizar el material capturado o utilizar solo una parte de este, y que no tengo derecho a recibir compensación económica alguna por el uso de dicho material. Aunque la autorización es amplia, tengo el derecho de solicitar la eliminación de mi imagen y voz de futuros materiales mediante notificación escrita a quien corresponda en {nombreGrupo} y la AGSCh (Nivel Grupal, Distrital, Zonal o Nacional), quien procederá a efectuar la eliminación en un plazo razonable.
       <br /><br />
       Declaro que he leído y comprendido en su totalidad el contenido de este documento y confirmo que soy mayor de edad con capacidad legal para otorgar esta autorización.
     </>
@@ -32,11 +35,11 @@ export default function Step17_AutorizacionImagen({ formData, setFormData, perfi
 
   const legalTextMinor = (
     <>
-      Esto incluye el uso de la imagen y la voz de la persona menor de edad para promover, difundir y documentar las actividades, eventos y programas de la AGSCh y Guías y Scouts Nua Mana. La imagen y voz podrán ser utilizadas en materiales informativos, educativos, promocionales, comerciales o para cualquier otro fin que la AGSCh y Guías y Scouts Nua Mana estime conveniente, sin limitación de tiempo o de territorios. Esto incluye, pero no se limita a, impresiones, publicaciones digitales, sitios web, redes sociales y otros medios o plataformas, actuales o futuros.
+      Esto incluye el uso de la imagen y la voz de la persona menor de edad para promover, difundir y documentar las actividades, eventos y programas de la AGSCh y {nombreGrupo}. La imagen y voz podrán ser utilizadas en materiales informativos, educativos, promocionales, comerciales o para cualquier otro fin que la AGSCh y {nombreGrupo} estime conveniente, sin limitación de tiempo o de territorios. Esto incluye, pero no se limita a, impresiones, publicaciones digitales, sitios web, redes sociales y otros medios o plataformas, actuales o futuros.
       <br /><br />
       Declaro que la o el menor de edad ha sido informado sobre esta autorización, que asiente y se encuentra de acuerdo con la utilización de su imagen y voz.
       <br /><br />
-      Reconozco y acepto que la AGSCh y Guías y Scouts Nua Mana tiene el derecho de editar, modificar, adaptar y alterar el material audiovisual y gráfico de acuerdo con sus necesidades, respetando siempre los principios de moral y buenas costumbres. Entiendo que la AGSCh y Guías y Scouts Nua Mana puede optar por no utilizar el material capturado o utilizar solo una parte de este, y que no tengo derecho a recibir compensación económica alguna por el uso de dicho material. Aunque la autorización es amplia, tengo el derecho de solicitar la eliminación de la imagen y voz de la persona menor de edad de futuros materiales mediante notificación escrita a quien corresponda en Guías y Scouts Nua Mana y la AGSCh (Nivel Grupal, Distrital, Zonal o Nacional), quien procederá a efectuar la eliminación en un plazo razonable.
+      Reconozco y acepto que la AGSCh y {nombreGrupo} tiene el derecho de editar, modificar, adaptar y alterar el material audiovisual y gráfico de acuerdo con sus necesidades, respetando siempre los principios de moral y buenas costumbres. Entiendo que la AGSCh y {nombreGrupo} puede optar por no utilizar el material capturado o utilizar solo una parte de este, y que no tengo derecho a recibir compensación económica alguna por el uso de dicho material. Aunque la autorización es amplia, tengo el derecho de solicitar la eliminación de la imagen y voz de la persona menor de edad de futuros materiales mediante notificación escrita a quien corresponda en {nombreGrupo} y la AGSCh (Nivel Grupal, Distrital, Zonal o Nacional), quien procederá a efectuar la eliminación en un plazo razonable.
       <br /><br />
       Declaro que he leído y comprendido en su totalidad el contenido de este documento y confirmo que soy la tutora o el tutor legal, de la persona menor de edad mencionada, con la capacidad legal para otorgar esta autorización.
     </>
@@ -84,8 +87,8 @@ export default function Step17_AutorizacionImagen({ formData, setFormData, perfi
   const isRutAValid = validarRut(valRutA);
 
   const dynamicQuestion = isAdult
-    ? `Con fecha ${fechaHoyStr}, Yo ${valNombreU} ${valApellidosU} RUN ${valRutU} Autorizo voluntariamente a la Asociación de Guías y Scouts de Chile (AGSCh), a Guías y Scouts Nua Mana y a sus representantes, personas voluntarias y/o personal remunerado autorizados por esta, a capturar, difundir, reproducir y utilizar mi imagen y mi voz en fotografías, videos, grabaciones u otros medios visuales o sonoros.`
-    : `Con fecha ${fechaHoyStr}, Yo ${valNombreA} ${valApellidosA} RUN ${valRutA} Apoderada, apoderado, tutor o tutora legal de ${valNombreU} ${valApellidosU} RUN ${valRutU} Autorizo voluntariamente a la Asociación de Guías y Scouts de Chile (AGSCh), a Guías y Scouts Nua Mana y a sus representantes, personas voluntarias y/o personal remunerado autorizados por esta, a capturar, difundir, reproducir y utilizar la imagen y la voz del o de la menor de edad en fotografías, videos, grabaciones u otros medios visuales o sonoros.`;
+    ? `Con fecha ${fechaHoyStr}, Yo ${valNombreU} ${valApellidosU} RUN ${valRutU} Autorizo voluntariamente a la Asociación de Guías y Scouts de Chile (AGSCh), a ${nombreGrupo} y a sus representantes, personas voluntarias y/o personal remunerado autorizados por esta, a capturar, difundir, reproducir y utilizar mi imagen y mi voz en fotografías, videos, grabaciones u otros medios visuales o sonoros.`
+    : `Con fecha ${fechaHoyStr}, Yo ${valNombreA} ${valApellidosA} RUN ${valRutA} Apoderada, apoderado, tutor o tutora legal de ${valNombreU} ${valApellidosU} RUN ${valRutU} Autorizo voluntariamente a la Asociación de Guías y Scouts de Chile (AGSCh), a ${nombreGrupo} y a sus representantes, personas voluntarias y/o personal remunerado autorizados por esta, a capturar, difundir, reproducir y utilizar la imagen y la voz del o de la menor de edad en fotografías, videos, grabaciones u otros medios visuales o sonoros.`;
 
   return (
     <div className="animate-in fade-in duration-500 p-4">

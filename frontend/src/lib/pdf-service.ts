@@ -3,7 +3,8 @@ import { format, parseISO, differenceInYears } from 'date-fns';
 import { toast } from 'sonner';
 import { DEFAULT_SITE_CONFIG } from './site-config';
 
-interface AuthData {
+export interface AuthData {
+  id?: string;
   tipo_formulario: string;
   nombre_firmante: string;
   rut_firmante: string;
@@ -12,15 +13,18 @@ interface AuthData {
   fecha_fin?: string;
   lugar?: string;
   firma_digital_b64?: string;
+  nombre_grupo?: string;
+  [key: string]: unknown;
 }
 
-interface ContactoEmergencia {
+export interface ContactoEmergencia {
   nombre: string;
   relacion: string;
   telefono: string;
 }
 
-interface PerfilData {
+export interface PerfilData {
+  id?: string;
   fecha_nacimiento?: string;
   nombres: string;
   apellidos: string;
@@ -37,19 +41,22 @@ interface PerfilData {
   medicamentos?: string;
   detalle_sistema_salud?: string;
   contactos_emergencia?: ContactoEmergencia[];
+  nombre_grupo?: string;
+  [key: string]: unknown;
 }
 
-interface Hospitalizacion {
+export interface Hospitalizacion {
   motivo: string;
   fecha: string;
 }
 
-interface Cirugia {
+export interface Cirugia {
   nombre: string;
   fecha: string;
 }
 
-interface FichaMedicaData {
+export interface FichaMedicaData {
+  id?: string;
   lista_hospitalizaciones?: Hospitalizacion[];
   lista_cirugias?: Cirugia[];
   estatura_m?: number;
@@ -104,13 +111,14 @@ interface FichaMedicaData {
   alteraciones_sanguineas?: boolean;
   dolor_de_cabeza?: boolean;
   tiene_seguro_complementario?: boolean;
+  [key: string]: unknown;
 }
 
 interface EspecialidadDefinicion {
   nombre: string;
 }
 
-interface EspecialidadData {
+export interface EspecialidadData {
   nombre_personalizado?: string;
   especialidades_definiciones?: EspecialidadDefinicion;
   campo_interes?: string;
@@ -118,6 +126,7 @@ interface EspecialidadData {
   firma_monitor_b64?: string;
   firma_dirigente_b64?: string;
   fecha_fin?: string;
+  [key: string]: unknown;
 }
 
 export async function generateOfficialPDF(auth: AuthData, perfil: PerfilData, fichaMedica: FichaMedicaData | null, shouldDownload = true) {
@@ -177,7 +186,7 @@ export async function generateOfficialPDF(auth: AuthData, perfil: PerfilData, fi
       'edad_p2': edad,
       'estatura_p2': String(fichaMedica?.estatura_m || ''),
       'peso_p2': String(fichaMedica?.peso_kg || ''),
-      'grupo_p2': 'Nua Mana',
+      'grupo_p2': auth.nombre_grupo || perfil.nombre_grupo || DEFAULT_SITE_CONFIG.branding.nombre_grupo || 'Guías y Scouts',
       'unidad_p2': perfil.unidades?.nombre || '',
       'zona_p2': perfil.zona || DEFAULT_SITE_CONFIG.branding.zona || 'La Florida',
       'distrito_p2': perfil.distrito || DEFAULT_SITE_CONFIG.branding.distrito || 'Mapurayen',
@@ -649,7 +658,7 @@ export async function generateSpecialtyCertificate(perfil: PerfilData, especiali
       color: rgb(0.3, 0.3, 0.3),
     });
     
-    page.drawText('GRUPO GUÍAS Y SCOUTS NUA MANA', {
+    page.drawText((DEFAULT_SITE_CONFIG.branding.nombre_grupo || 'GRUPO GUÍAS Y SCOUTS').toUpperCase(), {
       x: 50,
       y: 492,
       size: 24,
