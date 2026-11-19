@@ -9,8 +9,14 @@ import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/t
 export default function Step2_DatosGrupo({ formData, setFormData, perfil }: StepProps) {
   const siteConfig = useSiteConfigSafe()
   const nombreGrupoConfig = siteConfig?.branding?.nombre_grupo || 'Guías y Scouts'
-  const defaultZona = normalizarZonaAGSCh(siteConfig?.branding?.zona)
-  const defaultDistrito = siteConfig?.branding?.distrito || 'Mapurayen'
+
+  // Jerarquía de resolución para Zona y Distrito:
+  // 1° Interacción del usuario en wizard (formData)
+  // 2° Configuración del grupo en Administración > Header > Marca (branding.zona / branding.distrito)
+  // 3° Ficha personal del miembro (perfil.zona / perfil.distrito)
+  // 4° Fallback del sistema
+  const defaultZona = normalizarZonaAGSCh(siteConfig?.branding?.zona || perfil.zona || 'Santiago Sur')
+  const defaultDistrito = siteConfig?.branding?.distrito || perfil.distrito || 'Mapurayen'
 
   const unidadesMap: Record<number, string> = { 1: 'Manada', 2: 'Compañía', 3: 'Tropa', 4: 'Avanzada', 5: 'Clan', 6: 'Bandada' }
 
@@ -29,19 +35,26 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
   const currentZona = formData.zona || perfil.zona || defaultZona
 
   useEffect(() => {
+    const updates: Partial<typeof formData> = {}
+
     if (formData.pertenece_grupo_nua_mana === undefined) {
-      setFormData({
-        ...formData,
-        pertenece_grupo_nua_mana: perfil.pertenece_grupo_nua_mana ?? true,
-        nombre_grupo: (perfil.pertenece_grupo_nua_mana ?? true) ? nombreGrupoConfig : (formData.nombre_grupo || 'Otro')
-      })
+      updates.pertenece_grupo_nua_mana = perfil.pertenece_grupo_nua_mana ?? true
+      updates.nombre_grupo = (perfil.pertenece_grupo_nua_mana ?? true) ? nombreGrupoConfig : (formData.nombre_grupo || 'Otro')
     } else if (formData.pertenece_grupo_nua_mana && (!formData.nombre_grupo || formData.nombre_grupo === 'Guias y Scouts Nua Mana')) {
-      setFormData({
-        ...formData,
-        nombre_grupo: nombreGrupoConfig
-      })
+      updates.nombre_grupo = nombreGrupoConfig
     }
-  }, [nombreGrupoConfig])
+
+    if (!formData.zona && defaultZona) {
+      updates.zona = defaultZona
+    }
+    if (!formData.distrito && defaultDistrito) {
+      updates.distrito = defaultDistrito
+    }
+
+    if (Object.keys(updates).length > 0) {
+      setFormData({ ...formData, ...updates })
+    }
+  }, [nombreGrupoConfig, defaultZona, defaultDistrito])
 
   const Field = ({ label, info, children, fullWidth = false }: { label: string; info: string; children: React.ReactNode; fullWidth?: boolean }) => {
     return (
@@ -119,13 +132,26 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
         </Field>
 
         <Field label="¿En que Zona está tu grupo?" info={`Indica la Zona administrativa de la Asociación de Guías y Scouts de Chile a la que pertenece el grupo Guía y Scout que seleccionaste antes, normalmente es '${defaultZona}'.<br/> *Este Dato es Obligatorio`}>
-          <select defaultValue={currentZona} onChange={(e) => setFormData({ ...formData, zona: e.target.value, distrito: zonasDistritos[e.target.value][0] })} className={inputStyle}>
+          <select 
+            value={currentZona} 
+            onChange={(e) => {
+              const nuevaZona = e.target.value
+              const distritosDeZona = zonasDistritos[nuevaZona] || []
+              const nuevoDistrito = distritosDeZona.includes(defaultDistrito) ? defaultDistrito : distritosDeZona[0]
+              setFormData({ ...formData, zona: nuevaZona, distrito: nuevoDistrito })
+            }} 
+            className={inputStyle}
+          >
             {ZONAS_AGSCH.map(z => <option key={z} value={z}>{z}</option>)}
           </select>
         </Field>
 
         <Field fullWidth label="¿En que Distrito se encuentra tu grupo Guía y Scout?" info={`Indica el Distrito administrativo de la Asociación de Guías y Scouts de Chile a la que pertenece el grupo Guía y Scout que seleccionaste antes, normalmente es '${defaultDistrito}'. *Este Dato es Obligatorio`}>
-          <select value={formData.distrito || perfil.distrito || (currentZona === defaultZona ? defaultDistrito : zonasDistritos[currentZona]?.[0])} onChange={(e) => setFormData({ ...formData, distrito: e.target.value })} className={inputStyle}>
+          <select 
+            value={formData.distrito || defaultDistrito} 
+            onChange={(e) => setFormData({ ...formData, distrito: e.target.value })} 
+            className={inputStyle}
+          >
             {zonasDistritos[currentZona]?.map(d => <option key={d} value={d}>{d}</option>)}
           </select>
         </Field>
