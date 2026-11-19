@@ -111,5 +111,42 @@ export function normalizarZonaAGSCh(zona?: string | null): string {
   return zTrim;
 }
 
+
+/**
+ * Resuelve la Zona y Distrito oficial para un contexto de Grupo/Tenant.
+ * Jerarquía estricta:
+ * 1. Configuración explícita del Grupo (Header > Marca: branding.zona / branding.distrito o grupo.zona / grupo.distrito)
+ * 2. Configuración del Distrito / Sitio (branding.zona / branding.distrito o distrito.nombre)
+ * 3. Fallbacks del sistema ('Santiago Sur' / 'Santa Rosa')
+ */
+export function resolveGrupoTerritorio(
+  grupo?: { configuracion?: any } | null,
+  distrito?: { nombre?: string; configuracion?: any } | null,
+  siteConfig?: { branding?: { zona?: string; distrito?: string } } | null
+): { zona: string; distrito: string } {
+  const grpConfig = (grupo?.configuracion || {}) as Record<string, any>;
+  const distConfig = (distrito?.configuracion || {}) as Record<string, any>;
+
+  const rawZona =
+    grpConfig.branding?.zona ||
+    grpConfig.zona ||
+    distConfig.branding?.zona ||
+    distConfig.zona ||
+    siteConfig?.branding?.zona ||
+    'Santiago Sur';
+
+  const rawDistrito =
+    grpConfig.branding?.distrito ||
+    grpConfig.distrito ||
+    distConfig.branding?.distrito ||
+    distConfig.distrito ||
+    siteConfig?.branding?.distrito ||
+    distrito?.nombre?.replace(/^Distrito\s+/i, '') ||
+    'Santa Rosa';
+
+  const zona = normalizarZonaAGSCh(rawZona);
+  return { zona, distrito: rawDistrito };
+}
+
 export * from './comunas-chile';
 

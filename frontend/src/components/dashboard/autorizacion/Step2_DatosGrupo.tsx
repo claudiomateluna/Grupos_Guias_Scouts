@@ -4,19 +4,17 @@ import { useEffect } from 'react'
 import DOMPurify from 'dompurify'
 import type { StepProps } from '@/types/autorizacion'
 import { useSiteConfigSafe } from '@/contexts/site-config-context'
-import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/territorio-agsch'
+import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, resolveGrupoTerritorio } from '@/lib/territorio-agsch'
 
 export default function Step2_DatosGrupo({ formData, setFormData, perfil }: StepProps) {
   const siteConfig = useSiteConfigSafe()
   const nombreGrupoConfig = siteConfig?.branding?.nombre_grupo || 'Guías y Scouts'
 
-  // Jerarquía de resolución para Zona y Distrito:
+  // Jerarquía estricta:
   // 1° Interacción del usuario en wizard (formData)
-  // 2° Configuración del grupo en Administración > Header > Marca (branding.zona / branding.distrito)
-  // 3° Ficha personal del miembro (perfil.zona / perfil.distrito)
-  // 4° Fallback del sistema
-  const defaultZona = normalizarZonaAGSCh(siteConfig?.branding?.zona || perfil.zona || 'Santiago Sur')
-  const defaultDistrito = siteConfig?.branding?.distrito || perfil.distrito || 'Mapurayen'
+  // 2° Configuración del grupo en Administración > Header > Marca (siteConfig.branding)
+  // 3° Fallback del sistema
+  const { zona: defaultZona, distrito: defaultDistrito } = resolveGrupoTerritorio(null, null, siteConfig)
 
   const unidadesMap: Record<number, string> = { 1: 'Manada', 2: 'Compañía', 3: 'Tropa', 4: 'Avanzada', 5: 'Clan', 6: 'Bandada' }
 
@@ -32,7 +30,8 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
   const unidades = ['No Aplica', 'Bandada', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad']
   const zonasDistritos = ZONAS_DISTRITOS_AGSCH
 
-  const currentZona = formData.zona || perfil.zona || defaultZona
+  const currentZona = formData.zona || defaultZona
+  const currentDistrito = formData.distrito || defaultDistrito
 
   useEffect(() => {
     const updates: Partial<typeof formData> = {}
@@ -148,7 +147,7 @@ export default function Step2_DatosGrupo({ formData, setFormData, perfil }: Step
 
         <Field fullWidth label="¿En que Distrito se encuentra tu grupo Guía y Scout?" info={`Indica el Distrito administrativo de la Asociación de Guías y Scouts de Chile a la que pertenece el grupo Guía y Scout que seleccionaste antes, normalmente es '${defaultDistrito}'. *Este Dato es Obligatorio`}>
           <select 
-            value={formData.distrito || defaultDistrito} 
+            value={currentDistrito} 
             onChange={(e) => setFormData({ ...formData, distrito: e.target.value })} 
             className={inputStyle}
           >
