@@ -654,23 +654,31 @@ export default function DashModActaCrear({ isOpen, onClose, perfil, miembrosUnid
             <h3 className="font-bold uppercase text-[1em] opacity-40 border-b pb-2 tracking-widest font-slab text-pclr4 dark:text-pdclr4">Acuerdos y Tareas</h3>
             <div className="space-y-4">
               {actaData.acuerdos.map((a: AcuerdoData, i: number) => (
-                <div key={i} className="p-3 bg-pclr10 dark:bg-pdclr10 rounded-[1rem] border border-pclr14 dark:border-pdclr14 relative group grid grid-cols-1 md:grid-cols-4 gap-2">
-                  <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, acuerdos: v.acuerdos.filter((_: AcuerdoData, idx: number)=>idx!==i)}))} className="absolute top-4 right-6 text-pclr4 dark:text-pdclr4 font-bold opacity-40 dark:opacity-80 hover:opacity-100 font-display">✕</button>
+                <div key={i} className="p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border border-pclr14/40 dark:border-pdclr14/40 relative group grid grid-cols-1 md:grid-cols-4 gap-2 shadow-sm">
+                  <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, acuerdos: v.acuerdos.filter((_: AcuerdoData, idx: number)=>idx!==i)}))} className="absolute top-4 right-6 text-pclr4 dark:text-pdclr4 font-bold opacity-60 hover:opacity-100 hover:text-pclr14 transition-colors font-display">✕</button>
                   <div className="md:col-span-2 space-y-3 font-bold">
-                    <input placeholder="¿QUÉ SE HARÁ?" value={a.titulo} onChange={e => { const na = [...actaData.acuerdos]; na[i].titulo = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full bg-transparent border-b border-pclr14 font-bold text-[1em] pb-1 uppercase outline-none" />
-                    <textarea placeholder="Detalles de la tarea..." value={a.descripcion} onChange={e => { const na = [...actaData.acuerdos]; na[i].descripcion = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 rounded-lg border dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-[1em] font-bold h-16" />
+                    <input placeholder="¿QUÉ SE HARÁ?" value={a.titulo} onChange={e => { const na = [...actaData.acuerdos]; na[i].titulo = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full bg-transparent border-b-2 border-pclr14 text-pclr4 dark:text-pdclr4 font-bold text-[1em] pb-1 uppercase outline-none placeholder:text-pclr4/50 dark:placeholder:text-pdclr4/50" />
+                    <textarea placeholder="Detalles de la tarea..." value={a.descripcion} onChange={e => { const na = [...actaData.acuerdos]; na[i].descripcion = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 text-[1em] font-bold h-16 placeholder:text-pclr4/50 dark:placeholder:text-pdclr4/50" />
                   </div>
                   <div className="space-y-3">
                     <div>
-                      <label className="text-[0.8em] uppercase opacity-40 font-bold">Responsable</label>
-                      <select value={a.responsable_id || ''} onChange={e => { const na = [...actaData.acuerdos]; na[i].responsable_id = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 rounded-[0.5em] dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 border text-[0.8em] uppercase font-bold">
+                      <label className="text-[0.8em] uppercase font-bold text-pclr4/70 dark:text-pdclr4/70">Responsable</label>
+                      <select value={a.responsable_id || ''} onChange={e => { const na = [...actaData.acuerdos]; na[i].responsable_id = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 rounded-[0.5em] border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 text-[0.8em] uppercase font-bold">
                         <option value="">Seleccionar...</option>
                         {allMiembros.map(m => (<option key={m.id} value={m.id}>{m.nombres} {m.apellidos}</option>))}
                       </select>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                      <div><label className="text-[0.8em] uppercase opacity-40 font-bold">Plazo</label><input type="date" value={a.fecha_compromiso} onChange={e => { const na = [...actaData.acuerdos]; na[i].fecha_compromiso = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 dark:bg-pdclr3 rounded-[0.5em] border dark:border-pdclr13 text-[0.8em] font-bold" /></div>
-                      <div><label className="text-[0.8em] uppercase font-bold">Prioridad</label><select value={a.prioridad} onChange={e => { const na = [...actaData.acuerdos]; na[i].prioridad = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 dark:bg-pdclr3 rounded-[0.5em] border dark:border-pdclr13 text-[0.8em] uppercase font-bold">{PRIORIDADES.map(p => <option key={p} value={p}>{p}</option>)}</select></div>
+                      <div>
+                        <label className="text-[0.8em] uppercase font-bold text-pclr4/70 dark:text-pdclr4/70">Plazo</label>
+                        <input type="date" value={a.fecha_compromiso} onChange={e => { const na = [...actaData.acuerdos]; na[i].fecha_compromiso = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 rounded-[0.5em] border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 text-[0.8em] font-bold" />
+                      </div>
+                      <div>
+                        <label className="text-[0.8em] uppercase font-bold text-pclr4/70 dark:text-pdclr4/70">Prioridad</label>
+                        <select value={a.prioridad} onChange={e => { const na = [...actaData.acuerdos]; na[i].prioridad = e.target.value; setActaData({...actaData, acuerdos: na}); }} className="w-full p-2 rounded-[0.5em] border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 text-[0.8em] uppercase font-bold">
+                          {PRIORIDADES.map(p => <option key={p} value={p}>{p}</option>)}
+                        </select>
+                      </div>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <input 
@@ -678,7 +686,7 @@ export default function DashModActaCrear({ isOpen, onClose, perfil, miembrosUnid
                         id={`grupal-${i}`}
                         checked={!!a.es_actividad_grupal} 
                         onChange={e => { const na = [...actaData.acuerdos]; na[i].es_actividad_grupal = e.target.checked; setActaData({...actaData, acuerdos: na}); }} 
-                        className="w-4 h-4 rounded border-pclr13 dark:border-pdclr13 text-pclr4 dark:text-pdclr4 focus:ring-pclr14"
+                        className="w-4 h-4 rounded border-pclr13 dark:border-pdclr13 text-pclr14 dark:text-pdclr14 focus:ring-pclr14 cursor-pointer"
                       />
                       <label htmlFor={`grupal-${i}`} className="text-[0.8em] font-black uppercase text-pclr4 dark:text-pdclr4 cursor-pointer">
                         ¿Actividad Grupal? 👥
@@ -695,7 +703,7 @@ export default function DashModActaCrear({ isOpen, onClose, perfil, miembrosUnid
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, acuerdos: [...v.acuerdos, { titulo: '', descripcion: '', responsable_id: '', fecha_compromiso: '', prioridad: 'Media' }] }))} className="w-full py-4 border-2 border-dashed border-pclr14 text-pclr4 dark:text-pdclr4 rounded-[1rem] font-bold uppercase text-[1em] hover:bg-pclr10 hover:text-white dark:hover:text-white transition-colors cursor-pointer">+ Añadir Compromiso</button>
+              <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, acuerdos: [...v.acuerdos, { titulo: '', descripcion: '', responsable_id: '', fecha_compromiso: '', prioridad: 'Media' }] }))} className="w-full py-4 border-2 border-dashed border-pclr14 text-pclr4 dark:text-pdclr4 rounded-[1rem] font-bold uppercase text-[1em] hover:bg-pclr14 hover:text-white dark:hover:text-white transition-colors cursor-pointer">+ Añadir Compromiso</button>
             </div>
           </div>
 

@@ -144,19 +144,21 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
                 <h3 className="font-bold uppercase text-[0.8em] opacity-40 border-b pb-2 tracking-widest font-slab text-pclr4 dark:text-pdclr4">Acuerdos y Compromisos</h3>
                 <div className="grid gap-2 text-[1em]">
                   {acta.acuerdos?.map((a: any, i: number) => (
-                    <div key={i} className="p-2 bg-pclr10 dark:bg-pdclr10 rounded-[0.5rem] border border-pclr14 dark:border-pdclr14 relative group shadow-sm">
+                    <div key={i} className="p-3 bg-pclr3 dark:bg-pdclr3 rounded-[0.5rem] border border-pclr14/40 dark:border-pdclr14/40 relative group shadow-sm text-pclr4 dark:text-pdclr4">
                       <div className="flex justify-between items-start mb-3">
-                        <h4 className="font-bold uppercase text-pclr4 dark:text-pdclr4">{a.titulo}</h4>
-                        <span className={`px-2 py-0.5 rounded-full text-[1em] ${
-                          a.prioridad === 'Alta' || a.prioridad === 'Urgente' ? 'bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4' : 'bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4'
+                        <h4 className="font-bold uppercase text-pclr4 dark:text-pdclr4 text-[1.05em]">{a.titulo}</h4>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[0.8em] font-bold uppercase ${
+                          a.prioridad === 'Alta' || a.prioridad === 'Urgente' ? 'bg-red-600 text-white dark:bg-red-700 dark:text-white' : 
+                          a.prioridad === 'Media' ? 'bg-amber-600 text-white dark:bg-amber-700 dark:text-white' : 
+                          'bg-pclr6 text-white dark:bg-pdclr6 dark:text-white'
                         }`}>{a.prioridad}</span>
                       </div>
-                      <p className="mb-4 font-bold">{a.descripcion}</p>
-                      <div className="flex flex-wrap gap-4 pt-2 border-t border-pclr14 text-[0.8em]">
+                      <p className="mb-4 font-bold text-pclr4 dark:text-pdclr4">{a.descripcion}</p>
+                      <div className="flex flex-wrap gap-4 pt-2 border-t border-pclr13 dark:border-pdclr13 text-[0.8em] font-semibold text-pclr4/80 dark:text-pdclr4/80">
                         <span>👤 Resp: {a.responsable?.nombres} {a.responsable?.apellidos}</span>
                         <span>📅 Plazo: {a.fecha_compromiso || 'S/F'}</span>
                         <span>📊 Estado: {a.estado}</span>
-                        {a.es_actividad_grupal && <span className="px-2 py-0.5 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 rounded-full font-bold border border-pclr13 dark:border-pdclr13">👥 Grupal</span>}
+                        {a.es_actividad_grupal && <span className="px-2 py-0.5 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 rounded-full font-bold border border-pclr13 dark:border-pdclr13">👥 Grupal</span>}
                       </div>
                       
                       {/* Fichas vinculadas — solo muestra si no está editando este acuerdo */}
@@ -164,7 +166,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
                         <div className="flex flex-wrap gap-2 mt-2">
                           {fichasPorAcuerdo[i].map((ficha: Articulo) => (
                             <a key={ficha.id} href={`/blog/actividades/${ficha.slug}`} target="_blank" rel="noopener noreferrer"
-                               className="px-3 py-1 bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4 rounded-full text-xs font-bold hover:bg-pclr10">
+                               className="px-3 py-1 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 rounded-full text-xs font-bold hover:border-pclr14 transition-colors">
                               📋 {ficha.titulo}
                             </a>
                           ))}
@@ -175,7 +177,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
                       {a.es_actividad_grupal && editingAcuerdoIdx !== i && (
                         <button 
                           onClick={() => startEditing(i)}
-                          className="mt-2 px-3 py-1 bg-pclr6 text-pclr12 rounded-full text-xs font-bold hover:brightness-110 transition-all"
+                          className="mt-2 px-3 py-1 bg-pclr6 text-pclr12 rounded-full text-xs font-bold hover:brightness-110 transition-all cursor-pointer"
                         >
                           📎 {fichasPorAcuerdo[i]?.length ? 'Editar Fichas' : 'Vincular Fichas'}
                         </button>
@@ -192,13 +194,13 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
                             <button 
                               onClick={saveFichas} 
                               disabled={saving}
-                              className="px-4 py-2 bg-pclr6 text-pclr12 rounded-xl text-xs font-bold hover:brightness-110 disabled:opacity-50"
+                              className="px-4 py-2 bg-pclr6 text-pclr12 rounded-xl text-xs font-bold hover:brightness-110 disabled:opacity-50 cursor-pointer"
                             >
                               {saving ? 'Guardando...' : '💾 Guardar'}
                             </button>
                             <button 
                               onClick={() => setEditingAcuerdoIdx(null)}
-                              className="px-4 py-2 bg-pclr3 dark:bg-pdclr3 rounded-xl text-xs font-bold"
+                              className="px-4 py-2 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 rounded-xl text-xs font-bold hover:opacity-80 cursor-pointer"
                             >
                               Cancelar
                             </button>
@@ -208,7 +210,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
                     </div>
                   ))}
                   {(!acta.acuerdos || acta.acuerdos.length === 0) && (
-                    <p className="italic text-center py-2">No se generaron acuerdos específicos en esta sesión.</p>
+                    <p className="italic text-center py-2 opacity-60 text-pclr4 dark:text-pdclr4">No se generaron acuerdos específicos en esta sesión.</p>
                   )}
                 </div>
               </section>
