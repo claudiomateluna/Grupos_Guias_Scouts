@@ -304,7 +304,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
 
         <button 
           onClick={onClose} 
-          className="w-full py-4 bg-pclr2 dark:bg-pdclr2 text-pclr12 font-black uppercase rounded-[0.5em] mt-12 font-inika tracking-widest shadow-xl hover:brightness-125 transition-all text-[1em]"
+          className="w-full py-4 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-[0.5em] mt-12 font-inika tracking-widest shadow-xl hover:brightness-110 active:scale-[0.98] transition-all text-[1em] cursor-pointer"
         >
           Cerrar Libro de Actas
         </button>
