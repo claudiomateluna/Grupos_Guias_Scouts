@@ -596,16 +596,22 @@ export default function DashModActaCrear({ isOpen, onClose, perfil, miembrosUnid
                     <select value={actaData.roles_participantes[m.id] || 'Asistente'} onChange={e => setActaData({...actaData, roles_participantes: {...actaData.roles_participantes, [m.id]: e.target.value}})} className="text-[0.8em] rounded-[0.6em] px-2 py-1 bg-pclr3 dark:bg-pdclr3 border dark:border-pdclr13 font-bold">
                       {ROLES_REUNION.map(r => <option key={r} value={r}>{r}</option>)}
                     </select>
-                    <select value={actaData.asistencia[m.id] || 'Ausente'} onChange={e => setActaData({...actaData, asistencia: {...actaData.asistencia, [m.id]: e.target.value}})} className={`text-[0.8em] font-bold rounded-[0.6em] px-2 py-1 border-none uppercase ${
-                      actaData.asistencia[m.id] === 'Presente' ? 'bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12' : 
-                      actaData.asistencia[m.id] === 'No Invitado' ? 'bg-pclr3 dark:bg-pdclr3 text-pclr7' :
-                      'bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4'
-                    }`}>
-                      <option value="Ausente">Ausente</option>
-                      <option value="Presente">Presente</option>
-                      <option value="Remoto">Remoto</option>
-                      <option value="Justificado">Justificado</option>
-                      <option value="No Invitado">No Invitado</option>
+                    <select 
+                      value={actaData.asistencia[m.id] || 'Ausente'} 
+                      onChange={e => setActaData({...actaData, asistencia: {...actaData.asistencia, [m.id]: e.target.value}})} 
+                      className={`text-[0.8em] font-bold rounded-[0.6em] px-2 py-1 border-none uppercase cursor-pointer outline-none transition-colors ${
+                        actaData.asistencia[m.id] === 'Presente' ? 'bg-pclr6 text-white dark:bg-pdclr6 dark:text-white' : 
+                        actaData.asistencia[m.id] === 'Remoto' ? 'bg-blue-600 text-white dark:bg-blue-700 dark:text-white' :
+                        actaData.asistencia[m.id] === 'Justificado' ? 'bg-amber-600 text-white dark:bg-amber-700 dark:text-white' :
+                        actaData.asistencia[m.id] === 'No Invitado' ? 'bg-gray-200 text-gray-800 dark:bg-neutral-700 dark:text-gray-100' :
+                        'bg-red-600 text-white dark:bg-red-700 dark:text-white'
+                      }`}
+                    >
+                      <option value="Ausente" className="bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100">Ausente</option>
+                      <option value="Presente" className="bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100">Presente</option>
+                      <option value="Remoto" className="bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100">Remoto</option>
+                      <option value="Justificado" className="bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100">Justificado</option>
+                      <option value="No Invitado" className="bg-white dark:bg-neutral-800 text-gray-900 dark:text-gray-100">No Invitado</option>
                     </select>
                   </div>
                 ))}
@@ -640,7 +646,7 @@ export default function DashModActaCrear({ isOpen, onClose, perfil, miembrosUnid
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, temas: [...v.temas, { titulo: '', descripcion: '', conclusiones: '', duracion_estimada: 15, duracion_real: 15 }] }))} className="w-full py-3 border-2 border-dashed border-pclr6 text-pclr6 rounded-[1rem] font-bold uppercase text-[1em] hover:bg-pclr6">+ Añadir Punto de Tabla</button>
+              <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, temas: [...v.temas, { titulo: '', descripcion: '', conclusiones: '', duracion_estimada: 15, duracion_real: 15 }] }))} className="w-full py-3 border-2 border-dashed border-pclr6 text-pclr6 rounded-[1rem] font-bold uppercase text-[1em] hover:bg-pclr6 hover:text-white dark:hover:text-white transition-colors cursor-pointer">+ Añadir Punto de Tabla</button>
             </div>
           </div>
 
@@ -689,7 +695,7 @@ export default function DashModActaCrear({ isOpen, onClose, perfil, miembrosUnid
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, acuerdos: [...v.acuerdos, { titulo: '', descripcion: '', responsable_id: '', fecha_compromiso: '', prioridad: 'Media' }] }))} className="w-full py-4 border-2 border-dashed border-pclr14 text-pclr4 dark:text-pdclr4 rounded-[1rem] font-bold uppercase text-[1em] hover:bg-pclr10">+ Añadir Compromiso</button>
+              <button type="button" onClick={() => setActaData((v: ActaData) => ({ ...v, acuerdos: [...v.acuerdos, { titulo: '', descripcion: '', responsable_id: '', fecha_compromiso: '', prioridad: 'Media' }] }))} className="w-full py-4 border-2 border-dashed border-pclr14 text-pclr4 dark:text-pdclr4 rounded-[1rem] font-bold uppercase text-[1em] hover:bg-pclr10 hover:text-white dark:hover:text-white transition-colors cursor-pointer">+ Añadir Compromiso</button>
             </div>
           </div>
 
