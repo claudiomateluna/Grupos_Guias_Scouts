@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { supabase } from '@/lib/supabase'
 import { fetchLinkedFichas, linkFichasToAcuerdo } from '@/services/dashboardService'
 import SelectorFichasActividad from '@/components/dashboard/unidad/SelectorFichasActividad'
 import type { Articulo } from '@/types'
@@ -17,14 +18,57 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
   const [editingAcuerdoIdx, setEditingAcuerdoIdx] = useState<number | null>(null)
   const [tempSelectedIds, setTempSelectedIds] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
+  const [extraAcuerdos, setExtraAcuerdos] = useState<any[] | null>(null)
+  const [extraParticipantes, setExtraParticipantes] = useState<any[] | null>(null)
+  const [extraTemas, setExtraTemas] = useState<any[] | null>(null)
 
   useEffect(() => {
-    if (!isOpen || !acta?.acuerdos?.length) return
+    if (!isOpen || !acta?.id) {
+      setExtraAcuerdos(null)
+      setExtraParticipantes(null)
+      setExtraTemas(null)
+      return
+    }
+
+    const fetchMissing = async () => {
+      const needsAcuerdos = !acta.acuerdos?.length && !acta.acta_acuerdos?.length
+      const needsParticipantes = !acta.participantes?.length && !acta.acta_participantes?.length
+      const needsTemas = !acta.temas?.length && !acta.acta_temas?.length
+
+      if (needsAcuerdos || needsParticipantes || needsTemas) {
+        const [acRes, pRes, tRes] = await Promise.all([
+          needsAcuerdos
+            ? supabase.from('acta_acuerdos').select('*, responsable:perfiles!acta_acuerdos_responsable_id_fkey(id, nombres, apellidos)').eq('acta_id', acta.id)
+            : Promise.resolve({ data: null }),
+          needsParticipantes
+            ? supabase.from('acta_participantes').select('*, perfiles(id, nombres, apellidos, rut, rol_id)').eq('acta_id', acta.id)
+            : Promise.resolve({ data: null }),
+          needsTemas
+            ? supabase.from('acta_temas').select('*').eq('acta_id', acta.id).order('orden')
+            : Promise.resolve({ data: null })
+        ])
+
+        if (acRes.data) setExtraAcuerdos(acRes.data)
+        if (pRes.data) setExtraParticipantes(pRes.data)
+        if (tRes.data) setExtraTemas(tRes.data)
+      }
+    }
+
+    fetchMissing()
+  }, [isOpen, acta?.id])
+
+  const acuerdos = extraAcuerdos || acta?.acuerdos || acta?.acta_acuerdos || []
+  const participantes = extraParticipantes || acta?.participantes || acta?.acta_participantes || []
+  const temas = extraTemas || acta?.temas || acta?.acta_temas || []
+  const firmas = acta?.firmas || acta?.acta_firmas || []
+
+  useEffect(() => {
+    if (!isOpen || !acuerdos.length) return
 
     const loadFichas = async () => {
       const map: Record<number, Articulo[]> = {}
       await Promise.all(
-        acta.acuerdos.map(async (acuerdo: any, idx: number) => {
+        acuerdos.map(async (acuerdo: any, idx: number) => {
           if (acuerdo.id) {
             const fichas = await fetchLinkedFichas(acuerdo.id)
             if (fichas.length > 0) {
@@ -37,7 +81,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
     }
 
     loadFichas()
-  }, [isOpen, acta?.acuerdos])
+  }, [isOpen, acuerdos])
 
   const startEditing = (idx: number) => {
     setEditingAcuerdoIdx(idx)
@@ -46,7 +90,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
 
   const saveFichas = async () => {
     if (editingAcuerdoIdx === null) return
-    const acuerdo = acta.acuerdos[editingAcuerdoIdx]
+    const acuerdo = acuerdos[editingAcuerdoIdx]
     if (!acuerdo?.id) return
 
     setSaving(true)
@@ -66,7 +110,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
 
   if (!isOpen || !acta) return null
 
-  const grupalAcuerdos = acta.acuerdos?.filter((a: any) => a.es_actividad_grupal) || []
+  const grupalAcuerdos = acuerdos.filter((a: any) => a.es_actividad_grupal) || []
 
   return (
     <div className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-md z-[100] flex items-center justify-center p-2 xs:p-1 sm:p-2 md:p-3 lg:p-4 animate-in zoom-in-95 duration-300 text-[1em]">
@@ -117,7 +161,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
               <section className="space-y-4">
                 <h3 className="font-bold uppercase text-[0.8em] opacity-60 border-b pb-2 tracking-widest font-slab">Temas y Decisiones</h3>
                 <div className="space-y-4">
-                  {acta.temas?.map((t: any, i: number) => (
+                  {temas?.map((t: any, i: number) => (
                     <div key={i} className="pl-4 border-l-4 border-pclr6 relative">
                       <div className="absolute -left-2 top-0 w-3 h-3 rounded-full bg-pclr6 shadow-sm" />
                       <div className="flex justify-between items-start mb-2">
@@ -143,7 +187,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
               <section className="space-y-2">
                 <h3 className="font-bold uppercase text-[0.8em] opacity-40 border-b pb-2 tracking-widest font-slab text-pclr4 dark:text-pdclr4">Acuerdos y Compromisos</h3>
                 <div className="grid gap-2 text-[1em]">
-                  {acta.acuerdos?.map((a: any, i: number) => (
+                  {acuerdos?.map((a: any, i: number) => (
                     <div key={i} className="p-3 bg-pclr3 dark:bg-pdclr3 rounded-[0.5rem] border border-pclr14/40 dark:border-pdclr14/40 relative group shadow-sm text-pclr4 dark:text-pdclr4">
                       <div className="flex justify-between items-start mb-3">
                         <h4 className="font-bold uppercase text-pclr4 dark:text-pdclr4 text-[1.05em]">{a.titulo}</h4>
@@ -209,7 +253,7 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
                       )}
                     </div>
                   ))}
-                  {(!acta.acuerdos || acta.acuerdos.length === 0) && (
+                  {(!acuerdos || acuerdos.length === 0) && (
                     <p className="italic text-center py-2 opacity-60 text-pclr4 dark:text-pdclr4">No se generaron acuerdos específicos en esta sesión.</p>
                   )}
                 </div>
@@ -221,9 +265,9 @@ export default function DashModActaVer({ isOpen, onClose, acta }: DashModActaVer
               <section className="space-y-4">
                 <h3 className="font-bold uppercase text-[0.8em] opacity-40 border-b pb-2 tracking-widest font-slab">Control de Firmas</h3>
                 <div className="space-y-2">
-                  {acta.participantes?.map((p: any) => {
+                  {participantes?.map((p: any) => {
                     if (p.asistencia === 'No Invitado') return null;
-                    const f = acta.firmas?.find((f: any) => f.perfil_id === p.perfil_id)
+                    const f = firmas?.find((f: any) => f.perfil_id === p.perfil_id)
                     return (
                       <div key={p.id} className="flex justify-between items-center text-[0.85em] font-bold uppercase p-2 bg-pclr3 dark:bg-pdclr3 rounded-[0.5em]">
                         <div className="truncate pr-2">
