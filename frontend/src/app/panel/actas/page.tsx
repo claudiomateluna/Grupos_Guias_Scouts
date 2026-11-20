@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 import { useDashboardContext } from '@/contexts/DashboardContext'
 import { supabase } from '@/lib/supabase'
 import type { Perfil, Acta } from '@/types'
+import { toast } from 'sonner'
 
 const DashActas = dynamic(() => import('@/components/dashboard/p_actas'), { ssr: false })
 const DashModActaCrear = dynamic(() => import('@/components/dashboard/actas/mod_actas_crear'), { ssr: false })
@@ -100,6 +101,26 @@ export default function ActasPage() {
     setIsModVerOpen(true)
   }
 
+  const handleSignActa = async (actaId: string) => {
+    if (!perfil?.id) return
+    try {
+      const { error } = await supabase
+        .from('acta_firmas')
+        .update({
+          firmado: true,
+          fecha_firma: new Date().toISOString()
+        })
+        .eq('acta_id', actaId)
+        .eq('perfil_id', perfil.id)
+
+      if (error) throw error
+      toast.success('Acta firmada correctamente')
+      await fetchData()
+    } catch (err: unknown) {
+      toast.error('Error al firmar acta: ' + (err instanceof Error ? err.message : String(err)))
+    }
+  }
+
   if (ctxLoading || loading) {
     return <div className="p-20 text-center font-body text-pclr7 dark:text-pdclr7 italic tracking-widest uppercase text-[0.8em]">Cargando...</div>
   }
@@ -113,14 +134,14 @@ export default function ActasPage() {
         perfil={perfil}
         onNuevaActa={() => router.push('/panel/actas?modal=nueva')}
         onEditActa={(a) => { setEditingActa(a); setIsModCrearOpen(true) }}
-        onSign={async (actaId) => { /* TODO */ }}
+        onSign={handleSignActa}
         onVerActa={loadActaDetails}
         onDelete={async (actaId) => { /* TODO */ }}
       />
 
       {/* Modales */}
       <DashModActaCrear isOpen={isModCrearOpen} onClose={closeModal} perfil={perfil} miembrosUnidad={[]} onSuccess={() => { fetchData(); fetchProfile(); closeModal() }} editingActa={editingActa} />
-      <DashModActaVer isOpen={isModVerOpen} onClose={closeModal} acta={viewingActa} />
+      <DashModActaVer isOpen={isModVerOpen} onClose={closeModal} acta={viewingActa} perfil={perfil} onActaUpdated={fetchData} />
     </div>
   )
 }
