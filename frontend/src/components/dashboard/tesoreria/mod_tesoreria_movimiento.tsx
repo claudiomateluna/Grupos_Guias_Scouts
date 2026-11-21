@@ -123,6 +123,7 @@ export default function DashModMovimiento({ isOpen, onClose, onSuccess, editingM
         monto_ingreso: parseInt(formData.monto_ingreso) || 0,
         monto_egreso: parseInt(formData.monto_egreso) || 0,
         unidad_id: formData.unidad_id === 'grupal' ? null : (formData.unidad_id ? parseInt(formData.unidad_id) : null),
+        grupo_id: perfil.grupo_id || null,
         imagen_respaldo_url: formData.imagen_respaldo_url || null,
         registrado_por: perfil.id
       }
@@ -198,7 +199,7 @@ export default function DashModMovimiento({ isOpen, onClose, onSuccess, editingM
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[0.8em] font-bold uppercase text-pclr6">Ingreso ($)</label>
+              <label className="text-[0.8em] font-bold uppercase text-emerald-700 dark:text-emerald-400">Ingreso ($)</label>
               <input 
                 type="text" 
                 inputMode="numeric" 
@@ -209,11 +210,11 @@ export default function DashModMovimiento({ isOpen, onClose, onSuccess, editingM
                   const val = e.target.value.replace(/\D/g, '')
                   setFormData({...formData, monto_ingreso: val, monto_egreso: ''})
                 }} 
-                className="w-full p-3 rounded-xl border border-pclr6 bg-pclr6 dark:bg-pdclr6 font-black text-pclr6 dark:text-pdclr6" 
+                className="w-full p-3 rounded-xl border-2 border-emerald-600/70 dark:border-emerald-500/70 bg-pclr1 dark:bg-pdclr1 font-black text-lg text-emerald-800 dark:text-emerald-300 placeholder:text-pclr4/40 dark:placeholder:text-pdclr4/40 focus:border-emerald-600 dark:focus:border-emerald-400 focus:outline-none transition-all shadow-sm" 
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[0.8em] font-bold uppercase text-pclr4 dark:text-pdclr4">Egreso ($)</label>
+              <label className="text-[0.8em] font-bold uppercase text-red-700 dark:text-red-400">Egreso ($)</label>
               <input 
                 type="text" 
                 inputMode="numeric" 
@@ -224,7 +225,7 @@ export default function DashModMovimiento({ isOpen, onClose, onSuccess, editingM
                   const val = e.target.value.replace(/\D/g, '')
                   setFormData({...formData, monto_egreso: val, monto_ingreso: ''})
                 }} 
-                className="w-full p-3 rounded-xl border border-pclr14 bg-pclr10 dark:bg-pdclr10 font-black text-pclr4 dark:text-pdclr4" 
+                className="w-full p-3 rounded-xl border-2 border-red-600/70 dark:border-red-500/70 bg-pclr1 dark:bg-pdclr1 font-black text-lg text-red-800 dark:text-red-300 placeholder:text-pclr4/40 dark:placeholder:text-pdclr4/40 focus:border-red-600 dark:focus:border-red-400 focus:outline-none transition-all shadow-sm" 
               />
             </div>
           </div>
@@ -256,10 +257,10 @@ export default function DashModMovimiento({ isOpen, onClose, onSuccess, editingM
           </div>
 
           <div className="flex gap-3 pt-4">
-            <button type="submit" disabled={saving} className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all">
+            <button type="submit" disabled={saving} className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all cursor-pointer">
               {saving ? '⌛ Procesando...' : editingMov ? '💾 Actualizar' : '💾 Registrar'}
             </button>
-            <button type="button" onClick={onClose} className="px-8 py-4 bg-pclr3 dark:bg-pdclr3 text-pclr7 font-bold uppercase rounded-2xl tracking-widest">
+            <button type="button" onClick={onClose} className="px-8 py-4 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-bold uppercase rounded-2xl tracking-widest border border-pclr13 dark:border-pdclr13 hover:opacity-80 cursor-pointer">
               Cancelar
             </button>
           </div>
