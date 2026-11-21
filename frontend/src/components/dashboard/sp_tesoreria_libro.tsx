@@ -159,14 +159,22 @@ export default function DashTesoreria({
                     <span className="text-[0.8em] uppercase">{MESES[mov.mes-1].slice(0,3)}</span>
                   </td>
                   <td className="p-4 font-bold">
-                    <span className={`px-2 py-1 rounded-md text-[0.8em] ${mov.tipo_documento === 'I' ? 'bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12' : 'bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4'}`}>{mov.tipo_documento}</span>
+                    <span className={`px-2.5 py-1 rounded-md text-[0.8em] font-black uppercase ${
+                      mov.tipo_documento === 'I' ? 'bg-emerald-600 text-white dark:bg-emerald-700 dark:text-white' :
+                      mov.tipo_documento === 'E' ? 'bg-red-600 text-white dark:bg-red-700 dark:text-white' :
+                      mov.tipo_documento === 'B' ? 'bg-blue-600 text-white dark:bg-blue-700 dark:text-white' :
+                      mov.tipo_documento === 'F' ? 'bg-purple-600 text-white dark:bg-purple-700 dark:text-white' :
+                      'bg-gray-600 text-white dark:bg-gray-700 dark:text-white'
+                    }`}>
+                      {mov.tipo_documento}
+                    </span>
                     <span className="ml-2 opacity-60">#{mov.comprobante_numero || 'S/N'}</span>
                   </td>
                   <td className="p-4">
                     <p className="font-bold uppercase text-[0.85em]">{mov.descripcion}</p>
                     <div className="flex gap-2 items-center mt-1">
                       <p className="text-[0.8em] opacity-40 font-black uppercase">{mov.tesoreria_items?.nombre}</p>
-                      {mov.unidades && <span className="text-[0.8em] bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4 px-1 rounded font-black">{mov.unidades.nombre}</span>}
+                      {mov.unidades && <span className="text-[0.8em] bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 px-2 py-0.5 rounded font-black">{mov.unidades.nombre}</span>}
                     </div>
                   </td>
                   <td className="p-4 text-right font-bold text-pclr6">{mov.monto_ingreso > 0 ? `$${mov.monto_ingreso.toLocaleString('es-CL')}` : '-'}</td>
