@@ -32,7 +32,7 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
         <div className="no-print print:hidden">
         <SecondaryHeader />
       </div>
-        <main className="max-w-[1080px] mx-auto px-2 py-32">
+        <main className="max-w-[1080px] mx-auto px-2 py-32 print:p-0 print:py-0 print:m-0 print:max-w-none print:w-full">
           <div className="p-20 text-center font-body text-pclr7 dark:text-pdclr7 italic tracking-widest uppercase text-[0.8em]">
             Sincronizando Bitacora...
           </div>
@@ -65,8 +65,8 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
       <div className="no-print print:hidden">
         <SecondaryHeader />
       </div>
-      <main className="max-w-[1080px] mx-auto px-2 py-32">
-        <div className="bg-gradient-to-br from-pclr1 to-pclr2 dark:from-pdclr1 dark:to-pdclr2 rounded-[1rem] p-2 md:p-4 shadow-2xl border border-pclr13 dark:border-pdclr13 animate-in fade-in slide-in-from-bottom-8 duration-700">
+      <main className="max-w-[1080px] mx-auto px-2 py-32 print:p-0 print:py-0 print:m-0 print:max-w-none print:w-full">
+        <div className="bg-gradient-to-br from-pclr1 to-pclr2 dark:from-pdclr1 dark:to-pdclr2 rounded-[1rem] p-2 md:p-4 shadow-2xl border border-pclr13 dark:border-pdclr13 animate-in fade-in slide-in-from-bottom-8 duration-700 print:p-0 print:m-0 print:border-none print:shadow-none print:bg-transparent print:rounded-none">
           
           {/* Header */}
           <header className="no-print print:hidden flex flex-col md:flex-row justify-between items-center gap-4 mb-4 border-b border-pclr13 dark:border-pdclr13 pb-4">

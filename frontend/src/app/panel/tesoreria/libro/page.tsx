@@ -142,30 +142,33 @@ export default function TesoreriaLibroPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* Sub-tab navigation */}
-      <div className="flex bg-pclr3 dark:bg-pdclr3 p-1 rounded-2xl w-fit">
-        <Link href="/panel/tesoreria/libro" className="px-6 py-2 rounded-xl text-[0.8em] font-black uppercase bg-pclr8 dark:bg-pdclr8 text-pclr12 dark:text-pdclr12 shadow-md">Libro</Link>
-        <Link href="/panel/tesoreria/rendiciones" className="px-6 py-2 rounded-xl text-[0.8em] font-black uppercase text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pdclr4">Rendiciones</Link>
-        <Link href="/panel/tesoreria/recaudaciones" className="px-6 py-2 rounded-xl text-[0.8em] font-black uppercase text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pdclr4">Recaudaciones</Link>
-      </div>
+      {/* Contenedor principal que se oculta en impresión para evitar páginas en blanco */}
+      <div className="no-print print:hidden space-y-6">
+        {/* Sub-tab navigation */}
+        <div className="flex bg-pclr3 dark:bg-pdclr3 p-1 rounded-2xl w-fit">
+          <Link href="/panel/tesoreria/libro" className="px-6 py-2 rounded-xl text-[0.8em] font-black uppercase bg-pclr8 dark:bg-pdclr8 text-pclr12 dark:text-pdclr12 shadow-md">Libro</Link>
+          <Link href="/panel/tesoreria/rendiciones" className="px-6 py-2 rounded-xl text-[0.8em] font-black uppercase text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pdclr4">Rendiciones</Link>
+          <Link href="/panel/tesoreria/recaudaciones" className="px-6 py-2 rounded-xl text-[0.8em] font-black uppercase text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pdclr4">Recaudaciones</Link>
+        </div>
 
-      <DashTesoreria
-        movimientos={movimientos}
-        unidades={unidades}
-        isAdmin={perfil.rol_id === 1}
-        canAction={canActionTeso}
-        perfil={perfil}
-        onNuevoMovimiento={() => router.push('/panel/tesoreria/libro?modal=movimiento')}
-        onEditMovimiento={(m) => {
-          if (canEditOrDeleteMov(m)) {
-            setEditingMov(m)
-            setIsModMovimientoOpen(true)
-          }
-        }}
-        onDeleteMovimiento={handleDeleteMovimiento}
-        onEmitirVale={() => router.push('/panel/tesoreria/libro?modal=vale')}
-        onVerMovimiento={(m) => { setViewingMov(m); setIsModVerOpen(true) }}
-      />
+        <DashTesoreria
+          movimientos={movimientos}
+          unidades={unidades}
+          isAdmin={perfil.rol_id === 1}
+          canAction={canActionTeso}
+          perfil={perfil}
+          onNuevoMovimiento={() => router.push('/panel/tesoreria/libro?modal=movimiento')}
+          onEditMovimiento={(m) => {
+            if (canEditOrDeleteMov(m)) {
+              setEditingMov(m)
+              setIsModMovimientoOpen(true)
+            }
+          }}
+          onDeleteMovimiento={handleDeleteMovimiento}
+          onEmitirVale={() => router.push('/panel/tesoreria/libro?modal=vale')}
+          onVerMovimiento={(m) => { setViewingMov(m); setIsModVerOpen(true) }}
+        />
+      </div>
 
       {/* Modales */}
       <DashModMovimiento isOpen={isModMovimientoOpen} onClose={closeModal} onSuccess={() => { fetchProfile(); closeModal() }} editingMov={editingMov} perfil={perfil} unidades={unidades} />

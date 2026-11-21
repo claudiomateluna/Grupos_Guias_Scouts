@@ -256,33 +256,37 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
           </div>
         ) : (
           /* VISTA DE MOVIMIENTO GENÉRICO (Boleta/Factura) con Modo Oscuro */
-          <div className="space-y-6">
-            <div className="flex justify-between items-center border-b-2 border-pclr2 dark:border-pdclr2 pb-4 print:border-pclr2">
-              <h2 className="text-2xl font-bold uppercase">Registro de Movimiento</h2>
-              <span className="text-xl font-bold">{data.tipo_documento === 'B' ? 'BOLETA' : 'FACTURA'} #{data.comprobante_numero || 'S/N'}</span>
+          <div className="space-y-6 print:space-y-3">
+            <div className="flex justify-between items-center border-b-2 border-pclr2 dark:border-pdclr2 pb-4 print:border-black print:pb-2">
+              <h2 className="text-2xl font-bold uppercase print:text-xl">Registro de Movimiento</h2>
+              <span className="text-xl font-bold print:text-lg">{data.tipo_documento === 'B' ? 'BOLETA' : 'FACTURA'} #{data.comprobante_numero || 'S/N'}</span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 print:gap-4 print:grid-cols-2">
+              <div className="space-y-4 print:space-y-1">
                 <div>
                   <p className="text-xs font-bold uppercase opacity-40">Descripción</p>
-                  <p className="text-lg font-bold uppercase">{data.descripcion}</p>
+                  <p className="text-lg font-bold uppercase print:text-base">{data.descripcion}</p>
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase opacity-40">Ítem Presupuestario</p>
-                  <p className="text-md font-bold uppercase text-pclr6">{data.tesoreria_items?.nombre}</p> 
+                  <p className="text-md font-bold uppercase text-pclr6 print:text-black">{data.tesoreria_items?.nombre}</p> 
                 </div>
               </div>
-              <div className="bg-pclr3 dark:bg-pdclr3 p-6 border-2 border-pclr2 dark:border-pdclr2 rounded-3xl text-right print:bg-pclr3 dark:bg-pdclr3 print:border-pclr2">
+              <div className="bg-pclr3 dark:bg-pdclr3 p-6 border-2 border-pclr2 dark:border-pdclr2 rounded-3xl text-right print:bg-white print:border-black print:p-3 print:rounded-lg">
                 <p className="text-xs font-bold uppercase opacity-40">Monto Total</p>
-                <p className={`text-4xl font-bold ${data.monto_ingreso > 0 ? 'text-pclr6' : 'text-pclr4 dark:text-pdclr4'}`}>
+                <p className={`text-4xl font-bold print:text-2xl ${data.monto_ingreso > 0 ? 'text-pclr6' : 'text-pclr4 dark:text-pdclr4'} print:text-black`}>
                   ${(data.monto_ingreso || data.monto_egreso).toLocaleString('es-CL')}
                 </p>
-                <p className="text-xs font-bold mt-2 opacity-60 uppercase">REGISTRADO EL {new Date(data.fecha_completa).toLocaleDateString('es-CL')}</p>
+                <p className="text-xs font-bold mt-2 opacity-60 uppercase print:mt-1 print:text-xs">REGISTRADO EL {new Date(data.fecha_completa).toLocaleDateString('es-CL')}</p>
               </div>
             </div>
             {data.imagen_respaldo_url && (
-              <div className="border-2 border-pclr2 dark:border-pdclr2 p-2 rounded-3xl overflow-hidden print:border-pclr2">
-                <img src={data.imagen_respaldo_url} className="w-full h-auto max-h-[500px] object-contain" alt="Respaldo" />
+              <div className="border-2 border-pclr2 dark:border-pdclr2 p-2 rounded-3xl overflow-hidden print:border-black print:rounded-lg print:p-1 print:my-2 print:shadow-none print:w-full print:flex print:justify-center">
+                <img
+                  src={data.imagen_respaldo_url}
+                  className="w-full h-auto max-h-[500px] print:max-h-[72vh] print:w-auto print:max-w-full object-contain mx-auto block print:rounded-none"
+                  alt="Respaldo"
+                />
               </div>
             )}
           </div>
@@ -296,18 +300,33 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
 
       <style jsx global>{`
         @media print {
-          /* 1. Ocultar todo el sitio web de fondo: SecondaryHeader, panel header, tabs, tablas, footer */
-          body * {
-            visibility: hidden !important;
+          html, body {
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
           }
 
-          /* 2. Revelar exclusivamente el comprobante y todos sus elementos internos */
+          /* 1. Ocultar elementos fuera de impresión con display: none para que no ocupen espacio de layout */
+          .no-print,
+          .print\:hidden {
+            display: none !important;
+          }
+
+          /* 2. Ocultar todo el sitio web de fondo */
+          body * {
+            visibility: hidden;
+          }
+
+          /* 3. Revelar exclusivamente el comprobante y todos sus elementos internos */
           #comprobante-print-area,
           #comprobante-print-area * {
             visibility: visible !important;
           }
 
-          /* 3. Posicionar el comprobante en el origen de la hoja impresa */
+          /* 4. Posicionar el comprobante en el origen de la hoja impresa */
           #comprobante-print-area {
             position: absolute !important;
             left: 0 !important;
@@ -322,6 +341,8 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             -webkit-backdrop-filter: none !important;
             z-index: 999999 !important;
             overflow: visible !important;
+            page-break-after: avoid !important;
+            break-after: avoid !important;
           }
 
           #comprobante-print-area .comprobante-card {
@@ -336,16 +357,22 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             box-shadow: none !important;
             background: white !important;
             color: black !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
           }
 
-          /* 4. Ocultar botones de acción en papel/PDF */
+          #comprobante-print-area img {
+            border-radius: 0 !important;
+          }
+
+          /* 5. Ocultar botones de acción en papel/PDF */
           .no-print,
           .no-print * {
             display: none !important;
             visibility: hidden !important;
           }
 
-          /* 5. Asegurar contraste legible y colores nítidos en impresión */
+          /* 6. Asegurar contraste legible y colores nítidos en impresión */
           #comprobante-print-area p,
           #comprobante-print-area span,
           #comprobante-print-area td,
@@ -364,7 +391,7 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
 
           @page {
             size: auto;
-            margin: 10mm;
+            margin: 8mm;
           }
         }
       `}</style>

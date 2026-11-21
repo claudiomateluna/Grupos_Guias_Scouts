@@ -191,18 +191,33 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
 
       <style jsx global>{`
         @media print {
-          /* 1. Ocultar todo el sitio web de fondo: SecondaryHeader, panel header, tabs, tablas, footer */
-          body * {
-            visibility: hidden !important;
+          html, body {
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            overflow: visible !important;
           }
 
-          /* 2. Revelar exclusivamente la rendición y todos sus elementos internos */
+          /* 1. Ocultar elementos fuera de impresión con display: none para que no ocupen espacio de layout */
+          .no-print,
+          .print\:hidden {
+            display: none !important;
+          }
+
+          /* 2. Ocultar todo el sitio web de fondo */
+          body * {
+            visibility: hidden;
+          }
+
+          /* 3. Revelar exclusivamente la rendición y todos sus elementos internos */
           #rendicion-print-area,
           #rendicion-print-area * {
             visibility: visible !important;
           }
 
-          /* 3. Posicionar el área de impresión en el origen de la hoja impresa */
+          /* 4. Posicionar el área de impresión en el origen de la hoja impresa */
           #rendicion-print-area {
             position: absolute !important;
             left: 0 !important;
@@ -217,6 +232,8 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
             -webkit-backdrop-filter: none !important;
             z-index: 999999 !important;
             overflow: visible !important;
+            page-break-after: avoid !important;
+            break-after: avoid !important;
           }
 
           #rendicion-print-area .rendicion-card {
@@ -231,16 +248,18 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
             box-shadow: none !important;
             background: white !important;
             color: black !important;
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
           }
 
-          /* 4. Ocultar botones de acción en papel/PDF */
+          /* 5. Ocultar botones de acción en papel/PDF */
           .no-print,
           .no-print * {
             display: none !important;
             visibility: hidden !important;
           }
 
-          /* 5. Asegurar contraste legible y colores nítidos en impresión */
+          /* 6. Asegurar contraste legible y colores nítidos en impresión */
           #rendicion-print-area p,
           #rendicion-print-area span,
           #rendicion-print-area td,
@@ -259,7 +278,7 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
 
           @page {
             size: auto;
-            margin: 10mm;
+            margin: 8mm;
           }
         }
       `}</style>
