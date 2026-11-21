@@ -44,7 +44,7 @@ export default function TesoreriaLibroPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const { data } = await supabase.from('tesoreria_movimientos').select('*, tesoreria_items(*), unidades(nombre), registrado_por:perfiles(nombres, apellidos)').order('anio', { ascending: false }).order('mes', { ascending: false }).order('dia', { ascending: false })
+        const { data } = await supabase.from('tesoreria_movimientos').select('*, tesoreria_items(*), unidades(nombre), registrado_por:perfiles(id, nombres, apellidos)').order('anio', { ascending: false }).order('mes', { ascending: false }).order('dia', { ascending: false })
         setMovimientos((data || []) as TesoreriaMovimiento[])
       } catch (err) {
         console.error('Error fetching movimientos:', err)
@@ -56,6 +56,53 @@ export default function TesoreriaLibroPage() {
     fetchData()
   }, [])
 
+  const canEditOrDeleteMov = useCallback((mov: any) => {
+    if (!perfil) return false
+    if (perfil.rol_id === 1 || perfil.roles?.name?.toLowerCase().includes('admin')) return true
+    const rolName = perfil.roles?.name?.toLowerCase() || ''
+    const cargoDistrital = (perfil as any).cargo_distrital?.toLowerCase() || ''
+    if (perfil.rol_id === 5 || rolName.includes('tesorer') || cargoDistrital.includes('tesorer')) return true
+    const regId = typeof mov.registrado_por === 'object' && mov.registrado_por !== null ? mov.registrado_por.id : mov.registrado_por
+    return Boolean(regId && regId === perfil.id)
+  }, [perfil])
+
+  const handleDeleteMovimiento = async (id: string) => {
+    try {
+      const mov = movimientos.find(m => m.id === id)
+      if (!mov) return
+
+      if (!canEditOrDeleteMov(mov)) {
+        alert('No tienes permisos para eliminar este registro.')
+        return
+      }
+
+      if (mov.comprobante_numero?.startsWith('VALE-')) {
+        const folioNum = parseInt(mov.comprobante_numero.replace('VALE-', ''), 10)
+        if (!isNaN(folioNum)) {
+          const { data: comp } = await supabase
+            .from('tesoreria_comprobantes')
+            .select('id')
+            .eq('folio', folioNum)
+            .maybeSingle()
+
+          if (comp?.id) {
+            await supabase.from('tesoreria_comprobante_detalles').delete().eq('comprobante_id', comp.id)
+            await supabase.from('tesoreria_comprobantes').delete().eq('id', comp.id)
+          }
+        }
+      }
+
+      const { error } = await supabase.from('tesoreria_movimientos').delete().eq('id', id)
+      if (error) throw error
+
+      setMovimientos(prev => prev.filter(m => m.id !== id))
+      fetchProfile()
+    } catch (err: any) {
+      console.error('Error al eliminar movimiento:', err)
+      alert(err.message || 'Error al eliminar el movimiento')
+    }
+  }
+
   // Handle modal query params
   useEffect(() => {
     if (!perfil) return
@@ -65,9 +112,11 @@ export default function TesoreriaLibroPage() {
       setIsModMovimientoOpen(true)
     } else if (modal === 'editar-movimiento' && modalId) {
       const mov = movimientos.find(m => m.id === modalId)
-      if (mov) {
+      if (mov && canEditOrDeleteMov(mov)) {
         setEditingMov(mov)
         setIsModMovimientoOpen(true)
+      } else {
+        closeModal()
       }
     } else if (modal === 'vale') {
       setIsModValeOpen(true)
@@ -83,7 +132,7 @@ export default function TesoreriaLibroPage() {
       setIsModValeOpen(false)
       setIsModVerOpen(false)
     }
-  }, [modal, modalId, movimientos, perfil])
+  }, [modal, modalId, movimientos, perfil, canEditOrDeleteMov, closeModal])
 
   if (ctxLoading || loading) {
     return <div className="p-20 text-center font-body text-pclr7 dark:text-pdclr7 italic tracking-widest uppercase text-[0.8em]">Cargando...</div>
@@ -103,11 +152,17 @@ export default function TesoreriaLibroPage() {
       <DashTesoreria
         movimientos={movimientos}
         unidades={unidades}
-        isAdmin={true}
+        isAdmin={perfil.rol_id === 1}
         canAction={canActionTeso}
+        perfil={perfil}
         onNuevoMovimiento={() => router.push('/panel/tesoreria/libro?modal=movimiento')}
-        onEditMovimiento={(m) => { setEditingMov(m); setIsModMovimientoOpen(true) }}
-        onDeleteMovimiento={async (id) => { /* TODO */ }}
+        onEditMovimiento={(m) => {
+          if (canEditOrDeleteMov(m)) {
+            setEditingMov(m)
+            setIsModMovimientoOpen(true)
+          }
+        }}
+        onDeleteMovimiento={handleDeleteMovimiento}
         onEmitirVale={() => router.push('/panel/tesoreria/libro?modal=vale')}
         onVerMovimiento={(m) => { setViewingMov(m); setIsModVerOpen(true) }}
       />

@@ -7,6 +7,7 @@ interface DashTesoreriaProps {
   unidades: any[]
   isAdmin: boolean // canSee but might not canAction (legacy prop name, keeping for safety)
   canAction: boolean // New specific prop for permissions
+  perfil?: any
   onNuevoMovimiento: () => void
   onEditMovimiento: (mov: any) => void
   onDeleteMovimiento: (id: string) => void
@@ -24,12 +25,29 @@ export default function DashTesoreria({
   unidades = [], 
   isAdmin, 
   canAction,
+  perfil,
   onNuevoMovimiento, 
   onEditMovimiento, 
   onDeleteMovimiento, 
   onEmitirVale,
   onVerMovimiento
 }: DashTesoreriaProps) {
+  const canEditOrDelete = (mov: any) => {
+    if (!perfil) return false
+    // 1. Admin (rol_id 1 o nombre contiene 'admin')
+    if (perfil.rol_id === 1 || perfil.roles?.name?.toLowerCase().includes('admin')) return true
+    // 2. Tesorero / Tesorera (rol_id 5 o nombre/cargo contiene 'tesorer')
+    const rolName = perfil.roles?.name?.toLowerCase() || ''
+    const cargoDistrital = (perfil as any).cargo_distrital?.toLowerCase() || ''
+    if (perfil.rol_id === 5 || rolName.includes('tesorer') || cargoDistrital.includes('tesorer')) return true
+    // 3. Usuario que lo generó (autor)
+    const registradoPorId = typeof mov.registrado_por === 'object' && mov.registrado_por !== null
+      ? mov.registrado_por.id
+      : mov.registrado_por
+    if (registradoPorId && registradoPorId === perfil.id) return true
+    return false
+  }
+
   const now = new Date()
   const [selectedMes, setSelectedMonth] = useState(now.getMonth() + 1)
   const [selectedAnio, setSelectedAnio] = useState(now.getFullYear())
@@ -189,10 +207,12 @@ export default function DashTesoreria({
                   </td>
                   {canAction && (
                     <td className="p-4 text-center">
-                      <div className="flex gap-2 justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => onEditMovimiento(mov)} className="p-2 bg-pclr3 dark:bg-pdclr1 rounded-lg hover:bg-pclr6 hover:text-pclr12 transition-all">✏️</button>
-                        <button onClick={() => { if (window.confirm('¿Eliminar este registro financiero?')) onDeleteMovimiento(mov.id); }} className="p-2 bg-pclr3 dark:bg-pdclr1 rounded-lg hover:bg-pclr10 hover:text-pclr12 transition-all">🗑️</button>
-                      </div>
+                      {canEditOrDelete(mov) && (
+                        <div className="flex gap-2 justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button onClick={() => onEditMovimiento(mov)} title="Editar" className="p-2 bg-pclr3 dark:bg-pdclr1 rounded-lg hover:bg-pclr6 hover:text-pclr12 transition-all">✏️</button>
+                          <button onClick={() => { if (window.confirm('¿Eliminar este registro financiero?')) onDeleteMovimiento(mov.id); }} title="Eliminar" className="p-2 bg-pclr3 dark:bg-pdclr1 rounded-lg hover:bg-pclr10 hover:text-pclr12 transition-all">🗑️</button>
+                        </div>
+                      )}
                     </td>
                   )}
                 </tr>

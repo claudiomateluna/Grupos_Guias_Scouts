@@ -129,7 +129,25 @@ export default function DashModMovimiento({ isOpen, onClose, onSuccess, editingM
       }
 
       if (editingMov) {
-        const { error } = await supabase.from('tesoreria_movimientos').update(payload).eq('id', editingMov.id)
+        // Validar permisos para editar: Admin (rol 1), Tesorero/a (rol 5) o autor que lo generó
+        const isAdm = perfil.rol_id === 1 || perfil.roles?.name?.toLowerCase().includes('admin')
+        const rolName = perfil.roles?.name?.toLowerCase() || ''
+        const cargoDistrital = (perfil as any).cargo_distrital?.toLowerCase() || ''
+        const isTeso = perfil.rol_id === 5 || rolName.includes('tesorer') || cargoDistrital.includes('tesorer')
+        const regId = typeof editingMov.registrado_por === 'object' && editingMov.registrado_por !== null
+          ? editingMov.registrado_por.id
+          : editingMov.registrado_por
+        const isOwner = Boolean(regId && regId === perfil.id)
+
+        if (!isAdm && !isTeso && !isOwner) {
+          toast.error('No tienes permisos para editar este movimiento.')
+          setSaving(false)
+          return
+        }
+
+        const updatePayload = { ...payload }
+        delete (updatePayload as any).registrado_por
+        const { error } = await supabase.from('tesoreria_movimientos').update(updatePayload).eq('id', editingMov.id)
         if (error) throw error
       } else {
         const { error } = await supabase.from('tesoreria_movimientos').insert(payload)
