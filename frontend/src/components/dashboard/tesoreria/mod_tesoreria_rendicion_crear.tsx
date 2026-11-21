@@ -174,17 +174,23 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <div className="space-y-1 p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border relative">
-              <label className="text-[0.8em] font-black uppercase opacity-80">MONTO A RENDIR $</label>
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-black opacity-60">$</span>
-                <input 
-                  type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
-                  value={form.monto_a_rendir} onChange={e => setForm({...form, monto_a_rendir: e.target.value.replace(/\D/g, '')})} 
-                  className="w-full text-2xl font-black bg-transparent outline-none text-pclr4 dark:text-pdclr4" 
-                />
+            <div className="p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border flex flex-col justify-between">
+              <div>
+                <label className="text-[0.8em] font-black uppercase opacity-80 block mb-1">MONTO A RENDIR $</label>
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-black opacity-60">$</span>
+                  <input 
+                    type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
+                    value={form.monto_a_rendir} onChange={e => setForm({...form, monto_a_rendir: e.target.value.replace(/\D/g, '')})} 
+                    className="w-full text-2xl font-black bg-transparent outline-none text-pclr4 dark:text-pdclr4" 
+                  />
+                </div>
               </div>
-              <button type="button" onClick={handleCalcularBalance} className="absolute top-2 right-4 text-[0.75em] font-black uppercase text-pclr6 underline">Calcular Balance Año</button>
+              <div className="text-right pt-2">
+                <button type="button" onClick={handleCalcularBalance} className="text-[0.75em] font-black uppercase text-pclr6 underline hover:opacity-80 transition-opacity">
+                  Calcular Balance Año
+                </button>
+              </div>
             </div>
 
             <div className="space-y-1 p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border">
