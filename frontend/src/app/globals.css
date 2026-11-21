@@ -475,6 +475,11 @@ img {
 
 /* Ocultar elementos no imprimibles en papel o exportación PDF */
 @media print {
+  header,
+  footer,
+  nav,
+  aside,
+  iframe,
   .no-print,
   .print\:hidden {
     display: none !important;

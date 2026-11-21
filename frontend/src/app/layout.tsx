@@ -239,8 +239,8 @@ export default async function RootLayout({
         <style dangerouslySetInnerHTML={{ __html: generateBlogColorsCSS(config.blog_colors || {}) }} />
         <ThemeProvider>
           <SiteConfigProvider config={config}>
-            <div className="flex flex-col min-h-screen">
-              <main className="flex-grow">
+            <div className="flex flex-col min-h-screen print:min-h-0 print:block">
+              <main className="flex-grow print:grow-0">
                 {children}
               </main>
               <Footer />

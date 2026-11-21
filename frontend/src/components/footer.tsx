@@ -68,7 +68,7 @@ const NuaManaFooter = () => {
   const direccionLines = direccion.split(/<br\s*\/?>/i);
 
   return (
-    <footer className="bg-gradient-to-br from-foclr1 via-foclr2 to-foclr3 dark:from-fodclr1 dark:via-fodclr2 dark:to-fodclr3 text-foclr4 dark:text-fodclr4 py-16 px-6">
+    <footer className="no-print print:hidden bg-gradient-to-br from-foclr1 via-foclr2 to-foclr3 dark:from-fodclr1 dark:via-fodclr2 dark:to-fodclr3 text-foclr4 dark:text-fodclr4 py-16 px-6">
       <div className="max-w-[1080px] mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
           

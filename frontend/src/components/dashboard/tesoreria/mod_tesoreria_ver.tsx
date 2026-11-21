@@ -117,8 +117,8 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
   if (!isOpen || !data) return null
 
   return (
-    <div id="comprobante-print-area" className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto font-quicksand">
-      <div className="comprobante-card font-quicksand bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-4xl p-4 md:p-8 shadow-2xl font-sans border-[1px] border-pclr2 dark:border-pdclr2 my-auto print:bg-white print:text-black print:border-black print:p-0">
+    <div id="comprobante-print-area" className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto font-quicksand print:static print:block print:p-0 print:m-0 print:bg-white print:overflow-visible">
+      <div className="comprobante-card font-quicksand bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-4xl p-4 md:p-8 shadow-2xl font-sans border-[1px] border-pclr2 dark:border-pdclr2 my-auto print:m-0 print:my-0 print:bg-white print:text-black print:border-none print:p-0 print:shadow-none print:max-w-none">
 
         {loading ? (
           <div className="py-20 text-center animate-pulse font-bold uppercase tracking-widest">Cargando Documento Institucional...</div>
@@ -284,7 +284,7 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
               <div className="border-2 border-pclr2 dark:border-pdclr2 p-2 rounded-3xl overflow-hidden print:border-black print:rounded-lg print:p-1 print:my-2 print:shadow-none print:w-full print:flex print:justify-center">
                 <img
                   src={data.imagen_respaldo_url}
-                  className="w-full h-auto max-h-[500px] print:max-h-[72vh] print:w-auto print:max-w-full object-contain mx-auto block print:rounded-none"
+                  className="w-full h-auto max-h-[500px] print:max-h-[62vh] print:w-auto print:min-w-[320pt] print:max-w-full object-contain mx-auto block print:rounded-none"
                   alt="Respaldo"
                 />
               </div>
@@ -309,7 +309,12 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             overflow: visible !important;
           }
 
-          /* 1. Ocultar elementos fuera de impresión con display: none para que no ocupen espacio de layout */
+          /* 1. Ocultar elementos estructurales ajenos al comprobante */
+          header,
+          footer,
+          nav,
+          aside,
+          iframe,
           .no-print,
           .print\:hidden {
             display: none !important;
@@ -326,11 +331,11 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             visibility: visible !important;
           }
 
-          /* 4. Posicionar el comprobante en el origen de la hoja impresa */
+          /* 4. Posicionar el comprobante en el origen natural de la hoja impresa */
           #comprobante-print-area {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
+            left: auto !important;
+            top: auto !important;
             width: 100% !important;
             min-height: auto !important;
             height: auto !important;
@@ -339,7 +344,7 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             background: white !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
-            z-index: 999999 !important;
+            z-index: auto !important;
             overflow: visible !important;
             page-break-after: avoid !important;
             break-after: avoid !important;
@@ -347,8 +352,8 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
 
           #comprobante-print-area .comprobante-card {
             position: relative !important;
-            left: 0 !important;
-            top: 0 !important;
+            left: auto !important;
+            top: auto !important;
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;

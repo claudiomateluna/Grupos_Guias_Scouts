@@ -34,8 +34,8 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
   if (!isOpen || !rendicion) return null
 
   return (
-    <div id="rendicion-print-area" className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto">
-      <div className="rendicion-card bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-5xl p-4 md:p-8 shadow-2xl font-sans border-[1px] border-pclr2 dark:border-pdclr2 my-auto print:p-0 print:border-none print:bg-white print:text-black">
+    <div id="rendicion-print-area" className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto print:static print:block print:p-0 print:m-0 print:bg-white print:overflow-visible">
+      <div className="rendicion-card bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-5xl p-4 md:p-8 shadow-2xl font-sans border-[1px] border-pclr2 dark:border-pdclr2 my-auto print:m-0 print:my-0 print:p-0 print:border-none print:shadow-none print:bg-white print:text-black print:max-w-none">
         
         <div className="border-[1.5px] border-pclr2 dark:border-pdclr2 p-4 space-y-4 print:border-pclr2">
           {/* 1. Encabezado Oficial Nua Mana */}
@@ -200,7 +200,12 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
             overflow: visible !important;
           }
 
-          /* 1. Ocultar elementos fuera de impresión con display: none para que no ocupen espacio de layout */
+          /* 1. Ocultar elementos estructurales ajenos a la rendición */
+          header,
+          footer,
+          nav,
+          aside,
+          iframe,
           .no-print,
           .print\:hidden {
             display: none !important;
@@ -217,11 +222,11 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
             visibility: visible !important;
           }
 
-          /* 4. Posicionar el área de impresión en el origen de la hoja impresa */
+          /* 4. Posicionar el área de impresión en el origen natural de la hoja impresa */
           #rendicion-print-area {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
+            left: auto !important;
+            top: auto !important;
             width: 100% !important;
             min-height: auto !important;
             height: auto !important;
@@ -230,7 +235,7 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
             background: white !important;
             backdrop-filter: none !important;
             -webkit-backdrop-filter: none !important;
-            z-index: 999999 !important;
+            z-index: auto !important;
             overflow: visible !important;
             page-break-after: avoid !important;
             break-after: avoid !important;
@@ -238,8 +243,8 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
 
           #rendicion-print-area .rendicion-card {
             position: relative !important;
-            left: 0 !important;
-            top: 0 !important;
+            left: auto !important;
+            top: auto !important;
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 !important;
