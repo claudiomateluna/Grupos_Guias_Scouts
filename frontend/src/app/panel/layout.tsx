@@ -6,6 +6,7 @@ import { DashboardProvider, useDashboardContext } from '@/contexts/DashboardCont
 import SecondaryHeader from '@/components/SecondaryHeader'
 import { canSeeAllTabs, isInactive } from '@/lib/roles'
 import { getBitacoraName } from '@/lib/bitacora-utils'
+import { supabase } from '@/lib/supabase'
 
 const tabs = [
   { key: 'ficha', label: 'Ficha', icon: 'icono_ficha.svg', href: '/panel/ficha', alwaysShow: true },
@@ -40,6 +41,11 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
 
   if (!perfil) return null
 
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    window.location.href = '/'
+  }
+
   const activeTab = tabs.find(t => pathname.startsWith(t.href))?.key || 'ficha'
 
   const visibleTabs = tabs.filter(tab => {
@@ -61,7 +67,33 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
           {/* Header */}
           <header className="flex flex-col md:flex-row justify-between items-center gap-4 mb-4 border-b border-pclr13 dark:border-pdclr13 pb-4">
             <div className="text-center md:text-left">
-              <h1 className="text-3xl md:text-4xl font-black font-display text-pclr4 dark:text-pdclr4 uppercase tracking-tighter leading-none font-bold">{perfil.nombres} {perfil.apellidos}</h1>
+              <div className="flex items-center gap-3 justify-center md:justify-start">
+                <h1 className="text-3xl md:text-4xl font-black font-display text-pclr4 dark:text-pdclr4 uppercase tracking-tighter leading-none font-bold">
+                  {perfil.nombres} {perfil.apellidos}
+                </h1>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  title="Cerrar sesión"
+                  aria-label="Cerrar sesión"
+                  className="p-1.5 rounded-full text-pclr7 dark:text-pdclr7 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 active:scale-95 transition-all cursor-pointer"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-6 h-6 md:w-7 md:h-7"
+                    aria-hidden="true"
+                  >
+                    <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                    <line x1="12" y1="2" x2="12" y2="12" />
+                  </svg>
+                </button>
+              </div>
               <p className="text-sm md:text-xl text-pclr5 dark:text-pdclr5 font-bold uppercase tracking-[0.2em] mt-2">{perfil.roles?.name} • {perfil.unidades?.nombre || 'Grupo Guías y Scouts'}</p>
             </div>
             <div className="shrink-0 w-24 h-24 bg-pclr3 dark:bg-pdclr3 rounded-full flex items-center justify-center shadow-xl overflow-hidden"><img src="/images/logos/LogoColor.svg" alt="Logo" className="w-28 h-28" /></div>
