@@ -43,9 +43,9 @@ export default function DashRendiciones({ rendiciones, isAdmin, onNueva, onVer, 
                   <p className="font-black text-lg text-pclr4 dark:text-pdclr4">${r.total_rendicion.toLocaleString('es-CL')}</p>
                 </div>
                 <div className="text-right">
-                  <p className="opacity-40 font-bold uppercase">Saldo</p>
-                  <p className={`font-black text-lg ${r.saldo_final >= 0 ? 'text-pclr6' : 'text-pclr4 dark:text-pdclr4'}`}>
-                    ${r.saldo_final.toLocaleString('es-CL')}
+                  <p className="opacity-40 font-bold uppercase">Saldo {r.saldo_final >= 0 ? '(A Devolver)' : '(Reembolso)'}</p>
+                  <p className={`font-black text-lg ${r.saldo_final >= 0 ? 'text-pclr6' : 'text-red-600 dark:text-red-400'}`}>
+                    ${Math.abs(r.saldo_final).toLocaleString('es-CL')}
                   </p>
                 </div>
               </div>

@@ -44,10 +44,17 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
 
   if (!isOpen) return null
 
-  // TOTAL RENDICIÓN: Suma absoluta de los documentos seleccionados (sin importar si son I o E)
-  const totalRendicion = availableMovs
-    .filter(m => selectedMovs.includes(m.id))
-    .reduce((acc, m) => acc + (m.monto_egreso || 0) + (m.monto_ingreso || 0), 0)
+  // Movimientos seleccionados
+  const selectedItems = availableMovs.filter(m => selectedMovs.includes(m.id))
+
+  // Total egresos (gastos que restan al monto a rendir)
+  const totalEgresos = selectedItems.reduce((acc, m) => acc + (m.monto_egreso || 0), 0)
+
+  // Total ingresos (reintegros / devoluciones que suman a favor)
+  const totalIngresos = selectedItems.reduce((acc, m) => acc + (m.monto_ingreso || 0), 0)
+
+  // TOTAL RENDICIÓN NETO: Gastos reales ejecutados (Egresos menos Ingresos)
+  const totalRendicion = totalEgresos - totalIngresos
 
   const montoARendirNum = parseInt(form.monto_a_rendir) || 0
   const saldoFinal = montoARendirNum - totalRendicion
@@ -113,10 +120,60 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
 
           <div className="space-y-2">
             <div className="flex justify-between items-center"><h3 className="text-[0.8em] font-black uppercase opacity-80 tracking-widest">Seleccionar Movimientos a Rendir</h3><span className="text-[0.8em] bg-pclr6 text-pclr12 px-3 py-1 rounded-full font-bold">{selectedMovs.length} Seleccionados</span></div>
-            <div className="border rounded-[1rem] overflow-hidden max-h-[300px] overflow-y-auto"><table className="w-full text-left text-[0.8em]"><thead className="sticky top-0 bg-pclr3 dark:bg-pdclr3 font-black uppercase"><tr><th className="p-3 w-10"></th><th className="p-3 w-24">Fecha</th><th className="p-3">Descripción</th><th className="p-3 text-right">Monto</th></tr></thead><tbody>{availableMovs.map(m => (<tr key={m.id} onClick={() => toggleMov(m.id)} className={`border-t cursor-pointer hover:bg-pclr3 dark:hover:bg-pdclr3 dark:bg-pdclr3 dark:hover:bg-pdclr3 ${selectedMovs.includes(m.id) ? 'bg-pclr6 border-l-4 border-l-clr6' : ''}`}><td className="p-3 text-center"><input type="checkbox" checked={selectedMovs.includes(m.id)} readOnly className="w-4 h-4 rounded accent-clr6" /></td><td className="p-3 font-bold">{new Date(m.fecha_completa).toLocaleDateString('es-CL')}</td><td className="p-3"><p className="font-bold uppercase">{m.descripcion}</p><p className="opacity-80 text-[1em]">{m.tesoreria_items?.codigo} {m.tesoreria_items?.nombre}</p></td><td className="p-3 text-right font-black">${(m.monto_egreso || m.monto_ingreso).toLocaleString('es-CL')}</td></tr>))}</tbody></table></div>
+            <div className="border rounded-[1rem] overflow-hidden max-h-[300px] overflow-y-auto">
+              <table className="w-full text-left text-[0.8em]">
+                <thead className="sticky top-0 bg-pclr3 dark:bg-pdclr3 font-black uppercase">
+                  <tr>
+                    <th className="p-3 w-10"></th>
+                    <th className="p-3 w-24">Fecha</th>
+                    <th className="p-3 w-20 text-center">Tipo</th>
+                    <th className="p-3">Descripción</th>
+                    <th className="p-3 text-right">Monto</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {availableMovs.map(m => {
+                    const isSelected = selectedMovs.includes(m.id)
+                    const isIngreso = (m.monto_ingreso || 0) > 0
+                    return (
+                      <tr
+                        key={m.id}
+                        onClick={() => toggleMov(m.id)}
+                        className={`border-t cursor-pointer hover:bg-pclr3 dark:hover:bg-pdclr3 ${
+                          isSelected ? 'bg-pclr6/20 border-l-4 border-l-pclr6 font-bold' : ''
+                        }`}
+                      >
+                        <td className="p-3 text-center">
+                          <input type="checkbox" checked={isSelected} readOnly className="w-4 h-4 rounded accent-clr6" />
+                        </td>
+                        <td className="p-3 font-bold">{new Date(m.fecha_completa).toLocaleDateString('es-CL')}</td>
+                        <td className="p-3 text-center">
+                          <span className={`px-2 py-0.5 rounded text-[0.85em] font-black uppercase ${
+                            isIngreso
+                              ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                              : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                          }`}>
+                            {isIngreso ? 'Ingreso' : 'Egreso'}
+                          </span>
+                        </td>
+                        <td className="p-3">
+                          <p className="font-bold uppercase">{m.descripcion}</p>
+                          <p className="opacity-80 text-[1em]">{m.tesoreria_items?.codigo} {m.tesoreria_items?.nombre}</p>
+                        </td>
+                        <td className={`p-3 text-right font-black ${
+                          isIngreso ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+                        }`}>
+                          {isIngreso ? `+ $${m.monto_ingreso.toLocaleString('es-CL')}` : `- $${(m.monto_egreso || 0).toLocaleString('es-CL')}`}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="space-y-1 p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border relative">
               <label className="text-[0.8em] font-black uppercase opacity-80">MONTO A RENDIR $</label>
               <div className="flex items-center gap-2">
@@ -127,14 +184,26 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
                   className="w-full text-2xl font-black bg-transparent outline-none text-pclr4 dark:text-pdclr4" 
                 />
               </div>
-              <button type="button" onClick={handleCalcularBalance} className="absolute top-2 right-4 text-[0.8em] font-black uppercase text-pclr6 underline">Calcular Balance Año</button>
+              <button type="button" onClick={handleCalcularBalance} className="absolute top-2 right-4 text-[0.75em] font-black uppercase text-pclr6 underline">Calcular Balance Año</button>
             </div>
+
             <div className="space-y-1 p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border">
-              <label className="text-[0.8em] font-black uppercase opacity-40">TOTAL RENDICIÓN $</label>
+              <label className="text-[0.8em] font-black uppercase opacity-60">TOTAL EGRESOS (-)</label>
+              <p className="text-xl font-black text-red-600 dark:text-red-400">${totalEgresos.toLocaleString('es-CL')}</p>
+              {totalIngresos > 0 && (
+                <p className="text-xs font-bold text-green-600 dark:text-green-400">Ingresos: +${totalIngresos.toLocaleString('es-CL')}</p>
+              )}
+            </div>
+
+            <div className="space-y-1 p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border">
+              <label className="text-[0.8em] font-black uppercase opacity-80">TOTAL RENDICIÓN (NETO) $</label>
               <p className="text-2xl font-black text-pclr4 dark:text-pdclr4">${totalRendicion.toLocaleString('es-CL')}</p>
             </div>
-            <div className={`space-y-1 p-3 rounded-[1rem] border shadow-xl transition-colors ${saldoFinal >= 0 ? 'bg-pclr6 text-pclr12' : 'bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12'}`}>
-              <label className="text-[0.8em] font-black uppercase opacity-80">SALDO $ {saldoFinal >= 0 ? '(A FAVOR)' : '(EN CONTRA)'}</label>
+
+            <div className={`space-y-1 p-3 rounded-[1rem] border shadow-xl transition-colors ${saldoFinal >= 0 ? 'bg-pclr6 text-pclr12' : 'bg-red-600 text-white'}`}>
+              <label className="text-[0.8em] font-black uppercase opacity-90">
+                SALDO {saldoFinal >= 0 ? '(A DEVOLVER)' : '(A REEMBOLSAR)'}
+              </label>
               <p className="text-2xl font-black">${Math.abs(saldoFinal).toLocaleString('es-CL')}</p>
             </div>
           </div>
