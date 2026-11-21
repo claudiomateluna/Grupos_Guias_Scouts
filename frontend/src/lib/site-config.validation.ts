@@ -49,6 +49,8 @@ export const brandingSchema = z.object({
   parent_organization_name: z.string().optional(),
   parent_organization_url: z.string().url('URL inválida').or(z.string().length(0)).optional(),
   legal_name: z.string().optional(),
+  nombre_pj: z.string().optional(),
+  rut_pj: z.string().optional(),
   funder_name: z.string().optional(),
   funder_url: z.string().url('URL inválida').or(z.string().length(0)).optional(),
   founding_date: z.string().optional(),
@@ -754,6 +756,8 @@ export const brandingHeaderSchema = z
     pretitulo: nonEmpty,
     nombre_corto: nonEmpty,
     slogan: nonEmpty,
+    nombre_pj: z.string().optional(),
+    rut_pj: z.string().optional(),
     zona: z.string().optional(),
     distrito: z.string().optional(),
   })
@@ -763,6 +767,8 @@ export const brandingFooterSchema = z
   .object({
     logo_footer: nonEmpty,
     nombre_grupo: nonEmpty,
+    nombre_pj: z.string().optional(),
+    rut_pj: z.string().optional(),
     mision: nonEmpty,
     motto: nonEmpty,
     copyright: nonEmpty,

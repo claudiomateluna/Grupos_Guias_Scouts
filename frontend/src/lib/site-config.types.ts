@@ -57,6 +57,8 @@ export interface BrandingConfig {
   parent_organization_name?: string;
   parent_organization_url?: string;
   legal_name?: string;
+  nombre_pj?: string;
+  rut_pj?: string;
   funder_name?: string;
   funder_url?: string;
   founding_date?: string;

@@ -31,11 +31,73 @@ interface DashModTesoreriaVerProps {
 export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTesoreriaVerProps) {        
   const [comprobante, setComprobante] = useState<any>(null)
   const [loading, setLoading] = useState(false)
+  const [entidadInfo, setEntidadInfo] = useState({
+    nombre_pj: 'CENTRO JUVENIL CULTURAL DE OUTDOOR NUA MANA',
+    rut_pj: '65.015.731-1',
+    direccion: 'Bahía Catalina 11781',
+    telefono: '+56 9 6689 6001',
+    nombre_estructura: 'NUA MANA'
+  })
 
   useEffect(() => {
     const fetchFullData = async () => {
       if (!data) return
       setLoading(true)
+
+      // Cargar configuración de la entidad (grupo o distrito)
+      try {
+        let brandingData: any = {}
+        let contactData: any = {}
+        let estructuraNombre = ''
+
+        if (data.grupo_id) {
+          const { data: grp } = await supabase
+            .from('grupos')
+            .select('nombre, direccion_local, configuracion')
+            .eq('id', data.grupo_id)
+            .maybeSingle()
+          
+          if (grp) {
+            estructuraNombre = grp.nombre || ''
+            const cfg = (grp.configuracion || {}) as any
+            brandingData = cfg.branding || {}
+            contactData = cfg.contact || {}
+            if (grp.direccion_local && !contactData.direccion) {
+              contactData.direccion = grp.direccion_local
+            }
+          }
+        }
+
+        const { data: siteConfigs } = await supabase
+          .from('configuracion_sitio')
+          .select('categoria, clave, valor')
+          .in('categoria', ['branding', 'contact'])
+
+        const bMap: Record<string, any> = {}
+        const cMap: Record<string, any> = {}
+        siteConfigs?.forEach((row: any) => {
+          if (row.categoria === 'branding') bMap[row.clave] = typeof row.valor === 'string' ? row.valor : JSON.stringify(row.valor).replace(/^"|"$/g, '')
+          if (row.categoria === 'contact') cMap[row.clave] = typeof row.valor === 'string' ? row.valor : JSON.stringify(row.valor).replace(/^"|"$/g, '')
+        })
+
+        const resolvedNombrePj = brandingData.nombre_pj || bMap.nombre_pj || 'CENTRO JUVENIL CULTURAL DE OUTDOOR NUA MANA'
+        const resolvedRutPj = brandingData.rut_pj || bMap.rut_pj || '65.015.731-1'
+        const rawDireccion = contactData.direccion || cMap.direccion || 'Bahía Catalina 11781'
+        const cleanDireccion = String(rawDireccion).replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '').trim()
+        const resolvedTelefono = brandingData.telefono || bMap.telefono || '+56 9 6689 6001'
+        const resolvedEstructura = estructuraNombre || brandingData.nombre_corto || brandingData.nombre_grupo || bMap.nombre_corto || bMap.nombre_grupo || 'NUA MANA'
+
+        setEntidadInfo({
+          nombre_pj: resolvedNombrePj,
+          rut_pj: resolvedRutPj,
+          direccion: cleanDireccion,
+          telefono: resolvedTelefono,
+          nombre_estructura: resolvedEstructura
+        })
+      } catch (err) {
+        console.error('Error cargando datos de entidad para el vale:', err)
+      }
+
       if (data.comprobante_numero?.startsWith('VALE-')) {
         const folio = parseInt(data.comprobante_numero.split('-')[1])
         const { data: comp } = await supabase
@@ -68,10 +130,10 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
               <div className="flex items-center gap-4">
                 <img src="/images/logos/LogoColor.svg" alt="Logo" className="w-16 h-16 object-contain" /> 
                 <div className="text-[0.8em] leading-tight font-bold uppercase dark:text-pdclr4 print:text-pclr4 dark:text-pdclr4">
-                  <p>CENTRO JUVENIL CULTURAL DE OUTDOOR NUA MANA</p>
-                  <p>R.U.T.: 65.015.731-1</p>
-                  <p>Dirección: Bahía Catalina 11781</p>
-                  <p>Teléfono: +56 9 6689 6001</p>
+                  <p>{entidadInfo.nombre_pj}</p>
+                  <p>R.U.T.: {entidadInfo.rut_pj}</p>
+                  <p>Dirección: {entidadInfo.direccion}</p>
+                  <p>Teléfono: {entidadInfo.telefono}</p>
                 </div>
               </div>
               <div className="text-right">
@@ -124,7 +186,7 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
                   )
                 })}
                 <tr className="h-10 bg-pclr3 dark:bg-pdclr3 font-bold print:bg-pclr3 dark:bg-pdclr3">
-                  <td colSpan={2} className="border-[1.5px] border-pclr2 dark:border-pdclr2 p-2 text-right uppercase print:border-pclr2">Nombre de la Estructura: NUA MANA • TOTAL</td>
+                  <td colSpan={2} className="border-[1.5px] border-pclr2 dark:border-pdclr2 p-2 text-right uppercase print:border-pclr2">Nombre de la Estructura: {entidadInfo.nombre_estructura} • TOTAL</td>
                   <td className="border-[1.5px] border-pclr2 dark:border-pdclr2 p-2 text-right text-lg print:border-pclr2">
                     ${(data.monto_ingreso || data.monto_egreso).toLocaleString('es-CL')}
                   </td>

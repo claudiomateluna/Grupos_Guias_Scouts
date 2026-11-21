@@ -74,6 +74,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     parent_organization_name: 'Asociación de Guías y Scouts de Chile',
     parent_organization_url: 'https://guiasyscoutsdechile.org/',
     legal_name: 'Grupo Guías y Scouts',
+    nombre_pj: 'CENTRO JUVENIL CULTURAL DE OUTDOOR NUA MANA',
+    rut_pj: '65.015.731-1',
     funder_name: 'República 97',
     funder_url: '',
     founding_date: '1909-05-22',
