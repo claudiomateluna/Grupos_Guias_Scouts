@@ -117,8 +117,8 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
   if (!isOpen || !data) return null
 
   return (
-    <div className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto font-quicksand">
-      <div className="font-quicksand bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-4xl p-4 md:p-8 shadow-2xl font-sans border-[1px] border-pclr2 dark:border-pdclr2 my-auto print:bg-pclr1 dark:bg-pdclr1 print:text-pclr4 dark:text-pdclr4 print:border-pclr2 print:p-0">
+    <div id="comprobante-print-area" className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto font-quicksand">
+      <div className="comprobante-card font-quicksand bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-4xl p-4 md:p-8 shadow-2xl font-sans border-[1px] border-pclr2 dark:border-pdclr2 my-auto print:bg-white print:text-black print:border-black print:p-0">
 
         {loading ? (
           <div className="py-20 text-center animate-pulse font-bold uppercase tracking-widest">Cargando Documento Institucional...</div>
@@ -294,16 +294,78 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
         </div>
       </div>
 
-      <style jsx>{`
+      <style jsx global>{`
         @media print {
-          .no-print { display: none !important; }
-          .fixed { position: absolute !important; top: 0; left: 0; width: 100%; height: auto; background: white !important; padding: 0 !important; }
-          .bg-pclr2 dark:bg-pdclr2\/80 { background: white !important; }
-          /* Forzar modo claro en impresión */
-          :global(.dark) .bg-pclr2 dark:bg-pdclr2 { background-color: white !important; color: black !important; }    
-          :global(.dark) .border-pclr1 { border-color: black !important; }
-          :global(.dark) .bg-pclr1 dark:bg-pdclr1\/10 { background-color: #f4f4f5 !important; }
-          :global(.dark) .bg-pclr1 dark:bg-pdclr1\/5 { background-color: #fafafa !important; }
+          /* 1. Ocultar todo el sitio web de fondo: SecondaryHeader, panel header, tabs, tablas, footer */
+          body * {
+            visibility: hidden !important;
+          }
+
+          /* 2. Revelar exclusivamente el comprobante y todos sus elementos internos */
+          #comprobante-print-area,
+          #comprobante-print-area * {
+            visibility: visible !important;
+          }
+
+          /* 3. Posicionar el comprobante en el origen de la hoja impresa */
+          #comprobante-print-area {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            min-height: auto !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            z-index: 999999 !important;
+            overflow: visible !important;
+          }
+
+          #comprobante-print-area .comprobante-card {
+            position: relative !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: white !important;
+            color: black !important;
+          }
+
+          /* 4. Ocultar botones de acción en papel/PDF */
+          .no-print,
+          .no-print * {
+            display: none !important;
+            visibility: hidden !important;
+          }
+
+          /* 5. Asegurar contraste legible y colores nítidos en impresión */
+          #comprobante-print-area p,
+          #comprobante-print-area span,
+          #comprobante-print-area td,
+          #comprobante-print-area th,
+          #comprobante-print-area h2,
+          #comprobante-print-area div {
+            color: black !important;
+          }
+
+          #comprobante-print-area table,
+          #comprobante-print-area tr,
+          #comprobante-print-area td,
+          #comprobante-print-area th {
+            border-color: #000 !important;
+          }
+
+          @page {
+            size: auto;
+            margin: 10mm;
+          }
         }
       `}</style>
     </div>

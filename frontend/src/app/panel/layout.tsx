@@ -29,7 +29,9 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
   if (loading) {
     return (
       <div className="min-h-screen bg-pclr1 dark:bg-pdclr1 font-body transition-colors">
+        <div className="no-print print:hidden">
         <SecondaryHeader />
+      </div>
         <main className="max-w-[1080px] mx-auto px-2 py-32">
           <div className="p-20 text-center font-body text-pclr7 dark:text-pdclr7 italic tracking-widest uppercase text-[0.8em]">
             Sincronizando Bitacora...
@@ -60,12 +62,14 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-pclr1 dark:bg-pdclr1 font-body transition-colors">
-      <SecondaryHeader />
+      <div className="no-print print:hidden">
+        <SecondaryHeader />
+      </div>
       <main className="max-w-[1080px] mx-auto px-2 py-32">
         <div className="bg-gradient-to-br from-pclr1 to-pclr2 dark:from-pdclr1 dark:to-pdclr2 rounded-[1rem] p-2 md:p-4 shadow-2xl border border-pclr13 dark:border-pdclr13 animate-in fade-in slide-in-from-bottom-8 duration-700">
           
           {/* Header */}
-          <header className="flex flex-col md:flex-row justify-between items-center gap-4 mb-4 border-b border-pclr13 dark:border-pdclr13 pb-4">
+          <header className="no-print print:hidden flex flex-col md:flex-row justify-between items-center gap-4 mb-4 border-b border-pclr13 dark:border-pdclr13 pb-4">
             <div className="text-center md:text-left">
               <div className="flex items-center gap-3 justify-center md:justify-start">
                 <h1 className="text-3xl md:text-4xl font-black font-display text-pclr4 dark:text-pdclr4 uppercase tracking-tighter leading-none font-bold">
@@ -100,7 +104,7 @@ function PanelLayoutContent({ children }: { children: React.ReactNode }) {
           </header>
 
           {/* Tab Bar */}
-          <div className="flex border-b border-pclr13 dark:border-pdclr13 mb-5 mt-2 overflow-x-auto scrollbar-hide text-[1em]">
+          <div className="no-print print:hidden flex border-b border-pclr13 dark:border-pdclr13 mb-5 mt-2 overflow-x-auto scrollbar-hide text-[1em]">
             {visibleTabs.map(tab => (
               <Link
                 key={tab.key}

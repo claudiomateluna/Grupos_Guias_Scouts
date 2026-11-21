@@ -473,3 +473,11 @@ img {
   background-color: color-mix(in srgb, var(--pdclr2, #26262b) 85%, transparent) !important;
 }
 
+/* Ocultar elementos no imprimibles en papel o exportación PDF */
+@media print {
+  .no-print,
+  .print\:hidden {
+    display: none !important;
+  }
+}
+
