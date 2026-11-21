@@ -33,10 +33,12 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
   const [loading, setLoading] = useState(false)
   const [entidadInfo, setEntidadInfo] = useState({
     nombre_pj: 'Asociación de Guías y Scouts de Chile',
+    nombre_grupo: 'NUA MANA',
     rut_pj: '70.022.230-6',
     direccion: 'República 97, Santiago',
     telefono: '+56 2 2630 7452',
-    nombre_estructura: 'NUA MANA'
+    nombre_estructura: 'NUA MANA',
+    logo_url: '/images/logos/LogoColor.svg'
   })
 
   useEffect(() => {
@@ -86,13 +88,20 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
         const cleanDireccion = String(rawDireccion).replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '').trim()
         const resolvedTelefono = brandingData.telefono || bMap.telefono || '+56 2 2630 7452'
         const resolvedEstructura = estructuraNombre || brandingData.nombre_corto || brandingData.nombre_grupo || bMap.nombre_corto || bMap.nombre_grupo || 'NUA MANA'
+        const resolvedNombreGrupo = estructuraNombre || brandingData.nombre_grupo || bMap.nombre_grupo || brandingData.nombre_corto || bMap.nombre_corto || 'NUA MANA'
+        let resolvedLogo = brandingData.logo_header || brandingData.logo_sidebar || bMap.logo_header || bMap.logo_sidebar || '/images/logos/LogoColor.svg'
+        if (resolvedLogo && !resolvedLogo.startsWith('/') && !resolvedLogo.startsWith('http')) {
+          resolvedLogo = '/' + resolvedLogo
+        }
 
         setEntidadInfo({
           nombre_pj: resolvedNombrePj,
+          nombre_grupo: resolvedNombreGrupo,
           rut_pj: resolvedRutPj,
           direccion: cleanDireccion,
           telefono: resolvedTelefono,
-          nombre_estructura: resolvedEstructura
+          nombre_estructura: resolvedEstructura,
+          logo_url: resolvedLogo
         })
       } catch (err) {
         console.error('Error cargando datos de entidad para el vale:', err)
@@ -128,7 +137,7 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             {/* CABECERA OFICIAL NUA MANA */}
             <div className="flex justify-between items-start border-b-[1.5px] border-pclr2 dark:border-pdclr2 pb-4 mb-4 print:border-pclr2">
               <div className="flex items-center gap-4">
-                <img src="/images/logos/LogoColor.svg" alt="Logo" className="w-16 h-16 object-contain" /> 
+                <img src={entidadInfo.logo_url} alt="Logo" className="w-16 h-16 object-contain" /> 
                 <div className="text-[0.8em] leading-tight font-bold uppercase dark:text-pdclr4 print:text-pclr4 dark:text-pdclr4">
                   <p>{entidadInfo.nombre_pj}</p>
                   <p>R.U.T.: {entidadInfo.rut_pj}</p>
@@ -260,6 +269,27 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             <div className="flex justify-between items-center border-b-2 border-pclr2 dark:border-pdclr2 pb-4 print:border-black print:pb-2">
               <h2 className="text-2xl font-bold uppercase print:text-xl">Registro de Movimiento</h2>
               <span className="text-xl font-bold print:text-lg">{data.tipo_documento === 'B' ? 'BOLETA' : 'FACTURA'} #{data.comprobante_numero || 'S/N'}</span>
+            </div>
+
+            {/* Identidad institucional de la entidad (Logo a la izquierda, Nombre + R.U.T., y Dirección) */}
+            <div className="flex items-center gap-3 border-b border-pclr2/60 dark:border-pdclr2/60 pb-3 print:border-black print:pb-2">
+              {entidadInfo.logo_url && (
+                <img
+                  src={entidadInfo.logo_url}
+                  alt="Logo Institucional"
+                  className="w-12 h-12 object-contain shrink-0 print:w-10 print:h-10 print:rounded-none"
+                />
+              )}
+              <div className="text-xs uppercase font-bold text-pclr4 dark:text-pdclr4 print:text-black leading-tight space-y-0.5">
+                <div className="flex flex-wrap items-center gap-x-2 text-[0.95em]">
+                  <span className="font-extrabold">{entidadInfo.nombre_grupo}</span>
+                  <span className="opacity-40 print:opacity-100">•</span>
+                  <span>R.U.T.: {entidadInfo.rut_pj}</span>
+                </div>
+                <div className="text-[0.85em] opacity-80 print:opacity-100 font-semibold">
+                  Dirección: {entidadInfo.direccion}
+                </div>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 print:gap-4 print:grid-cols-2">
               <div className="space-y-4 print:space-y-1">
