@@ -32,10 +32,10 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
   const [comprobante, setComprobante] = useState<any>(null)
   const [loading, setLoading] = useState(false)
   const [entidadInfo, setEntidadInfo] = useState({
-    nombre_pj: 'CENTRO JUVENIL CULTURAL DE OUTDOOR NUA MANA',
-    rut_pj: '65.015.731-1',
-    direccion: 'Bahía Catalina 11781',
-    telefono: '+56 9 6689 6001',
+    nombre_pj: 'Asociación de Guías y Scouts de Chile',
+    rut_pj: '70.022.230-6',
+    direccion: 'República 97, Santiago',
+    telefono: '+56 2 2630 7452',
     nombre_estructura: 'NUA MANA'
   })
 
@@ -80,11 +80,11 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
           if (row.categoria === 'contact') cMap[row.clave] = typeof row.valor === 'string' ? row.valor : JSON.stringify(row.valor).replace(/^"|"$/g, '')
         })
 
-        const resolvedNombrePj = brandingData.nombre_pj || bMap.nombre_pj || 'CENTRO JUVENIL CULTURAL DE OUTDOOR NUA MANA'
-        const resolvedRutPj = brandingData.rut_pj || bMap.rut_pj || '65.015.731-1'
-        const rawDireccion = contactData.direccion || cMap.direccion || 'Bahía Catalina 11781'
+        const resolvedNombrePj = brandingData.nombre_pj || bMap.nombre_pj || 'Asociación de Guías y Scouts de Chile'
+        const resolvedRutPj = brandingData.rut_pj || bMap.rut_pj || '70.022.230-6'
+        const rawDireccion = contactData.direccion || cMap.direccion || 'República 97, Santiago'
         const cleanDireccion = String(rawDireccion).replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '').trim()
-        const resolvedTelefono = brandingData.telefono || bMap.telefono || '+56 9 6689 6001'
+        const resolvedTelefono = brandingData.telefono || bMap.telefono || '+56 2 2630 7452'
         const resolvedEstructura = estructuraNombre || brandingData.nombre_corto || brandingData.nombre_grupo || bMap.nombre_corto || bMap.nombre_grupo || 'NUA MANA'
 
         setEntidadInfo({
@@ -198,24 +198,42 @@ export default function DashModTesoreriaVer({ isOpen, onClose, data }: DashModTe
             <div className="grid grid-cols-12 border-[1.5px] border-pclr2 dark:border-pdclr2 print:border-pclr2">
               <div className="col-span-4 p-2 border-r-[1.5px] border-pclr2 dark:border-pdclr2 border-b-[1.5px] print:border-pclr2">
                 <p className="text-[0.8em] font-bold uppercase mb-2">FORMA DE PAGO</p>
-                <div className="grid grid-cols-2 gap-1 text-[0.8em] font-bold">
-                  <div className="flex items-center gap-1">
-                    <div className={`w-3 h-3 border border-pclr2 dark:border-pdclr2 print:border-pclr2 ${comprobante.forma_pago === 'Transferencia' ? 'bg-pclr2 dark:bg-pdclr1 print:bg-pclr2 dark:bg-pdclr2' : ''}`}></div>
-                    <span>TRANSF.</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <div className={`w-3 h-3 border border-pclr2 dark:border-pdclr2 print:border-pclr2 ${comprobante.forma_pago === 'Depósito' ? 'bg-pclr2 dark:bg-pdclr1 print:bg-pclr2 dark:bg-pdclr2' : ''}`}></div>
-                    <span>DEPÓSITO</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <div className={`w-3 h-3 border border-pclr2 dark:border-pdclr2 print:border-pclr2 ${comprobante.forma_pago === 'Documento' ? 'bg-pclr2 dark:bg-pdclr1 print:bg-pclr2 dark:bg-pdclr2' : ''}`}></div>
-                    <span>DOC.</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <div className={`w-3 h-3 border border-pclr2 dark:border-pdclr2 print:border-pclr2 ${comprobante.forma_pago === 'Efectivo' ? 'bg-pclr2 dark:bg-pdclr1 print:bg-pclr2 dark:bg-pdclr2' : ''}`}></div>
-                    <span>EFECTIVO</span>
-                  </div>
-                </div>
+                {(() => {
+                  const fp = (comprobante.forma_pago || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim()
+                  const isTransf = fp.includes('transf')
+                  const isDeposito = fp.includes('deposito')
+                  const isDoc = fp.includes('doc')
+                  const isEfectivo = fp.includes('efectivo')
+
+                  return (
+                    <div className="grid grid-cols-2 gap-1.5 text-[0.8em] font-bold">
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-4 h-4 border border-pclr4 dark:border-pdclr4 print:border-black flex items-center justify-center font-black text-xs leading-none">
+                          {isTransf ? '✕' : ''}
+                        </div>
+                        <span>TRANSF.</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-4 h-4 border border-pclr4 dark:border-pdclr4 print:border-black flex items-center justify-center font-black text-xs leading-none">
+                          {isDeposito ? '✕' : ''}
+                        </div>
+                        <span>DEPÓSITO</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-4 h-4 border border-pclr4 dark:border-pdclr4 print:border-black flex items-center justify-center font-black text-xs leading-none">
+                          {isDoc ? '✕' : ''}
+                        </div>
+                        <span>DOC.</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <div className="w-4 h-4 border border-pclr4 dark:border-pdclr4 print:border-black flex items-center justify-center font-black text-xs leading-none">
+                          {isEfectivo ? '✕' : ''}
+                        </div>
+                        <span>EFECTIVO</span>
+                      </div>
+                    </div>
+                  )
+                })()}
                 {comprobante.numero_documento && <p className="text-[8px] mt-2 opacity-60">REF: {comprobante.numero_documento}</p>}
               </div>
               <div className="col-span-4 p-2 border-r-[1.5px] border-pclr2 dark:border-pdclr2 border-b-[1.5px] text-center print:border-pclr2">
