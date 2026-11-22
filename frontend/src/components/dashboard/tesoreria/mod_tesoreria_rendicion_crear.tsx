@@ -70,6 +70,7 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
         ...form,
         monto_a_rendir: 0,
         unidad_id: form.unidad_id || null,
+        grupo_id: perfil?.grupo_id || null,
         total_rendicion: Math.abs(montoNeto),
         saldo_final: montoNeto,
         estado: 'Aprobada'

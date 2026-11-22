@@ -36,11 +36,13 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
         let contactData: any = {}
         let estructuraNombre = ''
 
-        if (rendicion.grupo_id) {
+        const targetGrupoId = rendicion.grupo_id || perfil?.grupo_id
+
+        if (targetGrupoId) {
           const { data: grp } = await supabase
             .from('grupos')
             .select('nombre, direccion_local, configuracion')
-            .eq('id', rendicion.grupo_id)
+            .eq('id', targetGrupoId)
             .maybeSingle()
           
           if (grp) {
@@ -66,14 +68,14 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
           if (row.categoria === 'contact') cMap[row.clave] = typeof row.valor === 'string' ? row.valor : JSON.stringify(row.valor).replace(/^"|"$/g, '')
         })
 
+        const resolvedNombreGrupo = estructuraNombre || brandingData.nombre_grupo || brandingData.nombre_corto || bMap.nombre_grupo || bMap.nombre_corto || 'Grupo Guías y Scouts'
         const resolvedNombrePj = brandingData.nombre_pj || bMap.nombre_pj || 'Asociación de Guías y Scouts de Chile'
         const resolvedRutPj = brandingData.rut_pj || bMap.rut_pj || '70.022.230-6'
         const rawDireccion = contactData.direccion || cMap.direccion || 'República 97, Santiago'
         const cleanDireccion = String(rawDireccion).replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]+>/g, '').trim()
         const resolvedTelefono = brandingData.telefono || bMap.telefono || '+56 2 2630 7452'
-        const resolvedEstructura = estructuraNombre || brandingData.nombre_corto || brandingData.nombre_grupo || bMap.nombre_corto || bMap.nombre_grupo || 'NUA MANA'
-        const resolvedNombreGrupo = estructuraNombre || brandingData.nombre_grupo || bMap.nombre_grupo || brandingData.nombre_corto || bMap.nombre_corto || 'NUA MANA'
-        let resolvedLogo = brandingData.logo_header || brandingData.logo_sidebar || bMap.logo_header || bMap.logo_sidebar || '/images/logos/LogoColor.svg'
+        const resolvedEstructura = estructuraNombre || resolvedNombreGrupo
+        let resolvedLogo = brandingData.logo_header || brandingData.logo_sidebar || bMap.logo_header || bMap.logo_sidebar || '/agsch.svg'
         if (resolvedLogo && !resolvedLogo.startsWith('/') && !resolvedLogo.startsWith('http')) {
           resolvedLogo = '/' + resolvedLogo
         }
@@ -108,29 +110,40 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
   const totalIngresos = movimientos.reduce((acc, m) => acc + (m.monto_ingreso || 0), 0)
 
   return (
-    <div id="rendicion-print-area" className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto print:static print:block print:p-0 print:m-0 print:bg-white print:overflow-visible">
-      <div className="rendicion-card bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-5xl p-4 md:p-8 shadow-2xl font-sans border-[1px] border-pclr2 dark:border-pdclr2 my-auto print:m-0 print:my-0 print:p-0 print:border-none print:shadow-none print:bg-white print:text-black print:max-w-none">
+    <div id="rendicion-print-area" className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[130] flex items-center justify-center p-2 md:p-4 overflow-y-auto print:static print:block print:p-0 print:m-0 print:bg-white print:overflow-visible">
+      <div className="rendicion-card bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 w-full max-w-5xl p-4 md:p-8 shadow-2xl font-sans border-[1.5px] border-pclr13 dark:border-pdclr13 my-auto print:m-0 print:my-0 print:p-0 print:border-none print:shadow-none print:bg-white print:text-black print:max-w-none">
         
-        <div className="border-[1.5px] border-pclr2 dark:border-pdclr2 p-4 space-y-4 print:border-pclr2">
+        <div className="border-[1.5px] border-pclr13 dark:border-pdclr13 p-4 space-y-4 print:border-black">
           {/* 1. Encabezado Oficial Institucional */}
           <div className="flex justify-between items-start">
             <div className="flex items-center gap-4">
               <img src={entidadInfo.logo_url} alt="Logo" className="w-16 h-16 object-contain" />
               <div className="text-[0.8em] leading-tight font-bold uppercase">
-                <p className="text-[0.9em]">{entidadInfo.nombre_pj}</p>
+                <p className="text-[1.15em] font-black tracking-tight">{entidadInfo.nombre_grupo}</p>
+                {entidadInfo.nombre_pj && entidadInfo.nombre_pj !== entidadInfo.nombre_grupo && (
+                  <p className="text-[0.85em] text-pclr7 dark:text-pdclr7">{entidadInfo.nombre_pj}</p>
+                )}
                 <p>R.U.T.: {entidadInfo.rut_pj}</p>
                 <p>Dirección: {entidadInfo.direccion}</p>
                 <p>Teléfono: {entidadInfo.telefono}</p>
               </div>
             </div>
             <div className="text-right space-y-1">
-              <div className="text-[0.8em] font-bold uppercase opacity-60">
+              <div className="text-[0.8em] font-bold uppercase text-pclr7 dark:text-pdclr7">
                 DAF-FOR-03 | Rev 3 | 03-11-2021
               </div>
-              <h2 className="text-xl font-bold uppercase tracking-tighter border-b-2 border-pclr2 dark:border-pdclr2 print:border-pclr2 pb-1">Rendición de Cuentas</h2>
-              <div className="inline-block border-[2px] border-pclr2 dark:border-pdclr2 p-2 mt-2 print:border-pclr2 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">
-                <p className="text-[0.8em] font-bold uppercase text-center mb-1">MONTO NETO $</p>
-                <p className={`text-2xl font-bold ${rendicion.saldo_final < 0 ? 'text-red-600 dark:text-red-400 print:text-black' : ''}`}>
+              <h2 className="text-xl font-black uppercase tracking-tighter border-b-2 border-pclr13 dark:border-pdclr13 print:border-black pb-1">Rendición de Cuentas</h2>
+              <div className={`inline-block border-[2px] p-2 mt-2 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)] print:border-black ${
+                rendicion.saldo_final < 0 
+                  ? 'border-red-500 bg-red-50/50 dark:bg-red-950/20' 
+                  : 'border-green-600 bg-green-50/50 dark:bg-green-950/20'
+              }`}>
+                <p className="text-[0.8em] font-bold uppercase text-center mb-1 text-pclr7 dark:text-pdclr7">MONTO NETO $</p>
+                <p className={`text-2xl font-black ${
+                  rendicion.saldo_final < 0 
+                    ? 'text-red-600 dark:text-red-400 print:text-black' 
+                    : 'text-green-600 dark:text-green-400 print:text-black'
+                }`}>
                   {rendicion.saldo_final < 0 ? '-' : ''}${Math.abs(rendicion.saldo_final).toLocaleString('es-CL')}
                 </p>
               </div>
@@ -139,44 +152,44 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
 
           {/* 2. Datos del Responsable - Bloque DAF */}
           <div className="grid grid-cols-12 gap-2 text-[0.8em] uppercase font-bold">
-            <div className="col-span-8 flex gap-2 border-b border-pclr2 dark:border-pdclr2 pb-1 print:border-pclr2">
-              <span className="opacity-40 shrink-0">NOMBRE:</span>
+            <div className="col-span-8 flex gap-2 border-b border-pclr13 dark:border-pdclr13 pb-1 print:border-black">
+              <span className="text-pclr7 dark:text-pdclr7 font-black shrink-0">NOMBRE:</span>
               <span className="truncate">{rendicion.nombre_responsable}</span>
             </div>
-            <div className="col-span-4 flex gap-2 border-b border-pclr2 dark:border-pdclr2 pb-1 print:border-pclr2">
-              <span className="opacity-40 shrink-0">FECHA:</span>
+            <div className="col-span-4 flex gap-2 border-b border-pclr13 dark:border-pdclr13 pb-1 print:border-black">
+              <span className="text-pclr7 dark:text-pdclr7 font-black shrink-0">FECHA:</span>
               <span>{new Date(rendicion.fecha).toLocaleDateString('es-CL')}</span>
             </div>
-            <div className="col-span-8 flex gap-2 border-b border-pclr2 dark:border-pdclr2 pb-1 print:border-pclr2">
-              <span className="opacity-40 shrink-0">ESTRUCTURA:</span>
-              <span>{rendicion.unidades?.nombre || 'GRUPO NUA MANA'}</span>
+            <div className="col-span-8 flex gap-2 border-b border-pclr13 dark:border-pdclr13 pb-1 print:border-black">
+              <span className="text-pclr7 dark:text-pdclr7 font-black shrink-0">ESTRUCTURA:</span>
+              <span>{rendicion.unidades?.nombre || entidadInfo.nombre_grupo || 'GRUPO'}</span>
             </div>
-            <div className="col-span-4 flex gap-2 border-b border-pclr2 dark:border-pdclr2 pb-1 print:border-pclr2">
-              <span className="opacity-40 shrink-0">CARGO:</span>
+            <div className="col-span-4 flex gap-2 border-b border-pclr13 dark:border-pdclr13 pb-1 print:border-black">
+              <span className="text-pclr7 dark:text-pdclr7 font-black shrink-0">CARGO:</span>
               <span>{rendicion.cargo_responsable}</span>
             </div>
-            <div className="col-span-12 flex gap-2 border-b border-pclr2 dark:border-pdclr2 pb-1 print:border-pclr2">
-              <span className="opacity-40 shrink-0">MOTIVO:</span>
+            <div className="col-span-12 flex gap-2 border-b border-pclr13 dark:border-pdclr13 pb-1 print:border-black">
+              <span className="text-pclr7 dark:text-pdclr7 font-black shrink-0">MOTIVO:</span>
               <span className="italic">{rendicion.motivo}</span>
             </div>
           </div>
 
           {/* 3. Tabla de Detalles Técnica (DAF Standard) */}
-          <table className="w-full border-collapse border-[1.5px] border-pclr2 dark:border-pdclr2 text-[0.8em] print:border-pclr2">
+          <table className="w-full border-collapse border-[1.5px] border-pclr13 dark:border-pdclr13 text-[0.8em] print:border-black">
             <thead>
-              <tr className="bg-pclr3 dark:bg-pdclr3 uppercase font-bold print:bg-pclr3 dark:bg-pdclr3">
-                <th rowSpan={2} className="border border-pclr2 dark:border-pdclr2 p-1 w-8 print:border-pclr2">Nº</th>
-                <th colSpan={3} className="border border-pclr2 dark:border-pdclr2 p-1 text-center print:border-pclr2">FECHA</th>
-                <th rowSpan={2} className="border border-pclr2 dark:border-pdclr2 p-1 w-12 text-center print:border-pclr2">TIPO</th>
-                <th rowSpan={2} className="border border-pclr2 dark:border-pdclr2 p-1 w-20 print:border-pclr2">Nº DCTO</th>
-                <th rowSpan={2} className="border border-pclr2 dark:border-pdclr2 p-1 w-16 print:border-pclr2">ITEM</th>
-                <th rowSpan={2} className="border border-pclr2 dark:border-pdclr2 p-1 print:border-pclr2">MOTIVO / CONCEPTO</th>
-                <th rowSpan={2} className="border border-pclr2 dark:border-pdclr2 p-1 w-24 text-right print:border-pclr2">VALOR</th>
+              <tr className="bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 uppercase font-black print:bg-gray-100 print:text-black">
+                <th rowSpan={2} className="border border-pclr13 dark:border-pdclr13 p-1 w-8 print:border-black">Nº</th>
+                <th colSpan={3} className="border border-pclr13 dark:border-pdclr13 p-1 text-center print:border-black">FECHA</th>
+                <th rowSpan={2} className="border border-pclr13 dark:border-pdclr13 p-1 w-12 text-center print:border-black">TIPO</th>
+                <th rowSpan={2} className="border border-pclr13 dark:border-pdclr13 p-1 w-20 print:border-black">Nº DCTO</th>
+                <th rowSpan={2} className="border border-pclr13 dark:border-pdclr13 p-1 w-16 print:border-black">ITEM</th>
+                <th rowSpan={2} className="border border-pclr13 dark:border-pdclr13 p-1 print:border-black">MOTIVO / CONCEPTO</th>
+                <th rowSpan={2} className="border border-pclr13 dark:border-pdclr13 p-1 w-24 text-right print:border-black">VALOR</th>
               </tr>
-              <tr className="bg-pclr3 dark:bg-pdclr3 uppercase font-bold print:bg-pclr3 dark:bg-pdclr3">
-                <th className="border border-pclr2 dark:border-pdclr2 p-1 w-8 print:border-pclr2">D</th>
-                <th className="border border-pclr2 dark:border-pdclr2 p-1 w-8 print:border-pclr2">M</th>
-                <th className="border border-pclr2 dark:border-pdclr2 p-1 w-10 print:border-pclr2">A</th>
+              <tr className="bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 uppercase font-black print:bg-gray-100 print:text-black">
+                <th className="border border-pclr13 dark:border-pdclr13 p-1 w-8 print:border-black">D</th>
+                <th className="border border-pclr13 dark:border-pdclr13 p-1 w-8 print:border-black">M</th>
+                <th className="border border-pclr13 dark:border-pdclr13 p-1 w-10 print:border-black">A</th>
               </tr>
             </thead>
             <tbody>
@@ -187,16 +200,18 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
                   {movimientos.map((m, idx) => {
                     const isIngreso = (m.monto_ingreso || 0) > 0
                     return (
-                      <tr key={idx} className="uppercase font-bold h-6">
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 text-center print:border-pclr2">{idx + 1}</td>
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 text-center print:border-pclr2">{m.dia}</td>
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 text-center print:border-pclr2">{m.mes}</td>
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 text-center print:border-pclr2">{m.anio}</td>
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 text-center print:border-pclr2">{m.tipo_documento}</td>
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 print:border-pclr2">{m.comprobante_numero || '-'}</td>
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 text-center print:border-pclr2">{m.tesoreria_items?.codigo}</td>
-                        <td className="border border-pclr2 dark:border-pdclr2 p-1 truncate max-w-[250px] print:border-pclr2">{m.descripcion}</td>
-                        <td className={`border border-pclr2 dark:border-pdclr2 p-1 text-right print:border-pclr2 ${isIngreso ? 'text-green-600 dark:text-green-400 print:text-black font-extrabold' : ''}`}>
+                      <tr key={idx} className="uppercase font-bold h-6 hover:bg-pclr3/40 dark:hover:bg-pdclr3/40">
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 text-center print:border-black">{idx + 1}</td>
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 text-center print:border-black">{m.dia}</td>
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 text-center print:border-black">{m.mes}</td>
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 text-center print:border-black">{m.anio}</td>
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 text-center print:border-black">{m.tipo_documento}</td>
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 print:border-black">{m.comprobante_numero || '-'}</td>
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 text-center print:border-black">{m.tesoreria_items?.codigo}</td>
+                        <td className="border border-pclr13 dark:border-pdclr13 p-1 truncate max-w-[250px] print:border-black">{m.descripcion}</td>
+                        <td className={`border border-pclr13 dark:border-pdclr13 p-1 text-right print:border-black ${
+                          isIngreso ? 'text-green-600 dark:text-green-400 font-extrabold print:text-black' : 'font-bold'
+                        }`}>
                           {isIngreso ? `+ $${m.monto_ingreso.toLocaleString('es-CL')}` : `- $${(m.monto_egreso || 0).toLocaleString('es-CL')}`}
                         </td>
                       </tr>
@@ -204,7 +219,7 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
                   })}
                   {/* Filas de relleno para completar el folio */}
                   {Array.from({length: Math.max(0, 12 - movimientos.length)}).map((_, i) => (
-                    <tr key={`fill-${i}`} className="h-6"><td colSpan={9} className="border border-pclr2 dark:border-pdclr2 print:border-pclr2"></td></tr>
+                    <tr key={`fill-${i}`} className="h-6"><td colSpan={9} className="border border-pclr13 dark:border-pdclr13 print:border-black"></td></tr>
                   ))}
                 </>
               )}
@@ -213,30 +228,34 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
 
           {/* 4. Pie de Reporte y Resumen Financiero */}
           <div className="grid grid-cols-12 gap-4">
-            <div className="col-span-7 border-[1.5px] border-pclr2 dark:border-pdclr2 p-2 print:border-pclr2">
-              <p className="text-[0.8em] font-bold uppercase mb-2">DATOS PARA REEMBOLSO (EN CASO DE SALDO A FAVOR):</p>
+            <div className="col-span-7 border-[1.5px] border-pclr13 dark:border-pdclr13 p-2 print:border-black">
+              <p className="text-[0.8em] font-black uppercase mb-2 text-pclr7 dark:text-pdclr7">DATOS PARA REEMBOLSO (EN CASO DE SALDO A FAVOR):</p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[0.8em] font-bold uppercase">
-                <div className="border-b border-pclr2 dark:border-pdclr2 print:border-pclr2">NOMBRE: {rendicion.banco_nombre_titular || '-'}</div>
-                <div className="border-b border-pclr2 dark:border-pdclr2 print:border-pclr2">RUT: {rendicion.banco_rut || '-'}</div>
-                <div className="border-b border-pclr2 dark:border-pdclr2 print:border-pclr2">BANCO: {rendicion.banco_nombre_banco || '-'}</div>
-                <div className="border-b border-pclr2 dark:border-pdclr2 print:border-pclr2">TIPO CTA: {rendicion.banco_tipo_cuenta || '-'}</div>
-                <div className="col-span-2 border-b border-pclr2 dark:border-pdclr2 print:border-pclr2">EMAIL: {rendicion.banco_email || '-'}</div>
+                <div className="border-b border-pclr13 dark:border-pdclr13 print:border-black">NOMBRE: {rendicion.banco_nombre_titular || '-'}</div>
+                <div className="border-b border-pclr13 dark:border-pdclr13 print:border-black">RUT: {rendicion.banco_rut || '-'}</div>
+                <div className="border-b border-pclr13 dark:border-pdclr13 print:border-black">BANCO: {rendicion.banco_nombre_banco || '-'}</div>
+                <div className="border-b border-pclr13 dark:border-pdclr13 print:border-black">TIPO CTA: {rendicion.banco_tipo_cuenta || '-'}</div>
+                <div className="col-span-2 border-b border-pclr13 dark:border-pdclr13 print:border-black">EMAIL: {rendicion.banco_email || '-'}</div>
               </div>
             </div>
-            <div className="col-span-5 border-[1.5px] border-pclr2 dark:border-pdclr2 overflow-hidden print:border-pclr2 font-bold text-[0.8em]">
-              <div className="flex justify-between p-1.5 border-b border-pclr2 dark:border-pdclr2 print:border-pclr2">
-                <span>TOTAL EGRESOS (-) $</span>
-                <span>${totalEgresos.toLocaleString('es-CL')}</span>
+            <div className="col-span-5 border-[1.5px] border-pclr13 dark:border-pdclr13 overflow-hidden print:border-black font-bold text-[0.85em]">
+              <div className="flex justify-between p-2 border-b border-pclr13 dark:border-pdclr13 print:border-black">
+                <span className="opacity-80">TOTAL EGRESOS (-) $</span>
+                <span className="text-red-600 dark:text-red-400 print:text-black font-black">${totalEgresos.toLocaleString('es-CL')}</span>
               </div>
               {totalIngresos > 0 && (
-                <div className="flex justify-between p-1.5 border-b border-pclr2 dark:border-pdclr2 print:border-pclr2 text-green-600 dark:text-green-400 print:text-black">
+                <div className="flex justify-between p-2 border-b border-pclr13 dark:border-pdclr13 print:border-black text-green-600 dark:text-green-400 print:text-black">
                   <span>TOTAL INGRESOS (+) $</span>
-                  <span>+${totalIngresos.toLocaleString('es-CL')}</span>
+                  <span className="font-black">+${totalIngresos.toLocaleString('es-CL')}</span>
                 </div>
               )}
-              <div className={`flex justify-between p-1.5 ${rendicion.saldo_final >= 0 ? 'bg-pclr3 dark:bg-pdclr3' : 'bg-pclr10 dark:bg-pdclr10'} print:bg-pclr3 dark:bg-pdclr3 font-black`}>
-                <span>MONTO NETO $ {rendicion.saldo_final >= 0 ? '(A DEVOLVER)' : '(A REEMBOLSAR)'}</span>
-                <span>{rendicion.saldo_final < 0 ? '-' : ''}${Math.abs(rendicion.saldo_final).toLocaleString('es-CL')}</span>
+              <div className={`flex justify-between p-2.5 font-black ${
+                rendicion.saldo_final >= 0 
+                  ? 'bg-green-100 text-green-900 dark:bg-green-950/60 dark:text-green-300' 
+                  : 'bg-red-100 text-red-900 dark:bg-red-950/60 dark:text-red-300'
+              } print:bg-gray-100 print:text-black`}>
+                <span className="uppercase">MONTO NETO {rendicion.saldo_final >= 0 ? '(A DEVOLVER)' : '(A REEMBOLSAR)'}</span>
+                <span className="text-[1.1em]">{rendicion.saldo_final < 0 ? '-' : ''}${Math.abs(rendicion.saldo_final).toLocaleString('es-CL')}</span>
               </div>
             </div>
           </div>
@@ -244,22 +263,22 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
           {/* 5. Bloque de Firmas Institucionales */}
           <div className="grid grid-cols-3 gap-8 pt-12 pb-4">
             <div className="text-center space-y-1">
-              <div className="border-t border-pclr2 dark:border-pdclr2 print:border-pclr2 pt-1">
-                <p className="text-[0.8em] font-bold uppercase">RENDIDO POR</p>
-                <p className="text-[0.8em] font-bold uppercase">{rendicion.nombre_responsable}</p>
-                <p className="text-[7px] opacity-60">RUT: {perfil?.rut || '-'}</p>
+              <div className="border-t border-pclr13 dark:border-pdclr13 print:border-black pt-1">
+                <p className="text-[0.8em] font-black uppercase">RENDIDO POR</p>
+                <p className="text-[0.85em] font-bold uppercase">{rendicion.nombre_responsable}</p>
+                <p className="text-[0.8em] text-pclr7 dark:text-pdclr7 font-bold">RUT: {perfil?.rut || '-'}</p>
               </div>
             </div>
             <div className="text-center space-y-1">
-              <div className="border-t border-pclr2 dark:border-pdclr2 print:border-pclr2 pt-1">
-                <p className="text-[0.8em] font-bold uppercase">VISTO BUENO</p>
-                <p className="text-[0.8em] font-bold uppercase">TESORERÍA GRUPO</p>
+              <div className="border-t border-pclr13 dark:border-pdclr13 print:border-black pt-1">
+                <p className="text-[0.8em] font-black uppercase">VISTO BUENO</p>
+                <p className="text-[0.85em] font-bold uppercase">TESORERÍA GRUPO</p>
               </div>
             </div>
             <div className="text-center space-y-1">
-              <div className="border-t border-pclr2 dark:border-pdclr2 print:border-pclr2 pt-1">
-                <p className="text-[0.8em] font-bold uppercase">APROBADO POR</p>
-                <p className="text-[0.8em] font-bold uppercase">CONSEJO DE GRUPO</p>
+              <div className="border-t border-pclr13 dark:border-pdclr13 print:border-black pt-1">
+                <p className="text-[0.8em] font-black uppercase">APROBADO POR</p>
+                <p className="text-[0.85em] font-bold uppercase">CONSEJO DE GRUPO</p>
               </div>
             </div>
           </div>
@@ -268,7 +287,7 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
         {/* Acciones de Sistema */}
         <div className="mt-8 flex justify-center gap-4 no-print">
           <button onClick={() => window.print()} className="px-10 py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-bold uppercase rounded-xl shadow-lg hover:brightness-110 transition-all text-xs tracking-widest">🖨️ Imprimir Rendición</button>
-          <button onClick={onClose} className="px-10 py-3 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-bold uppercase rounded-xl hover:brightness-110 transition-all text-xs tracking-widest">Cerrar</button>
+          <button onClick={onClose} className="px-10 py-3 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-bold uppercase rounded-xl hover:brightness-110 border border-pclr13 dark:border-pdclr13 transition-all text-xs tracking-widest">Cerrar</button>
         </div>
       </div>
 
