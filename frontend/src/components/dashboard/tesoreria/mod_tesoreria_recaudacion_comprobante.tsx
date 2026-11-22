@@ -78,7 +78,7 @@ export default function DashModRecaudacionComprobante({
   const sortedUsers = useMemo(() => {
     if (!perfil || users.length === 0) return []
 
-    // Filtrar/mapear y separar por grupos
+    // Filtrar/mapear y separar por grupos prioritarios
     const pupilos = users.filter(u => u.apoderado_id === perfil.id)
     const selfUser = users.filter(u => u.id === perfil.id)
     
@@ -87,19 +87,28 @@ export default function DashModRecaudacionComprobante({
       .sort((a, b) => `${a.nombres} ${a.apellidos}`.localeCompare(`${b.nombres} ${b.apellidos}`))
 
     const leaders = users
-      .filter(u => u.id !== perfil.id && isDirigenteOrGuiadora(u))
+      .filter(u => u.id !== perfil.id && u.apoderado_id !== perfil.id && !isNNJ(u) && isDirigenteOrGuiadora(u))
       .sort((a, b) => `${a.nombres} ${a.apellidos}`.localeCompare(`${b.nombres} ${b.apellidos}`))
 
     const parents = users
-      .filter(u => u.id !== perfil.id && !isNNJ(u) && !isDirigenteOrGuiadora(u) && !isAdmin(u) && canSeeTreasury(u))
+      .filter(u => u.id !== perfil.id && u.apoderado_id !== perfil.id && !isNNJ(u) && !isDirigenteOrGuiadora(u) && !isAdmin(u) && canSeeTreasury(u))
       .sort((a, b) => `${a.nombres} ${a.apellidos}`.localeCompare(`${b.nombres} ${b.apellidos}`))
 
     const others = users
-      .filter(u => u.id !== perfil.id && u.apoderado_id !== perfil.id && u.rol_id >= Rol.Restringido)
+      .filter(u => u.id !== perfil.id && u.apoderado_id !== perfil.id && !isNNJ(u) && !isDirigenteOrGuiadora(u) && !isAdmin(u) && !canSeeTreasury(u))
       .sort((a, b) => `${a.nombres} ${a.apellidos}`.localeCompare(`${b.nombres} ${b.apellidos}`))
 
-    // Consolidar lista ordenada
-    return [...pupilos, ...selfUser, ...otherNNJ, ...leaders, ...parents, ...others]
+    // Consolidar lista ordenada garantizando unicidad estricta por ID
+    const seen = new Set<string>()
+    const uniqueList: UserListItem[] = []
+    for (const u of [...pupilos, ...selfUser, ...otherNNJ, ...leaders, ...parents, ...others]) {
+      if (!seen.has(u.id)) {
+        seen.add(u.id)
+        uniqueList.push(u)
+      }
+    }
+
+    return uniqueList
   }, [users, perfil])
 
   // 3. Filtrar según la búsqueda
