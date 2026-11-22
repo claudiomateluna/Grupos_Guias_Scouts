@@ -47,29 +47,14 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
   // Movimientos seleccionados
   const selectedItems = availableMovs.filter(m => selectedMovs.includes(m.id))
 
-  // Total egresos (gastos que restan al monto a rendir)
+  // Total egresos (gastos)
   const totalEgresos = selectedItems.reduce((acc, m) => acc + (m.monto_egreso || 0), 0)
 
-  // Total ingresos (reintegros / devoluciones que suman a favor)
+  // Total ingresos (reintegros / pagos asociados)
   const totalIngresos = selectedItems.reduce((acc, m) => acc + (m.monto_ingreso || 0), 0)
 
-  // TOTAL RENDICIÓN NETO: Gastos reales ejecutados (Egresos menos Ingresos)
-  const totalRendicion = totalEgresos - totalIngresos
-
-  const montoARendirNum = parseInt(form.monto_a_rendir) || 0
-  const saldoFinal = montoARendirNum - totalRendicion
-
-  const handleCalcularBalance = async () => {
-    const anioActual = new Date(form.fecha).getFullYear()
-    let query = supabase.from('tesoreria_movimientos').select('monto_ingreso, monto_egreso').eq('anio', anioActual)
-    
-    if (form.unidad_id) query = query.eq('unidad_id', parseInt(form.unidad_id))
-    else query = query.is('unidad_id', null)
-
-    const { data } = await query
-    const balance = (data || []).reduce((acc, m) => acc + (m.monto_ingreso || 0) - (m.monto_egreso || 0), 0)
-    setForm({...form, monto_a_rendir: Math.max(0, balance).toString()})
-  }
+  // MONTO NETO: Ingresos menos Egresos (positivo: a devolver al grupo; negativo: a reembolsar al responsable)
+  const montoNeto = totalIngresos - totalEgresos
 
   const toggleMov = (id: string) => {
     setSelectedMovs(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id])
@@ -83,10 +68,10 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
     try {
       const { data: rend, error: rendErr } = await supabase.from('tesoreria_rendiciones').insert({
         ...form,
-        monto_a_rendir: montoARendirNum,
+        monto_a_rendir: 0,
         unidad_id: form.unidad_id || null,
-        total_rendicion: totalRendicion,
-        saldo_final: saldoFinal,
+        total_rendicion: Math.abs(montoNeto),
+        saldo_final: montoNeto,
         estado: 'Aprobada'
       }).select().single()
 
@@ -173,44 +158,24 @@ export default function DashModRendicionCrear({ isOpen, onClose, onSuccess, perf
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <div className="p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border flex flex-col justify-between">
-              <div>
-                <label className="text-[0.8em] font-black uppercase opacity-80 block mb-1">MONTO A RENDIR $</label>
-                <div className="flex items-center gap-2">
-                  <span className="text-xl font-black opacity-60">$</span>
-                  <input 
-                    type="text" inputMode="numeric" pattern="[0-9]*" placeholder="0"
-                    value={form.monto_a_rendir} onChange={e => setForm({...form, monto_a_rendir: e.target.value.replace(/\D/g, '')})} 
-                    className="w-full text-2xl font-black bg-transparent outline-none text-pclr4 dark:text-pdclr4" 
-                  />
-                </div>
-              </div>
-              <div className="text-right pt-2">
-                <button type="button" onClick={handleCalcularBalance} className="text-[0.75em] font-black uppercase text-pclr6 underline hover:opacity-80 transition-opacity">
-                  Calcular Balance Año
-                </button>
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="space-y-1 p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border">
               <label className="text-[0.8em] font-black uppercase opacity-60">TOTAL EGRESOS (-)</label>
               <p className="text-xl font-black text-red-600 dark:text-red-400">${totalEgresos.toLocaleString('es-CL')}</p>
-              {totalIngresos > 0 && (
-                <p className="text-xs font-bold text-green-600 dark:text-green-400">Ingresos: +${totalIngresos.toLocaleString('es-CL')}</p>
-              )}
             </div>
 
             <div className="space-y-1 p-3 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border">
-              <label className="text-[0.8em] font-black uppercase opacity-80">TOTAL RENDICIÓN (NETO) $</label>
-              <p className="text-2xl font-black text-pclr4 dark:text-pdclr4">${totalRendicion.toLocaleString('es-CL')}</p>
+              <label className="text-[0.8em] font-black uppercase opacity-60">TOTAL INGRESOS (+)</label>
+              <p className="text-xl font-black text-green-600 dark:text-green-400">+{totalIngresos.toLocaleString('es-CL')}</p>
             </div>
 
-            <div className={`space-y-1 p-3 rounded-[1rem] border shadow-xl transition-colors ${saldoFinal >= 0 ? 'bg-pclr6 text-pclr12' : 'bg-red-600 text-white'}`}>
+            <div className={`space-y-1 p-3 rounded-[1rem] border shadow-xl transition-colors ${montoNeto >= 0 ? 'bg-pclr6 text-pclr12' : 'bg-red-600 text-white'}`}>
               <label className="text-[0.8em] font-black uppercase opacity-90">
-                SALDO {saldoFinal >= 0 ? '(A DEVOLVER)' : '(A REEMBOLSAR)'}
+                MONTO NETO {montoNeto >= 0 ? '(A DEVOLVER)' : '(A REEMBOLSAR)'}
               </label>
-              <p className="text-2xl font-black">${Math.abs(saldoFinal).toLocaleString('es-CL')}</p>
+              <p className="text-2xl font-black">
+                {montoNeto < 0 ? '-' : ''}${Math.abs(montoNeto).toLocaleString('es-CL')}
+              </p>
             </div>
           </div>
 

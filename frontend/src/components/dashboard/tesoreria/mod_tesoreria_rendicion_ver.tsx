@@ -129,8 +129,10 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
               </div>
               <h2 className="text-xl font-bold uppercase tracking-tighter border-b-2 border-pclr2 dark:border-pdclr2 print:border-pclr2 pb-1">Rendición de Cuentas</h2>
               <div className="inline-block border-[2px] border-pclr2 dark:border-pdclr2 p-2 mt-2 print:border-pclr2 shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">
-                <p className="text-[0.8em] font-bold uppercase text-center mb-1">MONTO A RENDIR $</p>
-                <p className="text-2xl font-bold">${rendicion.monto_a_rendir.toLocaleString('es-CL')}</p>
+                <p className="text-[0.8em] font-bold uppercase text-center mb-1">MONTO NETO $</p>
+                <p className={`text-2xl font-bold ${rendicion.saldo_final < 0 ? 'text-red-600 dark:text-red-400 print:text-black' : ''}`}>
+                  {rendicion.saldo_final < 0 ? '-' : ''}${Math.abs(rendicion.saldo_final).toLocaleString('es-CL')}
+                </p>
               </div>
             </div>
           </div>
@@ -232,17 +234,9 @@ export default function DashModRendicionVer({ isOpen, onClose, rendicion, perfil
                   <span>+${totalIngresos.toLocaleString('es-CL')}</span>
                 </div>
               )}
-              <div className="flex justify-between p-1.5 border-b border-pclr2 dark:border-pdclr2 print:border-pclr2 font-black">
-                <span>TOTAL RENDICIÓN (NETO) $</span>
-                <span>${rendicion.total_rendicion.toLocaleString('es-CL')}</span>
-              </div>
-              <div className="flex justify-between p-1.5 border-b border-pclr2 dark:border-pdclr2 print:border-pclr2">
-                <span>MONTO A RENDIR $</span>
-                <span>${rendicion.monto_a_rendir.toLocaleString('es-CL')}</span>
-              </div>
-              <div className={`flex justify-between p-1.5 ${rendicion.saldo_final >= 0 ? 'bg-pclr3 dark:bg-pdclr3' : 'bg-pclr10 dark:bg-pdclr10'} print:bg-pclr3 dark:bg-pdclr3`}>
-                <span>SALDO $ {rendicion.saldo_final >= 0 ? '(A DEVOLVER)' : '(A REEMBOLSAR)'}</span>
-                <span>${Math.abs(rendicion.saldo_final).toLocaleString('es-CL')}</span>
+              <div className={`flex justify-between p-1.5 ${rendicion.saldo_final >= 0 ? 'bg-pclr3 dark:bg-pdclr3' : 'bg-pclr10 dark:bg-pdclr10'} print:bg-pclr3 dark:bg-pdclr3 font-black`}>
+                <span>MONTO NETO $ {rendicion.saldo_final >= 0 ? '(A DEVOLVER)' : '(A REEMBOLSAR)'}</span>
+                <span>{rendicion.saldo_final < 0 ? '-' : ''}${Math.abs(rendicion.saldo_final).toLocaleString('es-CL')}</span>
               </div>
             </div>
           </div>

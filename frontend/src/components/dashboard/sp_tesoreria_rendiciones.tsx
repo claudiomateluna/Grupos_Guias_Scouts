@@ -56,24 +56,16 @@ export default function DashRendiciones({ rendiciones, isAdmin, onNueva, onVer, 
                       <span className="font-black text-sm">+${totalIngresos.toLocaleString('es-CL')}</span>
                     </div>
                   )}
-                  <div className="flex justify-between items-center border-t border-dashed border-pclr13 dark:border-pdclr13 pt-1 font-bold text-pclr4 dark:text-pdclr4">
-                    <span className="opacity-70 uppercase">Gasto Neto</span>
-                    <span className="font-black text-base">${r.total_rendicion.toLocaleString('es-CL')}</span>
-                  </div>
-                  <div className="flex justify-between items-center font-bold text-pclr4 dark:text-pdclr4 opacity-80">
-                    <span className="uppercase">Monto a Rendir</span>
-                    <span className="font-black">${(r.monto_a_rendir || 0).toLocaleString('es-CL')}</span>
-                  </div>
                   <div className={`flex justify-between items-center p-2.5 rounded-xl mt-2 font-bold ${
                     r.saldo_final >= 0 
                       ? 'bg-pclr6/15 text-pclr6 border border-pclr6/30' 
                       : 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
                   }`}>
                     <span className="uppercase text-[0.85em] font-black">
-                      Saldo {r.saldo_final >= 0 ? '(A Devolver)' : '(Reembolso)'}
+                      Monto Neto {r.saldo_final >= 0 ? '(A Devolver)' : '(Reembolso)'}
                     </span>
                     <span className="text-lg font-black">
-                      ${Math.abs(r.saldo_final).toLocaleString('es-CL')}
+                      {r.saldo_final < 0 ? '-' : ''}${Math.abs(r.saldo_final).toLocaleString('es-CL')}
                     </span>
                   </div>
                 </div>
