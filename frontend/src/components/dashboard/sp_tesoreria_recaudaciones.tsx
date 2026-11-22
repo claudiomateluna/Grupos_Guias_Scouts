@@ -446,16 +446,18 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                 <div className="space-y-3">
                   <div className="flex justify-between items-start">
                     <span className={`text-[0.85em] px-2.5 py-0.5 rounded-full font-black uppercase ${
-                      isAbierta ? 'bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12 dark:bg-pdclr6 dark:text-pdclr6' : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 dark:bg-pdclr3 dark:text-pdclr4'
+                      isAbierta
+                        ? 'bg-green-100 text-green-950 border border-green-300 dark:bg-green-950/60 dark:text-green-200 dark:border-green-700/60'
+                        : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13'
                     }`}>
                       {isAbierta ? 'Abierta' : 'Completada'}
                     </span>
-                    <span className="text-[0.85em] bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 px-2.5 py-0.5 rounded-full font-black uppercase">
+                    <span className="text-[0.85em] bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 px-2.5 py-0.5 rounded-full font-black uppercase shadow-xs">
                       {r.unidad}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-black font-display uppercase tracking-tight text-pclr7 dark:text-pdclr7">
+                  <h3 className="text-lg font-black font-display uppercase tracking-tight text-pclr4 dark:text-pdclr4">
                     {r.nombre}
                   </h3>
 
@@ -501,12 +503,12 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                   {/* Totales */}
                   <div className="pt-3 border-t border-dashed dark:border-pdclr13 grid grid-cols-2 gap-2 text-center">
                     <div className="bg-pclr3 dark:bg-pdclr3 p-2 rounded-xl">
-                      <p className="text-[0.8em] font-bold uppercase opacity-50">Recaudado</p>
-                      <p className="font-black text-pclr6 text-[1.1em]">${r.totalRecaudado.toLocaleString('es-CL')}</p>
+                      <p className="text-[0.8em] font-bold uppercase opacity-60">Recaudado</p>
+                      <p className="font-black text-green-700 dark:text-green-400 text-[1.1em]">${r.totalRecaudado.toLocaleString('es-CL')}</p>
                     </div>
                     <div className="bg-pclr3 dark:bg-pdclr3 p-2 rounded-xl">
-                      <p className="text-[0.8em] font-bold uppercase opacity-50">Descuentos</p>
-                      <p className="font-black text-pclr5 text-[1.1em]">${r.totalDescuentos.toLocaleString('es-CL')}</p>
+                      <p className="text-[0.8em] font-bold uppercase opacity-60">Descuentos</p>
+                      <p className="font-black text-blue-700 dark:text-blue-400 text-[1.1em]">${r.totalDescuentos.toLocaleString('es-CL')}</p>
                     </div>
                   </div>
 
@@ -549,8 +551,8 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
 
                   {/* Contador de pendientes para admins */}
                   {canAction && isAbierta && r.comprobantesPendientesCount > 0 && (
-                    <div className="bg-pclr5 dark:bg-pdclr5 text-pclr5 dark:text-pdclr5 p-2.5 rounded-xl text-[0.8em] font-bold uppercase text-center animate-pulse">
-                      ⚠️ {r.comprobantesPendientesCount} comprobantes por validar
+                    <div className="bg-amber-100 text-amber-950 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/60 p-2.5 rounded-xl text-[0.8em] font-black uppercase text-center animate-pulse shadow-xs">
+                      ⚠️ {r.comprobantesPendientesCount} {r.comprobantesPendientesCount === 1 ? 'comprobante por validar' : 'comprobantes por validar'}
                     </div>
                   )}
                 </div>
@@ -580,8 +582,8 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                         }}
                         className={`flex-1 py-2 rounded-xl text-[0.85em] font-bold uppercase border transition-all ${
                           viewingDetailId === r.id
-                            ? 'bg-pclr3 dark:bg-pdclr3 text-pclr12 border-pclr13 dark:border-pdclr13'
-                            : 'bg-transparent text-pclr7 hover:bg-pclr3 dark:hover:bg-pdclr3 dark:bg-pdclr3 dark:text-pdclr7 dark:hover:bg-pdclr3 border-pclr13 dark:border-pdclr13'
+                            ? 'bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 border-pclr10 dark:border-pdclr10 shadow-sm'
+                            : 'bg-transparent text-pclr4 dark:text-pdclr4 hover:bg-pclr3 dark:hover:bg-pdclr3 border-pclr13 dark:border-pdclr13'
                         }`}
                       >
                         🔎 Ver Detalle
@@ -593,7 +595,7 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                             setSelectedRecaudacion(r)
                             setIsCerrarOpen(true)
                           }}
-                          className="py-1 px-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl text-[0.85em] font-bold uppercase hover:brightness-110 transition-all flex items-center gap-1"
+                          className="py-1 px-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl text-[0.85em] font-bold uppercase hover:brightness-110 transition-all flex items-center gap-1 shadow-xs"
                         >
                           🔒 Cerrar
                         </button>
@@ -622,40 +624,40 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
 
                     if (userComps.length === 0) return null
                     return (
-                      <div className="mt-4 pt-2 border-t border-dashed dark:border-pdclr13 space-y-2 text-left">
-                        <p className="text-[0.9em] uppercase text-pclr6">📄 Mis Comprobantes:</p>
+                      <div className="mt-4 pt-3 border-t border-dashed dark:border-pdclr13 space-y-2 text-left">
+                        <p className="text-[0.85em] font-black uppercase text-pclr4 dark:text-pdclr4 opacity-80">📄 Mis Comprobantes:</p>
                         <div className="space-y-1.5 max-h-[300px] overflow-y-auto pr-1">
                           {userComps.map(c => {
-                            let statusColor = 'text-pclr5 bg-pclr5 dark:bg-pdclr5'
+                            let statusClasses = 'bg-amber-100 text-amber-950 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/60'
                             let statusText = 'Pendiente'
                             if (c.estado === 'validado') {
-                              statusColor = 'text-pclr6 bg-pclr6 dark:bg-pdclr6'
+                              statusClasses = 'bg-green-100 text-green-950 border border-green-300 dark:bg-green-950/60 dark:text-green-200 dark:border-green-700/60'
                               statusText = 'Aprobado'
                             } else if (c.estado === 'rechazado') {
-                              statusColor = 'text-pclr4 dark:text-pdclr4 bg-pclr10 dark:bg-pdclr10'
+                              statusClasses = 'bg-red-100 text-red-950 border border-red-300 dark:bg-red-950/60 dark:text-red-200 dark:border-red-700/60'
                               statusText = 'Rechazado'
                             }
 
                             return (
-                              <div key={c.id} className="p-2 rounded-xl bg-pclr3 dark:bg-pdclr3 text-[0.8em] space-y-1">
+                              <div key={c.id} className="p-2.5 rounded-xl bg-pclr3/80 dark:bg-pdclr3/80 border border-pclr13/60 dark:border-pdclr13/60 text-[0.8em] space-y-1.5">
                                 <div className="flex justify-between items-center">
-                                  <span className="font-bold opacity-60">{new Date(c.fecha).toLocaleDateString('es-CL')}</span>
-                                  <span className="font-black text-pclr6">${c.monto.toLocaleString('es-CL')}</span>
+                                  <span className="font-bold opacity-75">{new Date(c.fecha).toLocaleDateString('es-CL')}</span>
+                                  <span className="font-black text-green-700 dark:text-green-400 text-[1.05em]">${c.monto.toLocaleString('es-CL')}</span>
                                 </div>
                                 <div className="flex justify-between items-center">
-                                  <span className={`text-[0.85em] px-2 py-0.5 rounded-md font-bold ${statusColor}`}>
+                                  <span className={`text-[0.85em] px-2 py-0.5 rounded-md font-black uppercase ${statusClasses}`}>
                                     {statusText}
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => handleVerAdjunto(c.imagen_url)}
-                                    className="text-[0.85em] text-pclr4 dark:text-pdclr4 hover:underline font-bold"
+                                    className="text-[0.85em] text-pclr10 dark:text-pdclr4 hover:underline font-bold"
                                   >
                                     Ver Comprobante
                                   </button>
                                 </div>
                                 {c.estado === 'rechazado' && c.motivo_rechazo && (
-                                  <p className="text-[0.85em] text-pclr4 dark:text-pdclr4 bg-pclr10 dark:bg-pdclr10 p-1.5 rounded-md font-semibold border border-pclr14 dark:border-pdclr14">
+                                  <p className="text-[0.85em] text-red-950 dark:text-red-200 bg-red-100 dark:bg-red-950/50 p-2 rounded-md font-semibold border border-red-300 dark:border-red-800/60">
                                     ❌ Motivo: {c.motivo_rechazo}
                                   </p>
                                 )}
@@ -731,10 +733,12 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                               })()}
                               <p className="text-[0.8em] opacity-50">Fecha: {new Date(c.fecha).toLocaleDateString('es-CL')}</p>
                             </div>
-                            <span className={`text-[0.8em] px-2 py-0.5 rounded-full font-black uppercase ${
-                              isPend ? 'bg-pclr5 text-pclr12 dark:bg-pdclr5 dark:text-pdclr12 dark:bg-pdclr5 dark:text-pdclr5' :
-                              c.estado === 'validado' ? 'bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12 dark:bg-pdclr6 dark:text-pdclr6' :
-                              'bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4'
+                            <span className={`text-[0.8em] px-2.5 py-0.5 rounded-full font-black uppercase ${
+                              isPend
+                                ? 'bg-amber-100 text-amber-950 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/60'
+                                : c.estado === 'validado'
+                                ? 'bg-green-100 text-green-950 border border-green-300 dark:bg-green-950/60 dark:text-green-200 dark:border-green-700/60'
+                                : 'bg-red-100 text-red-950 border border-red-300 dark:bg-red-950/60 dark:text-red-200 dark:border-red-700/60'
                             }`}>
                               {c.estado}
                             </span>
@@ -828,16 +832,16 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                         <div>
                           <p className="font-black">{m.nombres} {m.apellidos}</p>
                           <div className="flex flex-wrap gap-1.5 mt-1 text-[0.8em] font-bold">
-                            <span className="text-pclr6 bg-pclr6 dark:bg-pdclr6 px-2 py-0.5 rounded-md">
+                            <span className="bg-green-100 text-green-950 border border-green-300 dark:bg-green-950/60 dark:text-green-200 dark:border-green-700/60 px-2 py-0.5 rounded-md font-black">
                               Pagado: ${pagadoVal.toLocaleString('es-CL')}
                             </span>
                             {pendVal > 0 && (
-                              <span className="text-pclr5 bg-pclr5 dark:bg-pdclr5 px-2 py-0.5 rounded-md animate-pulse">
+                              <span className="bg-amber-100 text-amber-950 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-700/60 px-2 py-0.5 rounded-md font-black animate-pulse">
                                 Pendiente: ${pendVal.toLocaleString('es-CL')}
                               </span>
                             )}
                             {descuentoVal > 0 && (
-                              <span className="text-pclr5 bg-pclr5 dark:bg-pdclr5 px-2 py-0.5 rounded-md">
+                              <span className="bg-blue-100 text-blue-950 border border-blue-300 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-700/60 px-2 py-0.5 rounded-md font-black">
                                 Descuento: -${descuentoVal.toLocaleString('es-CL')}
                               </span>
                             )}
