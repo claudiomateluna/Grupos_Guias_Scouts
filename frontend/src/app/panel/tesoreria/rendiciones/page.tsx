@@ -35,20 +35,23 @@ export default function TesoreriaRendicionesPage() {
     router.replace('/panel/tesoreria/rendiciones')
   }, [router])
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const { data } = await supabase.from('tesoreria_rendiciones').select('*, unidades(nombre)').order('created_at', { ascending: false })
-        setRendiciones((data || []) as Rendicion[])
-      } catch (err) {
-        console.error('Error fetching rendiciones:', err)
-      } finally {
-        setLoading(false)
-      }
+  const fetchData = useCallback(async () => {
+    try {
+      const { data } = await supabase
+        .from('tesoreria_rendiciones')
+        .select('*, unidades(nombre), tesoreria_rendicion_movimientos(tesoreria_movimientos(monto_ingreso, monto_egreso))')
+        .order('created_at', { ascending: false })
+      setRendiciones((data || []) as Rendicion[])
+    } catch (err) {
+      console.error('Error fetching rendiciones:', err)
+    } finally {
+      setLoading(false)
     }
-
-    fetchData()
   }, [])
+
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
 
   // Handle modal query params
   useEffect(() => {
@@ -91,12 +94,17 @@ export default function TesoreriaRendicionesPage() {
           isAdmin={canActionTeso}
           onNueva={() => router.push('/panel/tesoreria/rendiciones?modal=nueva')}
           onVer={(r) => { setViewingRendicion(r); setIsModVerOpen(true) }}
-          onDelete={async (id) => { /* TODO */ }}
+          onDelete={async (id) => {
+            if (confirm('¿Seguro que deseas eliminar esta rendición de cuentas?')) {
+              await supabase.from('tesoreria_rendiciones').delete().eq('id', id)
+              fetchData()
+            }
+          }}
         />
       </div>
 
       {/* Modales */}
-      <DashModRendicionCrear isOpen={isModCrearOpen} onClose={closeModal} onSuccess={() => { fetchProfile(); closeModal() }} perfil={perfil} unidades={unidades} />
+      <DashModRendicionCrear isOpen={isModCrearOpen} onClose={closeModal} onSuccess={() => { fetchData(); fetchProfile(); closeModal() }} perfil={perfil} unidades={unidades} />
       <DashModRendicionVer isOpen={isModVerOpen} onClose={closeModal} rendicion={viewingRendicion} perfil={perfil} />
     </div>
   )
