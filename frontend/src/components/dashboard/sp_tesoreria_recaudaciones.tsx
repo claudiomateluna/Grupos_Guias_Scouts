@@ -868,8 +868,8 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                                   className="p-1.5 rounded bg-pclr3 dark:bg-pdclr3 font-bold text-[0.9em]"
                                 />
                                 <div className="flex gap-2 justify-end">
-                                  <button onClick={() => handleSaveDiscount(m.id)} className="px-3 py-1 bg-pclr6 text-pclr12 rounded-md text-[0.8em] font-bold">✔</button>
-                                  <button onClick={() => setEditingDiscountUserId(null)} className="px-3 py-1 bg-pclr3 dark:bg-pdclr3 text-pclr12 rounded-md text-[0.8em] font-bold">✕</button>
+                                  <button onClick={() => handleSaveDiscount(m.id)} className="px-3 py-1 bg-green-600 hover:bg-green-700 text-white rounded-md text-[0.8em] font-bold shadow-xs">✔</button>
+                                  <button onClick={() => setEditingDiscountUserId(null)} className="px-3 py-1 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 rounded-md text-[0.8em] font-bold hover:brightness-95">✕</button>
                                 </div>
                               </div>
                             ) : (
@@ -879,7 +879,7 @@ const DashRecaudaciones = React.memo(function DashRecaudaciones({ perfil, unidad
                                   setEditingDiscountVal(descuentoVal || '')
                                   setEditingDiscountMotivo(desc ? desc.motivo : '')
                                 }}
-                                className="w-full md:w-auto px-2 py-1 border border-pclr5 text-pclr5 rounded-xl font-bold uppercase hover:bg-pclr5 transition-all text-center text-[0.8em]"
+                                className="w-full md:w-auto px-3 py-1.5 border border-blue-600/40 dark:border-blue-500/50 bg-blue-50/60 dark:bg-blue-950/30 text-blue-800 dark:text-blue-300 rounded-xl font-black uppercase hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 dark:hover:text-white transition-all text-center text-[0.8em] shadow-xs"
                               >
                                 💸 Descuento
                               </button>
