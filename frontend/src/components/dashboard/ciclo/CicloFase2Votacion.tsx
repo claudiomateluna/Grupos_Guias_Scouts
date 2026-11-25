@@ -33,6 +33,16 @@ interface CicloFase2VotacionProps {
   onVoteClick: (propId: string, currentQty: number, delta: number) => Promise<void>
 }
 
+function isLightColor(hexColor: string): boolean {
+  if (!hexColor || !hexColor.startsWith('#')) return false
+  const hex = hexColor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16) || 0
+  const g = parseInt(hex.substring(2, 4), 16) || 0
+  const b = parseInt(hex.substring(4, 6), 16) || 0
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  return luminance > 0.6
+}
+
 export default function CicloFase2Votacion({
   perfil,
   cicloActivo,
@@ -126,7 +136,11 @@ export default function CicloFase2Votacion({
         {canManage && cicloActivo.fase_actual === 2 && (
           <button 
             onClick={() => setIsModVincularJuegoOpen(true)}
-            className="px-6 py-3 bg-pclr2 dark:bg-pdclr2 text-pclr12 font-black uppercase rounded-2xl shadow-lg hover:brightness-125 transition-all text-xs tracking-widest flex items-center gap-2"
+            className="p-2 font-bold uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all text-base tracking-widest flex items-center gap-2"
+            style={{ 
+              backgroundColor: unitColor, 
+              color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
+            }}
           >
             <span>🎲</span>
             {cicloActivo.articulo_juego_id ? 'Cambiar Dinámica' : 'Vincular Dinámica'}
@@ -135,21 +149,28 @@ export default function CicloFase2Votacion({
       </div>
 
       {cicloActivo.articulo_juego && (
-        <div className="p-2 bg-pclr10 dark:bg-pdclr10 rounded-[2rem] border border-pclr14 dark:border-pdclr14 flex flex-col md:flex-row items-center gap-6">
+        <div 
+          className="p-4 bg-pclr1 dark:bg-pdclr1 rounded-[1.5rem] border-2 shadow-sm flex flex-col md:flex-row items-center gap-6"
+          style={{ borderColor: unitColor, borderLeftWidth: '6px' }}
+        >
           {cicloActivo.articulo_juego.imagen_destacada ? (
             <img src={cicloActivo.articulo_juego.imagen_destacada} className="w-full md:w-32 h-32 object-cover rounded-2xl shadow-md" alt="Juego Democrático" />
           ) : (
-            <div className="w-full md:w-32 h-32 bg-pclr10 dark:bg-pdclr10 rounded-2xl flex items-center justify-center text-4xl">🎲</div>
+            <div className="w-full md:w-32 h-32 bg-pclr3 dark:bg-pdclr3 rounded-2xl flex items-center justify-center text-4xl">🎲</div>
           )}
           <div className="flex-1 space-y-2 text-center md:text-left">
-            <span className="text-[0.8em] font-black uppercase text-pclr4 dark:text-pdclr4 tracking-widest">Dinámica de Votación Usada</span>
+            <span className="text-[0.8em] font-black uppercase text-pclr7 dark:text-pdclr7 tracking-widest">Dinámica de Votación Usada</span>
             <h4 className="text-2xl font-bold uppercase text-pclr4 dark:text-pdclr4">{cicloActivo.articulo_juego.titulo}</h4>
-            <p className="text-sm italic opacity-70 line-clamp-2">{cicloActivo.articulo_juego.extracto}</p>
+            <p className="text-sm italic opacity-80 text-pclr4 dark:text-pdclr4 line-clamp-2">{cicloActivo.articulo_juego.extracto}</p>
           </div>
           <a 
             href={`/blog/actividades/juegos-democraticos/${cicloActivo.articulo_juego.slug}`}
             target="_blank"
-            className="px-6 py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-bold uppercase rounded-xl hover:bg-pclr10 transition-all text-xs shadow-md whitespace-nowrap"
+            className="px-5 py-2.5 rounded-xl font-bold uppercase transition-all text-xs shadow-md whitespace-nowrap hover:scale-105 active:scale-95"
+            style={{ 
+              backgroundColor: unitColor, 
+              color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
+            }}
           >
             Reglas de la Dinámica
           </a>
