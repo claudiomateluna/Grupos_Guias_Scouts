@@ -429,18 +429,37 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
             </div>
             
             <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-              <div className="space-y-2">
-                <span className="px-4 py-1 bg-pclr1 dark:bg-pdclr1 backdrop-blur-md rounded-full text-[0.8em] font-black uppercase tracking-widest border border-pclr1">
-                  {cicloActivo?.unidades?.nombre || perfil.unidades?.nombre} • Fase {cicloActivo.fase_actual}
-                </span>
+              <div className="space-y-4 max-w-3xl">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 backdrop-blur-md rounded-full text-[0.8em] font-black uppercase tracking-widest border border-pclr13/40 dark:border-pdclr13/40 shadow-sm">
+                    {cicloActivo?.unidades?.nombre || perfil.unidades?.nombre} • Fase {cicloActivo.fase_actual}
+                  </span>
+                </div>
                 <h2 className="text-4xl md:text-6xl font-black font-display uppercase tracking-tighter leading-none drop-shadow-lg">
                   {cicloActivo.nombre}
                 </h2>
-                {cicloActivo.enfasis && (
-                  <p className="text-lg font-body italic font-medium text-pclr12 max-w-2xl bg-pclr2 dark:bg-pdclr2 p-4 rounded-2xl border-l-4 border-pclr1">
-                    "{cicloActivo.enfasis}"
-                  </p>
-                )}
+                <div className="grid grid-cols-1 gap-3 pt-1">
+                  {cicloActivo.enfasis && (
+                    <div className="bg-pclr1/95 dark:bg-pdclr1/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-pclr8 dark:border-pdclr8 shadow-md text-pclr4 dark:text-pdclr4">
+                      <span className="text-[0.75em] font-black uppercase text-pclr7 dark:text-pdclr7 tracking-wider block mb-1">
+                        ✨ Énfasis del Ciclo (La Frase Motivadora)
+                      </span>
+                      <p className="text-lg font-body italic font-semibold leading-relaxed">
+                        &ldquo;{cicloActivo.enfasis}&rdquo;
+                      </p>
+                    </div>
+                  )}
+                  {cicloActivo.diagnostico && (
+                    <div className="bg-pclr1/95 dark:bg-pdclr1/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-pclr6 dark:border-pdclr6 shadow-md text-pclr4 dark:text-pdclr4 space-y-1">
+                      <span className="text-[0.75em] font-black uppercase text-pclr7 dark:text-pdclr7 tracking-wider block">
+                        🩺 Diagnóstico de la Unidad
+                      </span>
+                      <p className="text-[0.95em] font-body font-medium leading-relaxed whitespace-pre-line opacity-90">
+                        {cicloActivo.diagnostico}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
               {canManage && !readOnlyOverride && (
                 <div className="flex flex-wrap gap-3">
@@ -483,7 +502,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
                   }`}
                 >
                   <span className="text-3xl mt-3">{fase.icono}</span>
-                  <p className="text-[1em] font-black uppercase tracking-widest leading-tight">
+                  <p className="text-[1em] font-black uppercase tracking-widest leading-tight text-pclr4 dark:text-pdclr4">
                     {fase.nombre}
                   </p>
                   {isCurrent && (
@@ -500,7 +519,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
                     </div>
                   )}
                   {isVisualized && !isCurrent && !isPast && (
-                    <div className="absolute -top-3 px-3 py-1 bg-pclr3 dark:bg-pdclr3 text-pclr12 text-[8px] font-black rounded-full uppercase">
+                    <div className="absolute -top-3 px-3 py-1 bg-pclr8 dark:bg-pdclr8 text-pclr12 dark:text-pdclr12 text-[10px] font-black rounded-full uppercase shadow-md">
                       Viendo
                     </div>
                   )}
