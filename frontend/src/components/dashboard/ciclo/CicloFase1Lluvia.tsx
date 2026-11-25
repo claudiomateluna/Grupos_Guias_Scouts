@@ -36,6 +36,7 @@ export default function CicloFase1Lluvia({
   eliminarPropuesta
 }: CicloFase1LluviaProps) {
   const filteredPropuestas = propuestas.filter(p => !p.es_actividad_programada)
+  const preseleccionadasCount = filteredPropuestas.filter(p => p.preseleccionada || p.es_grupal_global).length
 
   return (
     <div className="space-y-4 animate-in slide-in-from-bottom-4 duration-500">
@@ -68,15 +69,15 @@ export default function CicloFase1Lluvia({
             <h3 className="text-2xl font-black font-display uppercase tracking-tight text-pclr4 dark:text-pdclr4">Lluvia de Ideas</h3>
             <span 
               className={`px-3 py-0.5 rounded-full text-[0.75em] font-black uppercase tracking-wider ${
-                filteredPropuestas.length >= 4 
+                preseleccionadasCount >= 4 
                   ? 'bg-pclr6 text-pclr12' 
                   : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13'
               }`}
             >
-              {filteredPropuestas.length} / 4 mínimas
+              {preseleccionadasCount} / 4 preseleccionadas
             </span>
           </div>
-          <p className="text-[1rem] opacity-60 font-medium italic">¡Todos pueden proponer actividades para este ciclo! (Se requieren al menos 4 ideas para avanzar a votación)</p>
+          <p className="text-[1rem] opacity-60 font-medium italic">¡Todos pueden proponer actividades para este ciclo! (Se requieren al menos 4 ideas preseleccionadas para avanzar a votación)</p>
         </div>
         {cicloActivo.fase_actual === 1 && !readOnlyOverride && (
           <button 

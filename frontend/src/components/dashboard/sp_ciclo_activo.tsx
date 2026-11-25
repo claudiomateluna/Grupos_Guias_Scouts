@@ -328,9 +328,9 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
     if (!cicloActivo) return
 
     if (cicloActivo.fase_actual === 1) {
-      const ideasCount = propuestas.filter(p => !p.es_actividad_programada).length
-      if (ideasCount < 4) {
-        toast.warning(`Para avanzar a la siguiente fase debe haber al menos 4 ideas ingresadas en la Lluvia de Ideas (actualmente hay ${ideasCount}).`)
+      const preseleccionadasCount = propuestas.filter(p => (p.preseleccionada || p.es_grupal_global) && !p.es_actividad_programada).length
+      if (preseleccionadasCount < 4) {
+        toast.warning(`Para avanzar al Juego Democrático (votación) debe haber al menos 4 ideas preseleccionadas (actualmente hay ${preseleccionadasCount}).`)
         return
       }
     }
