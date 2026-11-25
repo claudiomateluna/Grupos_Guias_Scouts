@@ -14,6 +14,16 @@ interface CicloFase1LluviaProps {
   eliminarPropuesta: (propId: string) => void
 }
 
+function isLightColor(hexColor: string): boolean {
+  if (!hexColor || !hexColor.startsWith('#')) return false
+  const hex = hexColor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16) || 0
+  const g = parseInt(hex.substring(2, 4), 16) || 0
+  const b = parseInt(hex.substring(4, 6), 16) || 0
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  return luminance > 0.6
+}
+
 export default function CicloFase1Lluvia({
   perfil,
   cicloActivo,
@@ -29,10 +39,44 @@ export default function CicloFase1Lluvia({
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+      {/* DIAGNÓSTICO DE LA UNIDAD */}
+      {cicloActivo.diagnostico && (
+        <div 
+          className="p-5 rounded-[1.5rem] bg-pclr1 dark:bg-pdclr1 border-2 shadow-sm space-y-2 relative overflow-hidden"
+          style={{ borderColor: unitColor, borderLeftWidth: '6px' }}
+        >
+          <div className="flex items-center gap-2">
+            <span 
+              className="px-3 py-1 rounded-full text-[0.8em] font-black uppercase tracking-wider shadow-sm"
+              style={{ 
+                backgroundColor: unitColor, 
+                color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
+              }}
+            >
+              🩺 Diagnóstico de la Unidad
+            </span>
+          </div>
+          <p className="text-[1em] font-body text-pclr4 dark:text-pdclr4 font-medium leading-relaxed whitespace-pre-line">
+            {cicloActivo.diagnostico}
+          </p>
+        </div>
+      )}
+
       <div className="flex justify-between items-end">
         <div className="space-y-1">
-          <h3 className="text-2xl font-black font-display uppercase tracking-tight text-pclr4 dark:text-pdclr4">Lluvia de Ideas</h3>
-          <p className="text-[1rem] opacity-60 font-medium italic">¡Todos pueden proponer actividades para este ciclo!</p>
+          <div className="flex items-center gap-3">
+            <h3 className="text-2xl font-black font-display uppercase tracking-tight text-pclr4 dark:text-pdclr4">Lluvia de Ideas</h3>
+            <span 
+              className={`px-3 py-0.5 rounded-full text-[0.75em] font-black uppercase tracking-wider ${
+                filteredPropuestas.length >= 4 
+                  ? 'bg-pclr6 text-pclr12' 
+                  : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13'
+              }`}
+            >
+              {filteredPropuestas.length} / 4 mínimas
+            </span>
+          </div>
+          <p className="text-[1rem] opacity-60 font-medium italic">¡Todos pueden proponer actividades para este ciclo! (Se requieren al menos 4 ideas para avanzar a votación)</p>
         </div>
         {cicloActivo.fase_actual === 1 && !readOnlyOverride && (
           <button 

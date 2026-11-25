@@ -37,6 +37,16 @@ interface DashCicloProps {
   readOnlyOverride?: boolean
 }
 
+function isLightColor(hexColor: string): boolean {
+  if (!hexColor || !hexColor.startsWith('#')) return false
+  const hex = hexColor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16) || 0
+  const g = parseInt(hex.substring(2, 4), 16) || 0
+  const b = parseInt(hex.substring(4, 6), 16) || 0
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  return luminance > 0.6
+}
+
 const FASES = [
   { id: 1, nombre: 'Diagnóstico y Énfasis', icono: '🔍' },
   { id: 2, nombre: 'Juego Democrático', icono: '🗳️' },
@@ -315,9 +325,19 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
   }
 
   const avanzarFase = async () => {
+    if (!cicloActivo) return
+
+    if (cicloActivo.fase_actual === 1) {
+      const ideasCount = propuestas.filter(p => !p.es_actividad_programada).length
+      if (ideasCount < 4) {
+        toast.warning(`Para avanzar a la siguiente fase debe haber al menos 4 ideas ingresadas en la Lluvia de Ideas (actualmente hay ${ideasCount}).`)
+        return
+      }
+    }
+
     if (!confirm('¿Seguro que deseas avanzar a la siguiente fase? Esta acción no se puede deshacer fácilmente.')) return
     
-    const nuevaFase = (cicloActivo!.fase_actual || 1) + 1
+    const nuevaFase = (cicloActivo.fase_actual || 1) + 1
     if (nuevaFase > 5) { toast.info('El ciclo ya está en su fase final.'); return; }
 
     try {
@@ -438,28 +458,27 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
                 <h2 className="text-4xl md:text-6xl font-black font-display uppercase tracking-tighter leading-none drop-shadow-lg">
                   {cicloActivo.nombre}
                 </h2>
-                <div className="grid grid-cols-1 gap-3 pt-1">
-                  {cicloActivo.enfasis && (
-                    <div className="bg-pclr1/95 dark:bg-pdclr1/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-pclr8 dark:border-pdclr8 shadow-md text-pclr4 dark:text-pdclr4">
-                      <span className="text-[0.75em] font-black uppercase text-pclr7 dark:text-pdclr7 tracking-wider block mb-1">
+                {cicloActivo.enfasis && (
+                  <div 
+                    className="bg-pclr1/95 dark:bg-pdclr1/95 backdrop-blur-md p-4 rounded-2xl border-2 shadow-md max-w-2xl text-pclr4 dark:text-pdclr4 pt-1"
+                    style={{ borderColor: unitColor, borderLeftWidth: '6px' }}
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <span 
+                        className="px-3 py-1 rounded-full text-[0.75em] font-black uppercase tracking-wider shadow-sm"
+                        style={{ 
+                          backgroundColor: unitColor, 
+                          color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
+                        }}
+                      >
                         ✨ Énfasis del Ciclo (La Frase Motivadora)
                       </span>
-                      <p className="text-lg font-body italic font-semibold leading-relaxed">
-                        &ldquo;{cicloActivo.enfasis}&rdquo;
-                      </p>
                     </div>
-                  )}
-                  {cicloActivo.diagnostico && (
-                    <div className="bg-pclr1/95 dark:bg-pdclr1/95 backdrop-blur-md p-4 rounded-2xl border-l-4 border-pclr6 dark:border-pdclr6 shadow-md text-pclr4 dark:text-pdclr4 space-y-1">
-                      <span className="text-[0.75em] font-black uppercase text-pclr7 dark:text-pdclr7 tracking-wider block">
-                        🩺 Diagnóstico de la Unidad
-                      </span>
-                      <p className="text-[0.95em] font-body font-medium leading-relaxed whitespace-pre-line opacity-90">
-                        {cicloActivo.diagnostico}
-                      </p>
-                    </div>
-                  )}
-                </div>
+                    <p className="text-lg font-body italic font-semibold leading-relaxed text-pclr4 dark:text-pdclr4">
+                      &ldquo;{cicloActivo.enfasis}&rdquo;
+                    </p>
+                  </div>
+                )}
               </div>
               {canManage && !readOnlyOverride && (
                 <div className="flex flex-wrap gap-3">
