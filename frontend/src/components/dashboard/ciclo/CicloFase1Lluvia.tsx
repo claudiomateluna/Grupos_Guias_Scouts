@@ -38,16 +38,16 @@ export default function CicloFase1Lluvia({
   const filteredPropuestas = propuestas.filter(p => !p.es_actividad_programada)
 
   return (
-    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-4 animate-in slide-in-from-bottom-4 duration-500">
       {/* DIAGNÓSTICO DE LA UNIDAD */}
       {cicloActivo.diagnostico && (
         <div 
-          className="p-5 rounded-[1.5rem] bg-pclr1 dark:bg-pdclr1 border-2 shadow-sm space-y-2 relative overflow-hidden"
+          className="p-2 rounded-[0.6rem] bg-pclr1 dark:bg-pdclr1 border-2 shadow-sm space-y-2 relative overflow-hidden"
           style={{ borderColor: unitColor, borderLeftWidth: '6px' }}
         >
           <div className="flex items-center gap-2">
             <span 
-              className="px-3 py-1 rounded-full text-[0.8em] font-black uppercase tracking-wider shadow-sm"
+              className="p-2 rounded-[0.4rem] text-[0.8em] font-black uppercase tracking-wider shadow-sm"
               style={{ 
                 backgroundColor: unitColor, 
                 color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 

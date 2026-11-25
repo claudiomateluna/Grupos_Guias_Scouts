@@ -460,18 +460,18 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
                 </h2>
                 {cicloActivo.enfasis && (
                   <div 
-                    className="bg-pclr1/95 dark:bg-pdclr1/95 backdrop-blur-md p-4 rounded-2xl border-2 shadow-md max-w-2xl text-pclr4 dark:text-pdclr4 pt-1"
+                    className="bg-pclr1/95 dark:bg-pdclr1/95 backdrop-blur-md p-2 rounded-2xl border-2 shadow-md max-w-2xl text-pclr4 dark:text-pdclr4 pt-1"
                     style={{ borderColor: unitColor, borderLeftWidth: '6px' }}
                   >
                     <div className="flex items-center gap-2 mb-2">
                       <span 
-                        className="px-3 py-1 rounded-full text-[0.75em] font-black uppercase tracking-wider shadow-sm"
+                        className="p-2 rounded-[0.4rem] text-[0.8em] font-black uppercase tracking-wider shadow-sm"
                         style={{ 
                           backgroundColor: unitColor, 
                           color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
                         }}
                       >
-                        ✨ Énfasis del Ciclo (La Frase Motivadora)
+                        ✨ Énfasis
                       </span>
                     </div>
                     <p className="text-lg font-body italic font-semibold leading-relaxed text-pclr4 dark:text-pdclr4">
