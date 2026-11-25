@@ -113,7 +113,7 @@ export default function CicloFase1Lluvia({
             <div className="space-y-2">
               <div className="flex justify-between items-start">
                 <span className="text-[0.8em] font-black uppercase opacity-60 tracking-widest">
-                  {p.es_grupal_global ? '📢 Acuerdo de Grupo' : `Idea de ${p.autor?.nombres}`}
+                  {p.es_grupal_global ? '📢 Acuerdo de Grupo' : `Idea de ${p.autor ? `${p.autor.nombres} ${p.autor.apellidos || ''}`.trim() : 'Miembro'}`}
                 </span>
                 {(p.preseleccionada || p.es_grupal_global) && (
                   <span className="px-2 py-0.5 bg-pclr6 text-pclr12 text-[1em] font-black rounded-md uppercase shadow-sm">

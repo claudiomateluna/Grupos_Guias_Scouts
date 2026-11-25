@@ -731,6 +731,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
           onClose={() => setIsModPropuestaOpen(false)}
           perfil={perfil}
           cicloId={cicloActivo.id}
+          unidadId={cicloActivo.unidad_id}
           onSuccess={fetchCiclo}
         />
       )}
