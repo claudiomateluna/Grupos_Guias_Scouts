@@ -55,47 +55,47 @@ export default function DashModCicloCrear({ isOpen, onClose, perfil, unidadId, o
 
         <form onSubmit={handleSubmit} className="space-y-3 text-[1em]">
           <div className="space-y-1">
-            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest">Nombre del Ciclo</label>
+            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest text-pclr4 dark:text-pdclr4">Nombre del Ciclo</label>
             <input 
               required
               type="text" 
               value={formData.nombre}
               onChange={e => setFormData({...formData, nombre: e.target.value})}
               placeholder="Ej: Ciclo de Aventura Otoño 2026"
-              className="w-full p-4 rounded-2xl border dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 font-bold text-lg"
+              className="w-full p-4 rounded-2xl border dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-bold text-lg placeholder:text-pclr7/60 dark:placeholder:text-pdclr7/60"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest text-pclr4 dark:text-pdclr4">Énfasis del Ciclo (La Frase Motiva)</label>
+            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest text-pclr4 dark:text-pdclr4">Énfasis del Ciclo (La Frase Motivadora)</label>
             <input 
               required
               type="text" 
               value={formData.enfasis}
               onChange={e => setFormData({...formData, enfasis: e.target.value})}
               placeholder="Ej: ¡Tras la huella de Akela!"
-              className="w-full p-4 rounded-2xl border-2 border-pclr14 bg-pclr10 font-bold italic text-xl"
+              className="w-full p-4 rounded-2xl border-2 border-pclr8/40 dark:border-pdclr8/40 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-bold italic text-xl placeholder:text-pclr7/60 dark:placeholder:text-pdclr7/60 focus:outline-hidden focus:border-pclr8 dark:focus:border-pdclr8 transition-all"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest">Diagnóstico de la Unidad</label>
+            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest text-pclr4 dark:text-pdclr4">Diagnóstico de la Unidad</label>
             <textarea 
               required
               value={formData.diagnostico}
               onChange={e => setFormData({...formData, diagnostico: e.target.value})}
               placeholder="¿Cómo está la unidad hoy? ¿Qué desafíos técnicos o espirituales tenemos?"
-              className="w-full p-6 rounded-[2rem] border dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 font-bold min-h-[150px] leading-relaxed italic"
+              className="w-full p-6 rounded-[2rem] border dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-bold min-h-[150px] leading-relaxed italic placeholder:text-pclr7/60 dark:placeholder:text-pdclr7/60"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest">Fecha estimada de término</label>
+            <label className="text-[1em] font-black uppercase opacity-70 ml-4 tracking-widest text-pclr4 dark:text-pdclr4">Fecha estimada de término</label>
             <input 
               type="date" 
               value={formData.fecha_fin}
               onChange={e => setFormData({...formData, fecha_fin: e.target.value})}
-              className="w-full p-4 rounded-2xl border dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 font-bold"
+              className="w-full p-4 rounded-2xl border dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-bold"
             />
           </div>
 
@@ -110,7 +110,7 @@ export default function DashModCicloCrear({ isOpen, onClose, perfil, unidadId, o
             <button 
               type="button" 
               onClick={onClose}
-              className="px-8 py-5 bg-pclr3 dark:bg-pdclr3 text-pclr7 rounded-[1.5rem] font-bold uppercase tracking-widest"
+              className="px-8 py-5 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:brightness-95 rounded-[1.5rem] font-bold uppercase tracking-widest transition-all"
             >
               Cancelar
             </button>
