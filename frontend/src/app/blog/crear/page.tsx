@@ -458,9 +458,17 @@ export default function CrearArticuloPage() {
         aplicarPackage(parsed);
       } else if (raw.startsWith('http://') || raw.startsWith('https://')) {
         const res = await fetch(`/api/actividades/fetch-remote?url=${encodeURIComponent(raw)}`);
+        const contentType = res.headers.get('content-type') || '';
         if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.error || `Error ${res.status} al consultar la URL remota`);
+          let errorMsg = `Error ${res.status} al consultar la URL remota`;
+          if (contentType.includes('application/json')) {
+            const errData = await res.json().catch(() => ({}));
+            if (errData.error) errorMsg = errData.error;
+          }
+          throw new Error(errorMsg);
+        }
+        if (!contentType.includes('application/json')) {
+          throw new Error('La respuesta del servidor no tiene formato JSON válido');
         }
         const data = await res.json();
         aplicarPackage(data);
