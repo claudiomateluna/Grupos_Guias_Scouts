@@ -4,6 +4,18 @@ import type { ScoutActivityPackage } from '@/types/interoperabilidad';
 
 export const dynamic = 'force-dynamic';
 
+function parseIsoDuration(dur: string): string {
+  if (!dur || !dur.startsWith('PT')) return dur || '';
+  const m = dur.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
+  if (!m) return dur;
+  const hours = parseInt(m[1] || '0', 10);
+  const minutes = parseInt(m[2] || '0', 10);
+  if (hours > 0 && minutes > 0) return `${hours}h ${minutes}min`;
+  if (hours > 0) return `${hours} hora${hours > 1 ? 's' : ''}`;
+  if (minutes > 0) return `${minutes} minutos`;
+  return dur;
+}
+
 function buildPackageFromArt(art: any, originUrl: string): ScoutActivityPackage {
   const linkedCats = (art.articulo_categorias || [])
     .map((ac: any) => ac.categorias?.slug)
@@ -89,12 +101,35 @@ function buildPackageFromArt(art: any, originUrl: string): ScoutActivityPackage 
   };
 }
 
-function extractPackageFromHtml(html: string, originalUrl: string, slug: string): ScoutActivityPackage | null {
+async function extractPackageFromHtml(html: string, originalUrl: string, slug: string): Promise<ScoutActivityPackage | null> {
   let titulo = '';
   let extracto = '';
   let imagen = '';
   let contenido = '';
+  const etiquetas: string[] = [];
   const categorias: string[] = [];
+  const unidades: string[] = [];
+  const areas: string[] = [];
+  const lugares: string[] = [];
+  let duracion = '';
+  let cantidad = '';
+  let materiales = '';
+  let objetivos_generales = '';
+  let variaciones = '';
+  let recomendaciones = '';
+  const objetivos_educativos: Array<{
+    codigo?: string;
+    texto: string;
+    texto_infantil: string;
+    texto_terminal: string;
+    como_se_cumple?: string;
+    unidad: string;
+    area: string;
+    rango_edad?: string;
+    color?: string;
+  }> = [];
+  let autor_nombre = 'Comunidad Guías y Scouts';
+  let grupo_origen = 'Web Remota';
 
   // 1. Parse JSON-LD
   const jsonLdRegex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
@@ -130,10 +165,157 @@ function extractPackageFromHtml(html: string, originalUrl: string, slug: string)
               .filter(Boolean);
             contenido = paragraphs.map((p: string) => `<p>${p}</p>`).join('');
           }
+
+          if (item.author) {
+            if (typeof item.author === 'object' && item.author.name) autor_nombre = item.author.name;
+            else if (typeof item.author === 'string') autor_nombre = item.author;
+          }
+          if (item.publisher) {
+            if (typeof item.publisher === 'object' && item.publisher.name) grupo_origen = item.publisher.name;
+            else if (typeof item.publisher === 'string') grupo_origen = item.publisher;
+          }
+
+          // Keywords / Etiquetas
+          if (item.keywords) {
+            if (typeof item.keywords === 'string') {
+              item.keywords.split(',').forEach((k: string) => {
+                const clean = k.trim();
+                if (clean && !etiquetas.includes(clean)) etiquetas.push(clean);
+              });
+            } else if (Array.isArray(item.keywords)) {
+              item.keywords.forEach((k: any) => {
+                const clean = String(k).trim();
+                if (clean && !etiquetas.includes(clean)) etiquetas.push(clean);
+              });
+            }
+          }
+
+          // Unidades (educationalLevel)
+          const edLevel = item.educationalLevel;
+          if (Array.isArray(edLevel)) {
+            edLevel.forEach((u: any) => {
+              const clean = String(u).toLowerCase().trim();
+              if (clean && !unidades.includes(clean)) unidades.push(clean);
+            });
+          } else if (typeof edLevel === 'string') {
+            const clean = edLevel.toLowerCase().trim();
+            if (clean && !unidades.includes(clean)) unidades.push(clean);
+          }
+
+          // Áreas de desarrollo (gameItem)
+          const gItems = item.gameItem;
+          if (Array.isArray(gItems)) {
+            gItems.forEach((gi: any) => {
+              const name = typeof gi === 'object' ? gi.name : String(gi);
+              if (name) {
+                const clean = name.toLowerCase().trim();
+                if (clean && !areas.includes(clean)) areas.push(clean);
+              }
+            });
+          }
+
+          // Lugares (gameLocation)
+          const gLocs = item.gameLocation;
+          if (Array.isArray(gLocs)) {
+            gLocs.forEach((gl: any) => {
+              const name = typeof gl === 'object' ? gl.name : String(gl);
+              if (name) {
+                const clean = name.trim();
+                if (clean && !lugares.includes(clean)) lugares.push(clean);
+              }
+            });
+          }
+
+          // Duración (timeRequired)
+          if (item.timeRequired) {
+            duracion = parseIsoDuration(String(item.timeRequired));
+          }
+
+          // Cantidad (numberOfPlayers)
+          if (item.numberOfPlayers) {
+            const nop = item.numberOfPlayers;
+            if (typeof nop === 'object') {
+              if (nop.minValue && nop.maxValue && nop.minValue !== nop.maxValue) {
+                cantidad = `${nop.minValue} a ${nop.maxValue}`;
+              } else if (nop.value) {
+                cantidad = String(nop.value);
+              } else if (nop.minValue) {
+                cantidad = String(nop.minValue);
+              }
+            } else {
+              cantidad = String(nop);
+            }
+          }
+
+          // Materiales (material)
+          if (item.material) {
+            if (Array.isArray(item.material)) {
+              materiales = item.material.map((m: any) => String(m).trim()).filter(Boolean).join(', ');
+            } else {
+              materiales = String(item.material).trim();
+            }
+          }
+
+          // Objetivos Generales (quest)
+          if (item.quest) {
+            if (typeof item.quest === 'object') {
+              objetivos_generales = item.quest.description || item.quest.name || '';
+            } else {
+              objetivos_generales = String(item.quest);
+            }
+          }
+
+          // Variaciones (workExample)
+          if (item.workExample) {
+            if (typeof item.workExample === 'object') {
+              variaciones = item.workExample.description || item.workExample.name || '';
+            } else {
+              variaciones = String(item.workExample);
+            }
+          }
+
+          // Recomendaciones (disambiguatingDescription)
+          if (item.disambiguatingDescription) {
+            recomendaciones = String(item.disambiguatingDescription).trim();
+          }
+
+          // Objetivos Educativos (educationalAlignment)
+          if (Array.isArray(item.educationalAlignment)) {
+            item.educationalAlignment.forEach((ea: any) => {
+              if (typeof ea === 'object') {
+                const t = ea.targetDescription || ea.targetName || '';
+                const c = ea.description || '';
+                if (t && !objetivos_educativos.some(oe => oe.texto === t)) {
+                  objetivos_educativos.push({
+                    texto: t,
+                    texto_infantil: t,
+                    texto_terminal: t,
+                    como_se_cumple: c,
+                    unidad: '',
+                    area: '',
+                  });
+                }
+              }
+            });
+          }
+
+          // Categorías
           if (item.articleSection) {
             const sec = String(item.articleSection).toLowerCase().trim();
-            const secSlug = sec.replace(/\s+/g, '-');
+            const secSlug = sec.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\-]+/g, '-').replace(/^-+|-+$/g, '');
             if (secSlug && !categorias.includes(secSlug)) categorias.push(secSlug);
+          }
+
+          if (Array.isArray(item.about)) {
+            item.about.forEach((ab: any) => {
+              if (ab?.url && typeof ab.url === 'string') {
+                const segs = ab.url.split('/').filter(Boolean);
+                const last = segs[segs.length - 1];
+                if (last && last !== 'blog' && !categorias.includes(last)) {
+                  categorias.push(last);
+                }
+              }
+            });
           }
         } else if (itemType === 'BreadcrumbList') {
           const list = item.itemListElement || [];
@@ -192,10 +374,36 @@ function extractPackageFromHtml(html: string, originalUrl: string, slug: string)
     return null;
   }
 
+  // 4. Intentar enriquecer los objetivos educativos con los datos de Supabase si existen
+  if (objetivos_educativos.length > 0) {
+    try {
+      const textos = objetivos_educativos.map(o => o.texto).filter(Boolean);
+      const { data: dbObjs } = await supabase
+        .from('progresion_objetivos')
+        .select('id, texto_infantil, texto_terminal, rango_edad, area:progresion_areas(nombre), unidad:unidades(nombre, colores)')
+        .in('texto_infantil', textos);
+
+      if (dbObjs && dbObjs.length > 0) {
+        objetivos_educativos.forEach(obj => {
+          const match = dbObjs.find(d => d.texto_infantil === obj.texto || d.texto_terminal === obj.texto);
+          if (match) {
+            obj.codigo = match.id;
+            obj.rango_edad = match.rango_edad || '';
+            obj.unidad = (match.unidad as any)?.nombre || '';
+            obj.area = (match.area as any)?.nombre || '';
+            obj.color = (match.unidad as any)?.colores?.primario || '#cb2733';
+          }
+        });
+      }
+    } catch {
+      // Ignore enrichment errors
+    }
+  }
+
   return {
     schema_version: '1.0',
     exportado_desde: {
-      nombre_grupo: 'Web Remota',
+      nombre_grupo: grupo_origen,
       url_sitio: originalUrl,
       fecha_exportacion: new Date().toISOString(),
     },
@@ -205,24 +413,24 @@ function extractPackageFromHtml(html: string, originalUrl: string, slug: string)
       extracto,
       contenido_html: contenido,
       imagen_destacada: imagen,
-      etiquetas: [],
+      etiquetas,
       categorias_slugs: categorias,
       metadata: {
-        unidades: [],
-        areas_desarrollo: [],
-        duracion: '',
-        cantidad: '',
-        lugares: [],
-        materiales: '',
-        objetivos_generales: '',
-        variaciones: '',
-        recomendaciones: '',
+        unidades,
+        areas_desarrollo: areas,
+        duracion,
+        cantidad,
+        lugares,
+        materiales,
+        objetivos_generales,
+        variaciones,
+        recomendaciones,
         justificacion_areas: '',
-        objetivos_educativos: [],
+        objetivos_educativos,
         descargas: [],
         origen_atribucion: {
-          autor_nombre: 'Comunidad Guías y Scouts',
-          grupo_origen: 'Importación Externa',
+          autor_nombre,
+          grupo_origen,
           url_original: originalUrl,
         },
       },
@@ -341,9 +549,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(directJson);
     }
 
-    // Si es HTML, extraer datos mediante JSON-LD / OpenGraph
+    // Si es HTML, extraer datos exhaustivos mediante JSON-LD / OpenGraph
     const html = await directRes.text();
-    const scrapedPkg = extractPackageFromHtml(html, targetUrl.trim(), slug);
+    const scrapedPkg = await extractPackageFromHtml(html, targetUrl.trim(), slug);
 
     if (scrapedPkg && scrapedPkg.actividad?.titulo) {
       return NextResponse.json(scrapedPkg);
