@@ -370,7 +370,7 @@ export default function CrearArticuloPage() {
     const act = pkg.actividad;
     setValue('titulo', act.titulo || '');
     setValue('extracto', act.extracto || '');
-    setValue('contenido', act.contenido_html || '');
+    setValue('contenido', act.contenido_html || '', { shouldDirty: true });
     setValue('imagen_destacada', act.imagen_destacada || '');
 
     if (Array.isArray(act.etiquetas)) {
@@ -408,7 +408,16 @@ export default function CrearArticuloPage() {
         setValue('objetivos_input', formatearObjs(rawObjs));
       }
       if (m.duracion) setValue('duracion', m.duracion);
-      if (m.cantidad) setValue('cantidad', m.cantidad);
+      if (m.cantidad || m.participantes) {
+        const rawCant = String(m.cantidad || m.participantes).trim();
+        const digits = rawCant.replace(/\D/g, '');
+        const matched = PARTICIPANTES.find(
+          (p) =>
+            p.toLowerCase() === rawCant.toLowerCase() ||
+            (digits && p.replace(/\D/g, '') === digits)
+        );
+        setValue('cantidad', matched || rawCant);
+      }
       if (m.variaciones) setValue('variaciones', m.variaciones);
       if (m.recomendaciones) setValue('recomendaciones', m.recomendaciones);
       if (m.justificacion_areas) setValue('justificacion_areas', m.justificacion_areas);

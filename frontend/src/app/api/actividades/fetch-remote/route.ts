@@ -4,6 +4,66 @@ import type { ScoutActivityPackage } from '@/types/interoperabilidad';
 
 export const dynamic = 'force-dynamic';
 
+const PARTICIPANTES_OPTIONS = [
+  'individual', '02 participantes', '04 participantes', '06 participantes', '08 participantes', 
+  '10 participantes', '12 participantes', '16 participantes', '24 participantes', '32 participantes'
+];
+
+function normalizeCantidad(val: any): string {
+  if (!val) return '';
+  const s = String(val).trim();
+  const direct = PARTICIPANTES_OPTIONS.find((p) => p.toLowerCase() === s.toLowerCase());
+  if (direct) return direct;
+  const digits = s.replace(/\D/g, '');
+  if (digits) {
+    const n = parseInt(digits, 10);
+    if (n === 1) return 'individual';
+    const padded = `${n < 10 ? '0' + n : n} participantes`;
+    const found = PARTICIPANTES_OPTIONS.find((p) => p === padded);
+    if (found) return found;
+    return `${n} participantes`;
+  }
+  return s;
+}
+
+function formatTextToSemanticHtml(raw: string): string {
+  if (!raw) return '';
+  if (/<(p|div|ul|ol|table|h1|h2|h3|h4)[\s>]/i.test(raw)) {
+    return raw;
+  }
+
+  if (raw.includes('•')) {
+    const parts = raw.split('•').map((p) => p.trim()).filter(Boolean);
+    const htmlBlocks: string[] = [];
+
+    parts.forEach((part, index) => {
+      let formatted = part;
+      const colonIdx = formatted.indexOf(':');
+      if (colonIdx > 0 && colonIdx < 50) {
+        const label = formatted.slice(0, colonIdx + 1);
+        const rest = formatted.slice(colonIdx + 1).trim();
+        formatted = `<strong>${label}</strong> ${rest}`;
+      }
+
+      if (index === 0 && !raw.trim().startsWith('•')) {
+        htmlBlocks.push(`<p>${formatted}</p>`);
+      } else {
+        htmlBlocks.push(`<p><br>• ${formatted}</p>`);
+      }
+    });
+
+    return `<div>${htmlBlocks.join('')}</div>`;
+  }
+
+  const paras = raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (paras.length > 1) {
+    const blocks = paras.map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`);
+    return `<div>${blocks.join('')}</div>`;
+  }
+
+  return `<p>${raw}</p>`;
+}
+
 function parseIsoDuration(dur: string): string {
   if (!dur || !dur.startsWith('PT')) return dur || '';
   const m = dur.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i);
@@ -78,7 +138,7 @@ function buildPackageFromArt(art: any, originUrl: string): ScoutActivityPackage 
           ? meta.areas_desarrollo
           : (Array.isArray(meta.areas) ? meta.areas : []),
         duracion: meta.duracion || '',
-        cantidad: meta.cantidad || '',
+        cantidad: normalizeCantidad(meta.cantidad || meta.participantes || ''),
         lugares: Array.isArray(meta.lugares) ? meta.lugares : (meta.lugar ? [meta.lugar] : []),
         materiales: Array.isArray(meta.materiales) ? meta.materiales.join(', ') : (meta.materiales || ''),
         objetivos_generales: Array.isArray(meta.objetivos_generales || meta.objetivos)
@@ -159,11 +219,7 @@ async function extractPackageFromHtml(html: string, originalUrl: string, slug: s
             else if (typeof img === 'string') imagen = img;
           }
           if (!contenido && item.articleBody) {
-            const paragraphs = item.articleBody
-              .split(/\n\s*\n|\n/)
-              .map((p: string) => p.trim())
-              .filter(Boolean);
-            contenido = paragraphs.map((p: string) => `<p>${p}</p>`).join('');
+            contenido = formatTextToSemanticHtml(String(item.articleBody));
           }
 
           if (item.author) {
@@ -234,17 +290,19 @@ async function extractPackageFromHtml(html: string, originalUrl: string, slug: s
           // Cantidad (numberOfPlayers)
           if (item.numberOfPlayers) {
             const nop = item.numberOfPlayers;
+            let rawNop: any = '';
             if (typeof nop === 'object') {
               if (nop.minValue && nop.maxValue && nop.minValue !== nop.maxValue) {
-                cantidad = `${nop.minValue} a ${nop.maxValue}`;
+                rawNop = `${nop.minValue} a ${nop.maxValue}`;
               } else if (nop.value) {
-                cantidad = String(nop.value);
+                rawNop = nop.value;
               } else if (nop.minValue) {
-                cantidad = String(nop.minValue);
+                rawNop = nop.minValue;
               }
             } else {
-              cantidad = String(nop);
+              rawNop = nop;
             }
+            cantidad = normalizeCantidad(rawNop);
           }
 
           // Materiales (material)
@@ -366,7 +424,7 @@ async function extractPackageFromHtml(html: string, originalUrl: string, slug: s
     if (articleMatch) {
       contenido = articleMatch[1].trim();
     } else if (extracto) {
-      contenido = `<p>${extracto}</p>`;
+      contenido = formatTextToSemanticHtml(extracto);
     }
   }
 
@@ -520,6 +578,31 @@ export async function GET(req: NextRequest) {
           const data = await exportRes.json();
           if (data && data.actividad) {
             return NextResponse.json(data);
+          }
+        }
+      } catch {
+        // Fallback to direct fetch
+      }
+    }
+
+    // 2.5 Si el origen es nuamana.cl y tenemos slug, consultar directamente la API pública de Supabase de NuaMana
+    if (slug && (parsedUrl.hostname.includes('nuamana.cl') || targetUrl.includes('nuamana.cl'))) {
+      try {
+        const nuamanaUrl = `https://api-supabase.nuamana.cl/rest/v1/articulos?select=id,titulo,slug,extracto,contenido,imagen_destacada,etiquetas,metadata,created_at,articulo_categorias(categorias(id,nombre,slug)),articulo_objetivos_educativos(como_se_cumple,objetivo:progresion_objetivos(id,texto_infantil,texto_terminal,rango_edad,area:progresion_areas(nombre),unidad:unidades(nombre,colores)))&slug=eq.${encodeURIComponent(slug)}`;
+        const nuamanaRes = await fetch(nuamanaUrl, {
+          headers: {
+            apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzgzMzEzMjU5LCJleHAiOjI1NzE3MTMyNTl9.B083YvjowlaTpg54mXJST6GEfWrtqX76ozdSutlWPSs',
+            Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzgzMzEzMjU5LCJleHAiOjI1NzE3MTMyNTl9.B083YvjowlaTpg54mXJST6GEfWrtqX76ozdSutlWPSs',
+            Accept: 'application/json',
+          },
+          next: { revalidate: 0 },
+        });
+
+        if (nuamanaRes.ok) {
+          const rows = await nuamanaRes.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            const pkg = buildPackageFromArt(rows[0], 'https://nuamana.cl');
+            return NextResponse.json(pkg);
           }
         }
       } catch {
