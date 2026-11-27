@@ -30,7 +30,7 @@ const LUGARES_TREE = [
   { name: 'Interior', children: ['Bus', 'Gimnacio', 'Sala', 'Salón'] }
 ]
 
-const UNIT_MAP: Record<string, number> = { 'manada': 1, 'compañía': 2, 'tropa': 3, 'avanzada': 4, 'clan': 5 }
+const UNIT_MAP: Record<string, number> = { 'bandada': 6, 'golondrinas': 6, 'manada': 1, 'compañía': 2, 'compania': 2, 'tropa': 3, 'avanzada': 4, 'clan': 5 }
 const AREA_MAP: Record<string, number> = { 'corporalidad': 1, 'creatividad': 2, 'carácter': 3, 'afectividad': 4, 'sociabilidad': 5, 'espiritualidad': 6 }
 
 interface LugarNode {
@@ -561,7 +561,7 @@ export default function CrearArticuloPage() {
                     <div className="space-y-2">
                       <label className="text-[1em] uppercase opacity-60 tracking-widest">Unidades</label>
                       <div className="space-y-1">
-                        {['manada', 'compañía', 'tropa', 'avanzada', 'clan'].map(u => (
+                        {['bandada', 'manada', 'compañía', 'tropa', 'avanzada', 'clan'].map(u => (
                           <label key={u} className="flex items-center gap-2 text-[1em] cursor-pointer capitalize font-bold"><input type="checkbox" value={u} {...register('unidades')} className="w-4 h-4 rounded text-blclr7" /> {u}</label>
                         ))}
                       </div>

@@ -32,7 +32,8 @@ interface CategoriaFiltro {
 
 const RAMAS_OPTIONS = [
   { key: 'todas', label: 'Todas las Unidades' },
-  { key: 'manada', label: 'Manada / Golondrinas' },
+  { key: 'bandada', label: 'Bandada / Golondrinas' },
+  { key: 'manada', label: 'Manada / Lobatos' },
   { key: 'compania', label: 'Compañía / Guías' },
   { key: 'tropa', label: 'Tropa / Scouts' },
   { key: 'avanzada', label: 'Avanzada / Pioneros' },
@@ -48,7 +49,8 @@ function getBranchCanonical(name?: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim()
-  if (s.includes('manada') || s.includes('lobato') || s.includes('lobezna') || s.includes('bandada') || s.includes('golondrina')) return 'manada'
+  if (s.includes('bandada') || s.includes('golondrina')) return 'bandada'
+  if (s.includes('manada') || s.includes('lobato') || s.includes('lobezna')) return 'manada'
   if (s.includes('compania') || s.includes('guia')) return 'compania'
   if (s.includes('tropa') || s.includes('scout')) return 'tropa'
   if (s.includes('avanzada') || s.includes('pionero') || s.includes('pionera')) return 'avanzada'
