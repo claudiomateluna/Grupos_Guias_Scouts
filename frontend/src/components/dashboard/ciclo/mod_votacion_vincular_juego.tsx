@@ -36,10 +36,17 @@ export default function DashModVincularJuego({ isOpen, onClose, cicloActivo, onS
   const fetchJuegos = async () => {
     setLoading(true)
     try {
+      const { data: catJd } = await supabase
+        .from('categorias')
+        .select('id')
+        .eq('slug', 'juegos-democraticos')
+        .maybeSingle()
+      const targetCatId = catJd?.id || 8
+
       const { data: relaciones } = await supabase
         .from('articulo_categorias')
         .select('articulo_id')
-        .eq('categoria_id', 8)
+        .eq('categoria_id', targetCatId)
         
       if (relaciones && relaciones.length > 0) {
         const articleIds = relaciones.map(r => r.articulo_id)
