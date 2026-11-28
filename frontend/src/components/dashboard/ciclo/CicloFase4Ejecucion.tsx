@@ -12,6 +12,16 @@ function parseLocalDate(dateStr: string | null | undefined): Date | null {
   const [y, m, d] = parts.map(Number)
   return new Date(y, m - 1, d)
 }
+
+function isLightColor(hexColor: string): boolean {
+  if (!hexColor || !hexColor.startsWith('#')) return false
+  const hex = hexColor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16) || 0
+  const g = parseInt(hex.substring(2, 4), 16) || 0
+  const b = parseInt(hex.substring(4, 6), 16) || 0
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  return luminance > 0.6
+}
 import { getBitacoraName } from '@/lib/bitacora-utils'
 import { UNIT_IDS } from '@/lib/unit-constants'
 import { projectService } from '@/services/projectService'
@@ -142,7 +152,11 @@ export default function CicloFase4Ejecucion({
           {canManage && cicloActivo.fase_actual === 4 && !inactive && (
             <button 
               onClick={onNuevaActividad}
-              className="px-6 py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-black uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all text-sm tracking-widest shrink-0"
+              style={{ 
+                backgroundColor: unitColor, 
+                color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
+              }}
+              className="px-6 py-3 font-black uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all text-sm tracking-widest shrink-0 border-none"
             >
               🆕 Nueva Actividad
             </button>
@@ -160,7 +174,14 @@ export default function CicloFase4Ejecucion({
           return (
             <div key={dateKey} className="space-y-3">
               <div className="flex items-center gap-3 px-2">
-                <div className="w-16 h-16 rounded-2xl flex flex-col items-center justify-center shrink-0 text-pclr12" style={{ backgroundColor: unitColor, border: `2px solid ${unitColor}40` }}>
+                <div 
+                  className="w-16 h-16 rounded-2xl flex flex-col items-center justify-center shrink-0 shadow-sm" 
+                  style={{ 
+                    backgroundColor: unitColor, 
+                    color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff',
+                    border: `2px solid ${unitColor}40` 
+                  }}
+                >
                   <span className="text-3xl font-black font-display leading-none">{dayNumber}</span>
                   <span className="text-[0.8em] font-bold uppercase leading-none mt-0.5">{monthYear.split(' ')[0]}</span>
                 </div>
@@ -184,7 +205,7 @@ export default function CicloFase4Ejecucion({
                           {canManage && cicloActivo.fase_actual === 4 && !inactive && (
                             <button 
                               onClick={() => onMover(p)}
-                              className="text-xs font-black uppercase tracking-widest opacity-50 hover:opacity-100 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all flex items-center gap-1 border-none bg-transparent shrink-0"
+                              className="px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider text-pclr4 dark:text-pdclr4 bg-pclr3/70 dark:bg-pdclr3 hover:bg-pclr3 dark:hover:bg-pdclr10 border border-pclr13 dark:border-pdclr13 transition-all flex items-center gap-1 shrink-0"
                             >
                               📅 Mover
                             </button>
@@ -198,20 +219,26 @@ export default function CicloFase4Ejecucion({
                         <p className="text-sm italic opacity-70 line-clamp-3">{p.descripcion}</p>
                       </div>
                       
-                      <div className="flex flex-wrap items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
                         {p.es_actividad_programada ? (
                           <div className="flex items-center gap-2">
-                            <span 
-                              className="px-2.5 py-0.5 rounded-full text-[0.8em] font-extrabold uppercase shadow-sm border text-pclr12"
-                              style={{ backgroundColor: p.es_especialidad ? '#a855f7' : unitColor }}
-                            >
-                              {p.es_especialidad ? '🎖️ Especialidad' : '📅 Unidad'}
-                            </span>
+                            {(() => {
+                              const badgeBg = p.es_especialidad ? '#a855f7' : unitColor
+                              const badgeText = isLightColor(badgeBg) ? '#1b1b1b' : '#ffffff'
+                              return (
+                                <span 
+                                  className="px-2.5 py-0.5 rounded-full text-[0.8em] font-extrabold uppercase shadow-sm border border-black/10"
+                                  style={{ backgroundColor: badgeBg, color: badgeText }}
+                                >
+                                  {p.es_especialidad ? '🎖️ Especialidad' : '📅 Unidad'}
+                                </span>
+                              )
+                            })()}
                             {canManage && p.actividad_programada_estado === 'borrador' && (
                               <button
                                 onClick={() => handlePublishActivity(p.id)}
                                 disabled={publishingId === p.id}
-                                className="px-3 py-1 rounded-full text-[0.75em] font-extrabold uppercase bg-pclr6 text-pclr12 hover:bg-pclr6 disabled:opacity-50 transition-all"
+                                className="px-3 py-1 rounded-full text-[0.75em] font-extrabold uppercase bg-pclr6 text-white hover:brightness-110 disabled:opacity-50 transition-all shadow-sm"
                               >
                                 {publishingId === p.id ? '...' : '📤 Publicar'}
                               </button>
@@ -221,25 +248,29 @@ export default function CicloFase4Ejecucion({
                           <a 
                             href={`/blog/actividades/${p.articulo.slug}`} 
                             target="_blank" 
-                            className="text-sm font-black uppercase tracking-widest underline decoration-2 underline-offset-4 opacity-60 hover:opacity-100 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all flex items-center gap-2"
+                            className="px-3 py-1.5 rounded-xl bg-pclr3/70 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-xs sm:text-sm font-black uppercase tracking-wider hover:bg-pclr3 dark:hover:bg-pdclr10 hover:scale-105 transition-all flex items-center gap-1.5 shadow-sm"
                           >
                             <span>📋</span> Ficha de Actividad
                           </a>
                         ) : p.es_grupal_global && p.fichas_vinculadas && p.fichas_vinculadas.length > 0 ? (
                           <div className="flex flex-wrap gap-2">
                             {p.fichas_vinculadas.map((f: any) => (
-                              <a key={f.id} href={`/blog/actividades/${f.slug}`} target="_blank"
-                                 className="px-3 py-1 bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4 rounded-full text-xs font-bold hover:bg-pclr10 flex items-center gap-1">
+                              <a 
+                                key={f.id} 
+                                href={`/blog/actividades/${f.slug}`} 
+                                target="_blank"
+                                className="px-3 py-1.5 rounded-xl bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-xs font-bold hover:brightness-125 transition-all flex items-center gap-1 shadow-sm"
+                              >
                                 📋 {f.titulo}
                               </a>
                             ))}
                           </div>
                         ) : p.es_grupal_global ? (
-                          <span className="text-sm font-black uppercase tracking-widest opacity-40 flex items-center gap-2">
+                          <span className="text-xs sm:text-sm font-black uppercase tracking-wider opacity-60 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pclr3/50 dark:bg-pdclr3/50 border border-pclr13 dark:border-pdclr13">
                             <span>👥</span> Actividad Grupal
                           </span>
                         ) : (
-                          <span className="text-sm font-black uppercase tracking-widest opacity-30 flex items-center gap-2">
+                          <span className="text-xs sm:text-sm font-black uppercase tracking-wider opacity-50 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pclr3/40 dark:bg-pdclr3/40 border border-pclr13 dark:border-pdclr13">
                             <span>⚠️</span> Sin Ficha
                           </span>
                         )}
@@ -247,7 +278,7 @@ export default function CicloFase4Ejecucion({
                         {(cicloActivo?.unidad_id ?? perfil?.unidad_id) != null && ((cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.AVANZADA || (cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.CLAN) && (
                           <button
                             onClick={() => handleProjectWizardOpen(p.titulo)}
-                            className="text-sm font-black uppercase tracking-widest text-pclr4 dark:text-pdclr4 hover:opacity-100 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all flex items-center gap-2 border-none bg-transparent"
+                            className="px-3 py-1.5 rounded-xl bg-pclr3/70 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-xs sm:text-sm font-black uppercase tracking-wider hover:bg-pclr3 dark:hover:bg-pdclr10 hover:scale-105 transition-all flex items-center gap-1.5 shadow-sm"
                           >
                             <span>📋</span> Proyecto {(cicloActivo?.unidad_id ?? perfil?.unidad_id) === UNIT_IDS.AVANZADA ? 'Empresa' : '12 Pasos'}
                           </button>
@@ -260,8 +291,10 @@ export default function CicloFase4Ejecucion({
                               setEvalActividadText(p.evaluacion || '');
                               setIsModEvalActividadOpen(true);
                             }}
-                            className={`text-sm font-black uppercase tracking-widest flex items-center gap-2 transition-all border-none bg-transparent ${
-                              p.evaluacion ? 'text-pclr6 opacity-100' : 'opacity-60 hover:opacity-100 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4'
+                            className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border hover:scale-105 shadow-sm ${
+                              p.evaluacion 
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-400/40 font-extrabold' 
+                                : 'bg-pclr3/70 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr10'
                             }`}
                           >
                             <span>{p.evaluacion ? '✅' : '📝'}</span> {p.evaluacion ? 'Evaluada' : 'Evaluar'}
@@ -274,7 +307,7 @@ export default function CicloFase4Ejecucion({
                               setSelectedPropuesta(p);
                               setIsModAsistenciaOpen(true);
                             }}
-                            className="text-sm font-black uppercase tracking-widest opacity-60 hover:opacity-100 hover:text-pclr6 transition-all flex items-center gap-2 border-none bg-transparent"
+                            className="px-3 py-1.5 rounded-xl bg-pclr3/70 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-xs sm:text-sm font-black uppercase tracking-wider hover:bg-pclr3 dark:hover:bg-pdclr10 hover:scale-105 transition-all flex items-center gap-1.5 shadow-sm"
                           >
                             <span>👥</span> Asistencia
                           </button>
@@ -286,7 +319,7 @@ export default function CicloFase4Ejecucion({
                               setSelectedPropuesta(p);
                               setIsModResenaOpen(true);
                             }}
-                            className="text-sm font-black uppercase tracking-widest opacity-60 hover:opacity-100 hover:text-pclr5 transition-all flex items-center gap-2 border-none bg-transparent"
+                            className="px-3 py-1.5 rounded-xl bg-pclr3/70 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-xs sm:text-sm font-black uppercase tracking-wider hover:bg-pclr3 dark:hover:bg-pdclr10 hover:scale-105 transition-all flex items-center gap-1.5 shadow-sm"
                           >
                             <span>⭐</span> Calificar
                           </button>
@@ -298,7 +331,7 @@ export default function CicloFase4Ejecucion({
                               setSelectedPropuesta(p);
                               setIsModEvalNNJOpen(true);
                             }}
-                            className="text-sm font-black uppercase tracking-widest text-pclr4 dark:text-pdclr4 hover:opacity-100 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all flex items-center gap-2 border-none bg-transparent"
+                            className="px-3 py-1.5 rounded-xl bg-pclr3/70 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-xs sm:text-sm font-black uppercase tracking-wider hover:bg-pclr3 dark:hover:bg-pdclr10 hover:scale-105 transition-all flex items-center gap-1.5 shadow-sm"
                           >
                             <span>🎯</span> Evaluar Objetivos
                           </button>
@@ -316,7 +349,11 @@ export default function CicloFase4Ejecucion({
                             })
                             setIsModBitacoraOpen(true)
                           }}
-                          className="w-full sm:w-auto px-6 py-4 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[0.9em] font-black uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all tracking-widest flex items-center justify-center gap-2 border-none"
+                          style={{ 
+                            backgroundColor: unitColor, 
+                            color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
+                          }}
+                          className="w-full sm:w-auto px-6 py-4 text-[0.9em] font-black uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all tracking-widest flex items-center justify-center gap-2 border-none"
                         >
                           <span>📸</span> Escribir en {getBitacoraName(cicloActivo?.unidad_id ?? perfil.unidad_id ?? null)}
                         </button>
@@ -337,7 +374,11 @@ export default function CicloFase4Ejecucion({
             {canManage && cicloActivo.fase_actual === 4 && !inactive && (
               <button 
                 onClick={onNuevaActividad}
-                className="mt-6 px-8 py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-black uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all text-sm tracking-widest"
+                style={{ 
+                  backgroundColor: unitColor, 
+                  color: isLightColor(unitColor) ? '#1b1b1b' : '#ffffff' 
+                }}
+                className="mt-6 px-8 py-3 font-black uppercase rounded-2xl shadow-lg hover:scale-105 active:scale-95 transition-all text-sm tracking-widest border-none"
               >
                 🆕 Crear Primera Actividad
               </button>

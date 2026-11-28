@@ -227,14 +227,14 @@ export default function DashModCrearActividadFase4({ isOpen, onClose, cicloId, p
             <button 
               type="submit" 
               disabled={loading}
-              className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white font-black font-display uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest"
+              className="flex-1 py-4 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 font-black font-display uppercase rounded-2xl shadow-xl hover:brightness-110 active:scale-95 transition-all tracking-widest"
             >
               {loading ? '⌛ Creando...' : '✨ Crear Actividad'}
             </button>
             <button 
               type="button" 
               onClick={onClose}
-              className="px-6 py-4 bg-pclr3 dark:bg-pdclr3 text-pclr7 rounded-2xl font-bold uppercase"
+              className="px-6 py-4 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 hover:bg-pclr13 dark:hover:bg-pdclr13 rounded-2xl font-bold uppercase transition-all"
             >
               Cancelar
             </button>
