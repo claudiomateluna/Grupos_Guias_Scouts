@@ -181,38 +181,38 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center p-2 bg-pclr2 dark:bg-pdclr2 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="bg-pclr1 dark:bg-pdclr1 w-full max-w-2xl rounded-[1rem] shadow-2xl overflow-hidden border-4 border-pclr1 dark:border-pdclr1 animate-in zoom-in duration-300 flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-[999] flex items-center justify-center p-2 bg-pclr2/80 dark:bg-pdclr2/80 backdrop-blur-md animate-in fade-in duration-300">
+      <div className="bg-pclr1 dark:bg-pdclr1 w-full max-w-2xl rounded-[1.5rem] shadow-2xl overflow-hidden border border-pclr13 dark:border-pdclr13 animate-in zoom-in duration-300 flex flex-col max-h-[90vh]">
         
-        <div className="p-2 pb-2 space-y-2 border-b border-pclr13 dark:border-pdclr13">
-          <span className="text-[1em] font-bold uppercase text-pclr4 dark:text-pdclr4">
+        <div className="p-4 sm:p-6 pb-3 space-y-1.5 border-b border-pclr13 dark:border-pdclr13">
+          <span className="text-[0.85em] font-black uppercase tracking-wider text-pclr4/70 dark:text-pdclr4/70 block">
             {perfil.id === targetNNJ.id ? 'Autoevaluación' : `Evaluando a ${targetNNJ.nombres}`}
           </span>
-          <h3 className="text-2xl font-black uppercase text-pclr4 dark:text-pdclr4 leading-tight">
+          <h3 className="text-xl sm:text-2xl font-black uppercase text-pclr4 dark:text-pdclr4 leading-tight">
             {propuesta?.titulo}
           </h3>
-          <p className="text-sm italic opacity-60">
+          <p className="text-[0.9em] italic text-pclr4/70 dark:text-pdclr4/70">
             {perfil.id === targetNNJ.id 
               ? `Evalúa cuánto sientes que desarrollaste cada ${term} en esta actividad.`
               : `Evalúa el desarrollo de cada ${term} observado en el NNJ.`}
           </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-2 pt-4 space-y-4 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
           {loading ? (
-            <div className="py-20 text-center animate-pulse uppercase font-black text-[0.8em] opacity-40 tracking-widest">
+            <div className="py-20 text-center animate-pulse uppercase font-black text-[0.85em] opacity-50 tracking-widest text-pclr4 dark:text-pdclr4">
               Identificando {term}s...
             </div>
           ) : (
             <>
               {objetivos.map((obj, idx) => (
-                <div key={idx} className="space-y-2 p-2 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] border border-pclr13 dark:border-pdclr13">
+                <div key={idx} className="space-y-3 p-4 bg-pclr2 dark:bg-pdclr2 rounded-2xl border border-pclr13 dark:border-pdclr13">
                   <div className="flex justify-between items-start gap-4">
-                    <span className="px-2 py-1 bg-pclr1 dark:bg-pdclr1 rounded-full text-[1.2em] font-bold uppercase border border-pclr13 dark:border-pdclr13 text-pclr4 dark:text-pdclr4">
+                    <span className="px-3 py-1 bg-pclr1 dark:bg-pdclr1 rounded-full text-[0.8em] font-bold uppercase border border-pclr13 dark:border-pdclr13 text-pclr4 dark:text-pdclr4">
                       {obj.area}
                     </span>
                   </div>
-                  <h4 className="text-[1.2em] font-bold dark:text-pclr12">
+                  <h4 className="text-[1.05em] font-bold text-pclr4 dark:text-pdclr4 leading-snug">
                     {obj.texto}
                   </h4>
 
@@ -224,19 +224,22 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
                       return (
                         <button
                           key={step.value}
+                          type="button"
                           onClick={() => handleSelect(obj.texto, obj.area, step.value)}
-                          className={`p-2 text-left text-[1em] rounded-xl border-2 transition-all flex items-center gap-2 ${
+                          className={`p-3 text-left text-[0.95em] rounded-xl border-2 transition-all flex items-center gap-3 ${
                             isSelected 
-                              ? 'bg-pclr10 border-pclr14 text-pclr12 shadow-lg scale-[1.02]' 
-                              : 'bg-pclr1 dark:bg-pdclr1 border-pclr13 dark:border-transparent opacity-70 hover:opacity-100 hover:border-pclr14'
+                              ? 'bg-pclr10 dark:bg-pdclr10 border-pclr14 dark:border-pdclr14 text-pclr12 dark:text-pdclr12 shadow-md scale-[1.01]' 
+                              : 'bg-pclr1 dark:bg-pdclr1 border-pclr13 dark:border-pdclr13 text-pclr4 dark:text-pdclr4 hover:border-pclr10/50 hover:bg-pclr3/50 dark:hover:bg-pdclr3/50'
                           }`}
                         >
-                          <span className={`w-6 h-6 rounded-full flex items-center justify-center font-black ${
-                            isSelected ? 'bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4' : 'bg-pclr3 dark:bg-pdclr3'
+                          <span className={`w-7 h-7 rounded-full flex items-center justify-center font-black shrink-0 text-[0.9em] ${
+                            isSelected 
+                              ? 'bg-pclr12 text-pclr10 font-black shadow-sm' 
+                              : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13'
                           }`}>
                             {step.value}
                           </span>
-                          <span className="font-medium">{label}</span>
+                          <span className="font-semibold leading-snug">{label}</span>
                         </button>
                       )
                     })}
@@ -244,7 +247,7 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
                 </div>
               ))}
               {objetivos.length === 0 && (
-                <div className="py-20 text-center opacity-40 italic">
+                <div className="py-20 text-center opacity-60 italic text-pclr4 dark:text-pdclr4">
                   Esta actividad no tiene {term}s educativos vinculados.
                 </div>
               )}
@@ -252,17 +255,19 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
           )}
         </div>
 
-        <div className="p-8 pt-4 border-t border-pclr13 dark:border-pdclr13 flex gap-4 bg-pclr3 dark:bg-pdclr3">
+        <div className="p-4 sm:p-6 pt-4 border-t border-pclr13 dark:border-pdclr13 flex gap-3 bg-pclr3 dark:bg-pdclr3 shrink-0">
           <button 
+            type="button"
             onClick={onClose}
-            className="flex-1 py-4 text-xs font-black uppercase tracking-widest text-pclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all"
+            className="flex-1 py-3.5 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 font-black uppercase rounded-2xl tracking-wider text-[0.9em] hover:bg-pclr2 dark:hover:bg-pdclr2 shadow-sm transition-all"
           >
             Después
           </button>
           <button 
+            type="button"
             onClick={guardarEvaluacion}
             disabled={saving || loading || objetivos.length === 0}
-            className="flex-[2] py-4 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-xs font-black uppercase rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all tracking-widest disabled:opacity-50 disabled:grayscale"
+            className="flex-[2] py-3.5 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-[0.9em] font-black uppercase rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? '⌛ Guardando...' : '🚀 Finalizar Evaluación'}
           </button>

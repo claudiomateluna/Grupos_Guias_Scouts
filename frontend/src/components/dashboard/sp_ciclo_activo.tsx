@@ -836,7 +836,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
             <div className="p-8 pt-0 text-center">
               <button 
                 onClick={() => setIsModRadarOpen(false)}
-                className="px-8 py-4 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-xs font-black uppercase rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all tracking-widest"
+                className="px-8 py-3.5 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-[0.9em] font-black uppercase rounded-2xl shadow-md hover:bg-pclr10 hover:text-pclr12 active:scale-95 transition-all tracking-wider"
               >
                 Cerrar Vista
               </button>

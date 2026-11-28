@@ -9,6 +9,16 @@ import type { Perfil } from '@/types'
 
 type ProgresionObjetivo = ProgresionObjetivoBase & { texto_terminal?: string; texto_infantil?: string }
 
+function isLightColor(hexColor: string): boolean {
+  if (!hexColor || !hexColor.startsWith('#')) return false
+  const hex = hexColor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16) || 0
+  const g = parseInt(hex.substring(2, 4), 16) || 0
+  const b = parseInt(hex.substring(4, 6), 16) || 0
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  return luminance > 0.6
+}
+
 interface AvanceDefault {
   objetivo_id: string
   estado?: string | null
@@ -273,8 +283,11 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                                   handleSelfEvalValue(obj.id, val || 0)
                                 }
                               }}
-                              className="px-3 py-1.5 bg-pclr10 hover:brightness-110 text-pclr12 rounded-lg text-[0.8em] font-bold uppercase transition-all shadow-sm"
-                              style={{ backgroundColor: themePrimary, color: themeSecondary }}
+                              className="px-3 py-1.5 rounded-lg text-[0.8em] font-bold uppercase transition-all shadow-sm hover:brightness-110 border border-pclr13 dark:border-pdclr13"
+                              style={{ 
+                                backgroundColor: themePrimary, 
+                                color: isLightColor(themePrimary) ? '#1b1b1b' : (themeSecondary || '#ffffff') 
+                              }}
                             >
                               {val !== undefined && val !== null ? '✏️ Corregir Autoevaluación' : '✨ Autoevaluar'}
                             </button>
@@ -290,8 +303,11 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                                   handleParentEvalValue(obj.id, valApoderado || 0)
                                 }
                               }}
-                              className="px-3 py-1.5 bg-pclr5 hover:brightness-110 text-pclr12 rounded-lg text-[0.9em] font-bold uppercase transition-all shadow-sm"
-                              style={{ backgroundColor: themePrimary, borderColor: themePrimary, color: themeSecondary }}
+                              className="px-3 py-1.5 rounded-lg text-[0.85em] font-bold uppercase transition-all shadow-sm hover:brightness-110 border border-pclr13 dark:border-pdclr13"
+                              style={{ 
+                                backgroundColor: themePrimary, 
+                                color: isLightColor(themePrimary) ? '#1b1b1b' : (themeSecondary || '#ffffff') 
+                              }}
                             >
                               {valApoderado !== undefined && valApoderado !== null ? '✏️ Nota Apoderado' : '✨ Evaluar'}
                             </button>
@@ -308,20 +324,22 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                                     handleLeaderEvalValue(obj.id, valDirigente || 0)
                                   }
                                 }}
-                                className="px-3 py-1.5 bg-pclr3 dark:bg-pdclr1 hover:bg-pclr3 dark:hover:bg-pdclr3 dark:bg-pdclr3 dark:hover:bg-pdclr1 text-pclr4 dark:text-pdclr4 rounded-lg text-[0.9em] font-bold uppercase transition-all"
-                                style={{ backgroundColor: themePrimary, borderColor: themePrimary, color: themeSecondary }}
+                                className="px-3 py-1.5 rounded-lg text-[0.85em] font-bold uppercase transition-all hover:brightness-110 border border-pclr13 dark:border-pdclr13"
+                                style={{ 
+                                  backgroundColor: themePrimary, 
+                                  color: isLightColor(themePrimary) ? '#1b1b1b' : (themeSecondary || '#ffffff') 
+                                }}
                               >
                                 {valDirigente !== undefined && valDirigente !== null ? '✏️ Nota Dirigente' : '✅ Evaluar'}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleLeaderValidateDefault(obj.id, dataAvance?.estado || 'en_proceso')}
-                                className={`px-3 py-1.5 rounded-lg text-[0.8em] font-bold uppercase transition-all border ${
-                                  isLogrado
-                                    ? 'bg-pclr10 hover:bg-pclr10 text-pclr4 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4 dark:bg-pdclr10 dark:text-pdclr4 border-pclr14 dark:bg-pdclr10 dark:text-pdclr4'
-                                    : 'bg-pclr6 hover:brightness-110 text-pclr12 border-pclr6'
-                                }`}
-                                style={{ backgroundColor: themePrimary, borderColor: themePrimary, color: themeSecondary }}
+                                className="px-3 py-1.5 rounded-lg text-[0.8em] font-bold uppercase transition-all border border-pclr13 dark:border-pdclr13 hover:brightness-110"
+                                style={{ 
+                                  backgroundColor: themePrimary, 
+                                  color: isLightColor(themePrimary) ? '#1b1b1b' : (themeSecondary || '#ffffff') 
+                                }}
                               >
                                 {isLogrado ? '🔓 Deshacer Logro' : '🏆 Marcar Logrado'}
                               </button>

@@ -15,6 +15,16 @@ function parseLocalDate(dateStr: string | null | undefined): Date | null {
   return new Date(y, m - 1, d)
 }
 
+function isLightColor(hexColor: string): boolean {
+  if (!hexColor || !hexColor.startsWith('#')) return false
+  const hex = hexColor.replace('#', '')
+  const r = parseInt(hex.substring(0, 2), 16) || 0
+  const g = parseInt(hex.substring(2, 4), 16) || 0
+  const b = parseInt(hex.substring(4, 6), 16) || 0
+  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
+  return luminance > 0.6
+}
+
 interface CicloFase5EvaluacionProps {
   perfil: Perfil
   cicloActivo: CicloUnidad
@@ -91,9 +101,13 @@ export default function CicloFase5Evaluacion({
                       setSelectedPropuesta(act)
                       setIsModEvalNNJOpen(true)
                     }}
-                    className="px-2 py-1 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[0.8em] font-black uppercase rounded-[0.6rem] shadow-lg hover:scale-105 active:scale-95 transition-all tracking-widest border-none"
+                    className="px-3 py-1.5 text-[0.85em] font-black uppercase rounded-xl shadow-md hover:scale-105 active:scale-95 transition-all tracking-wider border border-pclr13 dark:border-pdclr13 flex items-center gap-1.5"
+                    style={{
+                      backgroundColor: unitColor || '#001558',
+                      color: isLightColor(unitColor || '#001558') ? '#1b1b1b' : '#ffffff'
+                    }}
                   >
-                    Evaluar {getObjetivoTerm(cicloActivo?.unidad_id ?? perfil.unidad_id ?? 1)}s
+                    <span>🎯</span> Evaluar {getObjetivoTerm(cicloActivo?.unidad_id ?? perfil.unidad_id ?? 1)}s
                   </button>
                 )}
               </div>
@@ -142,10 +156,10 @@ export default function CicloFase5Evaluacion({
                           setSelectedNNJ(nnj)
                           setIsModEvalNNJOpen(true)
                         }}
-                        className={`px-2 py-2 rounded-xl text-[0.9em] font-bold transition-all border ${
+                        className={`px-3 py-1.5 rounded-xl text-[0.9em] font-bold transition-all border ${
                           cicloActivo.fase_actual === 5 
-                            ? 'bg-pclr3 dark:bg-pdclr1 hover:bg-pclr10 hover:text-pclr12 border-pclr13 dark:border-transparent' 
-                            : 'bg-pclr3 dark:bg-pdclr3 opacity-50 cursor-not-allowed border-transparent'
+                            ? 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 hover:bg-pclr10 hover:text-pclr12 border-pclr13 dark:border-pdclr13 shadow-sm' 
+                            : 'bg-pclr3/50 dark:bg-pdclr3/50 text-pclr4/50 dark:text-pdclr4/50 opacity-50 cursor-not-allowed border-pclr13/50'
                         }`}
                         title={cicloActivo.fase_actual === 5 ? `Evaluar ${act.titulo}` : 'Solo disponible en Fase 5'}
                       >
@@ -163,7 +177,7 @@ export default function CicloFase5Evaluacion({
                     setSelectedNNJ(nnj);
                     setIsModRadarOpen(true);
                   }}
-                  className="w-full py-2 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[0.9em] font-bold uppercase rounded-xl shadow-md hover:scale-105 transition-all tracking-widest flex items-center justify-center gap-2 border-none"
+                  className="w-full py-2.5 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 hover:bg-pclr10 hover:text-pclr12 border border-pclr13 dark:border-pdclr13 text-[0.9em] font-bold uppercase rounded-xl shadow-sm hover:scale-[1.02] active:scale-95 transition-all tracking-wider flex items-center justify-center gap-2"
                 >
                   <span>📊</span> Ver Radar de Progresión
                 </button>
@@ -275,8 +289,11 @@ export default function CicloFase5Evaluacion({
           <div className="flex justify-end pt-4">
             <button 
               onClick={guardarEvaluacion}
-              style={{ backgroundColor: unitColor }} 
-              className="px-6 py-3 text-pclr12 font-black uppercase rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all text-xs tracking-widest border-none text-shadow-lg"
+              style={{ 
+                backgroundColor: unitColor || '#001558',
+                color: isLightColor(unitColor || '#001558') ? '#1b1b1b' : '#ffffff'
+              }} 
+              className="px-6 py-3 font-black uppercase rounded-xl shadow-lg hover:scale-105 active:scale-95 transition-all text-[0.85em] tracking-wider border border-pclr13 dark:border-pdclr13"
             >
               Guardar Evaluaciones Cualitativas
             </button>

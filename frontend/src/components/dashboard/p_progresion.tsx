@@ -2440,14 +2440,14 @@ const fetchInitialData = useCallback(async () => {
                         key={step.value}
                         type="button"
                         onClick={() => setTempEvalValue(step.value)}
-                        className={`p-3 text-left text-[0.9em] rounded-xl border-2 transition-all flex items-center gap-3 ${
+                        className={`p-3 text-left text-[0.95em] rounded-xl border-2 transition-all flex items-center gap-3 ${
                           isSelected 
-                            ? 'bg-pclr10 border-pclr14 text-pclr12 shadow-md scale-[1.01]' 
-                            : 'bg-pclr1 dark:bg-pdclr1 border-pclr13 dark:border-transparent opacity-85 hover:opacity-100 hover:border-pclr14'
+                            ? 'bg-pclr10 dark:bg-pdclr10 border-pclr14 dark:border-pdclr14 text-pclr12 dark:text-pdclr12 shadow-md scale-[1.01]' 
+                            : 'bg-pclr1 dark:bg-pdclr1 border-pclr13 dark:border-pdclr13 text-pclr4 dark:text-pdclr4 hover:border-pclr10/50 hover:bg-pclr2 dark:hover:bg-pdclr2'
                         }`}
                       >
                         <span className={`w-7 h-7 rounded-full flex items-center justify-center font-black shrink-0 text-[0.9em] ${
-                          isSelected ? 'bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4' : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4'
+                          isSelected ? 'bg-pclr12 text-pclr10 font-black shadow-sm' : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13'
                         }`}>
                           {step.value}
                         </span>
@@ -2466,7 +2466,7 @@ const fetchInitialData = useCallback(async () => {
                     setActiveObjForEval(null);
                     setTempEvalValue(null);
                   }}
-                  className="flex-1 py-3 text-[0.8em] font-black uppercase tracking-wider text-pclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all"
+                  className="flex-1 py-3 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-[0.85em] font-black uppercase tracking-wider rounded-xl shadow-sm hover:bg-pclr2 dark:hover:bg-pdclr2 transition-all"
                 >
                   Cancelar
                 </button>
@@ -2474,7 +2474,7 @@ const fetchInitialData = useCallback(async () => {
                   type="button"
                   onClick={handleSaveEval}
                   disabled={tempEvalValue === null}
-                  className="flex-[2] py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-[0.8em] font-black uppercase rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50"
+                  className="flex-[2] py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-[0.85em] font-black uppercase rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   🚀 Guardar Evaluación
                 </button>
@@ -2754,7 +2754,7 @@ const fetchInitialData = useCallback(async () => {
               <button 
                 type="button"
                 onClick={() => cer.setViewingReportCeremony(null)} 
-                className="w-full py-3 bg-pclr2 dark:bg-pdclr2 text-pclr12 text-[0.8em] font-black uppercase rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider cursor-pointer"
+                className="w-full py-3 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 text-[0.85em] font-black uppercase rounded-xl shadow-sm hover:bg-pclr10 hover:text-pclr12 active:scale-95 transition-all tracking-wider cursor-pointer"
               >
                 Cerrar Informe
               </button>
