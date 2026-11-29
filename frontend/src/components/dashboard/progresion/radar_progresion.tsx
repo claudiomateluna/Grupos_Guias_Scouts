@@ -91,13 +91,13 @@ export default function RadarProgresion({ perfilId, unidadColor = '#001558' }: R
   if (loading) return <div className="h-64 flex items-center justify-center animate-pulse text-[1em] font-bold uppercase opacity-40">Generando Radar...</div>
 
   return (
-    <div className="w-full h-[400px] bg-pclr1 dark:bg-pdclr1 rounded-[1rem] p-6 border border-pclr13 dark:border-pdclr13">
+    <div className="w-full h-[400px] bg-pclr1 dark:bg-pdclr1 rounded-[1rem] p-4 sm:p-6 border border-pclr13 dark:border-pdclr13">
       <ResponsiveContainer width="100%" height="100%">
-        <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
-          <PolarGrid stroke="#e5e7eb" />
+        <RadarChart cx="50%" cy="50%" outerRadius="75%" data={data}>
+          <PolarGrid stroke="#94a3b8" strokeOpacity={0.3} />
           <PolarAngleAxis 
             dataKey="subject" 
-            tick={{ fill: '#9ca3af', fontSize: 16, fontWeight: '900' }} 
+            tick={{ fill: '#64748b', fontSize: 13, fontWeight: '800' }} 
           />
           <PolarRadiusAxis angle={30} domain={[0, 8]} tick={false} axisLine={false} />
           
@@ -106,27 +106,43 @@ export default function RadarProgresion({ perfilId, unidadColor = '#001558' }: R
             dataKey="nnj"
             stroke={unidadColor}
             fill={unidadColor}
-            fillOpacity={0.3}
+            fillOpacity={0.28}
+            strokeWidth={2.5}
+            dot={{ r: 4, fill: unidadColor, strokeWidth: 1.5, stroke: '#ffffff' }}
           />
           <Radar
             name="Dirigentes"
             dataKey="dirigente"
-            stroke="#1b1b1b"
-            fill="#1b1b1b"
-            fillOpacity={0.1}
+            stroke="#7c3aed"
+            fill="#7c3aed"
+            fillOpacity={0.18}
+            strokeWidth={2.5}
+            strokeDasharray="5 5"
+            dot={{ r: 4, fill: '#7c3aed', strokeWidth: 1.5, stroke: '#ffffff' }}
           />
           <Radar
             name="Apoderado"
             dataKey="apoderado"
-            stroke="#f59e0b"
-            fill="#f59e0b"
-            fillOpacity={0.1}
+            stroke="#d97706"
+            fill="#d97706"
+            fillOpacity={0.15}
+            strokeWidth={2}
+            strokeDasharray="2 2"
+            dot={{ r: 3, fill: '#d97706', strokeWidth: 1, stroke: '#ffffff' }}
           />
           
           <Tooltip 
-            contentStyle={{ borderRadius: '20px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', fontSize: '1em', fontWeight: 'bold' }}
+            contentStyle={{ 
+              borderRadius: '1rem', 
+              border: '1px solid var(--pclr13, #e5e7eb)', 
+              boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)', 
+              fontSize: '0.9em', 
+              fontWeight: 'bold',
+              backgroundColor: 'var(--pclr1, #ffffff)',
+              color: 'var(--pclr4, #1f2937)'
+            }}
           />
-          <Legend wrapperStyle={{ paddingTop: '20px', fontSize: '1em', fontWeight: '900', textTransform: 'uppercase' }} />
+          <Legend wrapperStyle={{ paddingTop: '16px', fontSize: '0.9em', fontWeight: '800', textTransform: 'uppercase' }} />
         </RadarChart>
       </ResponsiveContainer>
     </div>

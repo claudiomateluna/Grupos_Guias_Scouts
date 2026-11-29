@@ -51,7 +51,19 @@ export default function RadarChartLazy({
           dataKey="Autoevaluacion"
           stroke={themePrimary}
           fill={themePrimary}
-          fillOpacity={0.2}
+          fillOpacity={0.25}
+          strokeWidth={2.5}
+          dot={{ r: 3, fill: themePrimary, strokeWidth: 1, stroke: '#ffffff' }}
+        />
+        <Radar
+          name="Dirigente"
+          dataKey="Dirigente"
+          stroke="#7c3aed"
+          fill="#7c3aed"
+          fillOpacity={0.18}
+          strokeWidth={2.5}
+          strokeDasharray="5 5"
+          dot={{ r: 3, fill: '#7c3aed', strokeWidth: 1, stroke: '#ffffff' }}
         />
         <Radar
           name="Apoderado"
@@ -59,13 +71,9 @@ export default function RadarChartLazy({
           stroke="#d97706"
           fill="#d97706"
           fillOpacity={0.15}
-        />
-        <Radar
-          name="Dirigente"
-          dataKey="Dirigente"
-          stroke="#16a34a"
-          fill="#16a34a"
-          fillOpacity={0.2}
+          strokeWidth={2}
+          strokeDasharray="2 2"
+          dot={{ r: 2.5, fill: '#d97706', strokeWidth: 1, stroke: '#ffffff' }}
         />
         {showTooltip && (
           <Tooltip
