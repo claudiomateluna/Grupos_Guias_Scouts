@@ -45,6 +45,8 @@ interface CicloFase4EjecucionProps {
   setIsModAsistenciaOpen: (open: boolean) => void
   setIsModResenaOpen: (open: boolean) => void
   setIsModEvalNNJOpen: (open: boolean) => void
+  propuestasConAsistencia?: string[]
+  onAbrirSelectorNNJ?: (prop: CicloPropuesta) => void
   setBitacoraPreData: (data: BitacoraPreData) => void
   setIsModBitacoraOpen: (open: boolean) => void
   setWizardProyecto: (proj: Record<string, unknown>) => void
@@ -69,6 +71,8 @@ export default function CicloFase4Ejecucion({
   setIsModAsistenciaOpen,
   setIsModResenaOpen,
   setIsModEvalNNJOpen,
+  propuestasConAsistencia = [],
+  onAbrirSelectorNNJ,
   setBitacoraPreData,
   setIsModBitacoraOpen,
   setWizardProyecto,
@@ -312,6 +316,29 @@ export default function CicloFase4Ejecucion({
                             <span>👥</span> Asistencia
                           </button>
                         )}
+
+                        {canManage && cicloActivo.fase_actual === 4 && !inactive && (() => {
+                          const tieneAsistencia = propuestasConAsistencia.includes(p.id)
+                          return (
+                            <button 
+                              type="button"
+                              onClick={() => {
+                                if (tieneAsistencia && onAbrirSelectorNNJ) {
+                                  onAbrirSelectorNNJ(p)
+                                }
+                              }}
+                              disabled={!tieneAsistencia}
+                              title={!tieneAsistencia ? "Debes pasar asistencia antes de evaluar los objetivos de los NNJ en esta actividad" : "Evaluar objetivos educativos alcanzados por los NNJ asistentes"}
+                              className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider transition-all flex items-center gap-1.5 border shadow-sm ${
+                                tieneAsistencia
+                                  ? 'bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 hover:brightness-110 hover:scale-105 cursor-pointer border-pclr14 dark:border-pdclr14'
+                                  : 'bg-pclr3/40 dark:bg-pdclr3/40 text-pclr4/50 dark:text-pdclr4/50 border-pclr13/40 dark:border-pdclr13/40 cursor-not-allowed opacity-60'
+                              }`}
+                            >
+                              <span>{tieneAsistencia ? '🎯' : '🔒'}</span> Evaluar NNJ
+                            </button>
+                          )
+                        })()}
 
                         {!isDirectivo && cicloActivo.fase_actual === 4 && !readOnlyOverride && !inactive && (
                           <button 

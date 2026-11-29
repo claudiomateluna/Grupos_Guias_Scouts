@@ -29,10 +29,22 @@ interface DashModEvaluarObjetivoProps {
   propuesta: CicloPropuesta
   perfilNNJ?: Perfil
   cicloUnidadId?: number | null
+  asistentesList?: Perfil[]
+  onSelectNNJ?: (nnj: Perfil) => void
   onSuccess?: () => void
 }
 
-export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propuesta, perfilNNJ, cicloUnidadId, onSuccess }: DashModEvaluarObjetivoProps) {
+export default function DashModEvaluarObjetivo({
+  isOpen,
+  onClose,
+  perfil,
+  propuesta,
+  perfilNNJ,
+  cicloUnidadId,
+  asistentesList,
+  onSelectNNJ,
+  onSuccess,
+}: DashModEvaluarObjetivoProps) {
   const [objetivos, setObjetivos] = useState<ObjetivoEvaluacion[]>([])
   const [actividadPrincipalUrl, setActividadPrincipalUrl] = useState<string | null>(null)
   const [respuestas, setRespuestas] = useState<Record<string, number>>({})
@@ -311,11 +323,18 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
     }
   }, [isOpen, propuesta?.id, fetchObjetivos])
 
+  // Índice para navegación secuencial si viene lista de asistentes
+  const currentIndex = asistentesList && asistentesList.length > 0 
+    ? asistentesList.findIndex((a) => a.id === targetNNJ.id) 
+    : -1
+  const hasNext = currentIndex >= 0 && currentIndex < asistentesList!.length - 1
+  const hasPrev = currentIndex > 0
+
   const handleSelect = (objTexto: string, area: string, valor: number) => {
     setRespuestas(prev => ({ ...prev, [objTexto]: valor }))
   }
 
-  const guardarEvaluacion = async () => {
+  const guardarEvaluacion = async (avanzarSiguiente = false) => {
     if (objetivos.some(o => !respuestas[o.texto])) {
       toast.warning(`Por favor, evalúa todos los ${term}s antes de guardar.`)
       return
@@ -338,9 +357,14 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
       
       if (error) throw error
 
-      toast.success('¡La evaluación ha sido guardada!')
+      toast.success(`¡Evaluación de ${targetNNJ.nombres} guardada!`)
       if (onSuccess) onSuccess()
-      onClose()
+
+      if (avanzarSiguiente && hasNext && onSelectNNJ && asistentesList) {
+        onSelectNNJ(asistentesList[currentIndex + 1])
+      } else {
+        onClose()
+      }
     } catch (err: unknown) {
       toast.error('Error al guardar: ' + getErrorMessage(err))
     } finally {
@@ -380,6 +404,44 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
               ? `Evalúa cuánto sientes que desarrollaste cada ${term} en esta actividad.`
               : `Evalúa el desarrollo de cada ${term} observado en el NNJ.`}
           </p>
+
+          {asistentesList && asistentesList.length > 1 && perfil.id !== targetNNJ.id && (
+            <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 mt-2">
+              <button
+                type="button"
+                disabled={!hasPrev}
+                onClick={() => hasPrev && onSelectNNJ && asistentesList && onSelectNNJ(asistentesList[currentIndex - 1])}
+                className="px-2.5 py-1 text-[0.8em] font-bold uppercase rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-pclr3 transition-colors"
+              >
+                ← Anterior
+              </button>
+              <div className="flex items-center gap-2">
+                <span className="text-[0.8em] font-black uppercase text-pclr10 dark:text-pdclr10">
+                  {currentIndex >= 0 ? currentIndex + 1 : 1} de {asistentesList.length}:
+                </span>
+                <select
+                  value={targetNNJ.id}
+                  onChange={(e) => {
+                    const selected = asistentesList.find(a => a.id === e.target.value)
+                    if (selected && onSelectNNJ) onSelectNNJ(selected)
+                  }}
+                  className="px-2 py-1 text-[0.85em] font-bold rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 max-w-[200px] truncate"
+                >
+                  {asistentesList.map((a, idx) => (
+                    <option key={a.id} value={a.id}>{idx + 1}. {a.apellidos}, {a.nombres}</option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="button"
+                disabled={!hasNext}
+                onClick={() => hasNext && onSelectNNJ && asistentesList && onSelectNNJ(asistentesList[currentIndex + 1])}
+                className="px-2.5 py-1 text-[0.8em] font-bold uppercase rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-pclr3 transition-colors"
+              >
+                Siguiente →
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
@@ -464,21 +526,33 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
           )}
         </div>
 
-        <div className="p-4 sm:p-6 pt-4 border-t border-pclr13 dark:border-pdclr13 flex gap-3 bg-pclr3 dark:bg-pdclr3 shrink-0">
+        <div className="p-4 sm:p-6 pt-4 border-t border-pclr13 dark:border-pdclr13 flex flex-wrap gap-3 bg-pclr3 dark:bg-pdclr3 shrink-0">
           <button 
             type="button"
             onClick={onClose}
-            className="flex-1 py-3.5 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 font-black uppercase rounded-2xl tracking-wider text-[0.9em] hover:bg-pclr2 dark:hover:bg-pdclr2 shadow-sm transition-all"
+            className="py-3 px-4 bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 font-black uppercase rounded-2xl tracking-wider text-[0.85em] hover:bg-pclr2 dark:hover:bg-pdclr2 shadow-sm transition-all"
           >
-            Después
+            Cerrar
           </button>
+          
+          {hasNext && onSelectNNJ && asistentesList && perfil.id !== targetNNJ.id && (
+            <button 
+              type="button"
+              onClick={() => guardarEvaluacion(true)}
+              disabled={saving || loading || objetivos.length === 0}
+              className="flex-1 py-3 px-4 bg-emerald-600 dark:bg-emerald-500 text-white text-[0.85em] font-black uppercase rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50 disabled:cursor-not-allowed text-center"
+            >
+              {saving ? '⌛ Guardando...' : '💾 Guardar y Siguiente NNJ →'}
+            </button>
+          )}
+
           <button 
             type="button"
-            onClick={guardarEvaluacion}
+            onClick={() => guardarEvaluacion(false)}
             disabled={saving || loading || objetivos.length === 0}
-            className="flex-[2] py-3.5 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-[0.9em] font-black uppercase rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${hasNext && onSelectNNJ && asistentesList && perfil.id !== targetNNJ.id ? 'py-3 px-5' : 'flex-[2] py-3.5'} bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-[0.9em] font-black uppercase rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            {saving ? '⌛ Guardando...' : '🚀 Finalizar Evaluación'}
+            {saving ? '⌛ Guardando...' : hasNext && onSelectNNJ && asistentesList && perfil.id !== targetNNJ.id ? 'Guardar y Salir' : '🚀 Finalizar Evaluación'}
           </button>
         </div>
       </div>

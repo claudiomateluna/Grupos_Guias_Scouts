@@ -18,6 +18,8 @@ import { cycleService } from '@/services/cycleService'
 import { projectService } from '@/services/projectService'
 import { isDirectivo as isDirectivoRole, isAdmin } from '@/lib/roles'
 import { UNIT_IDS } from '@/lib/unit-constants'
+import { supabase } from '@/lib/supabase'
+import DashModEvaluarNNJSelector from './ciclo/mod_evaluar_nnj_selector'
 import type { Perfil, CicloUnidad, CicloPropuesta, ObjetivoMetadata, BitacoraPreData } from '@/types'
 
 type CicloActivo = CicloUnidad
@@ -79,6 +81,10 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
   const [wizardProyecto, setWizardProyecto] = useState<Record<string, unknown> | null>(null)
   const [wizardEsGrupal, setWizardEsGrupal] = useState(true)
   const [actividadesAsistidas, setActividadesAsistidas] = useState<CicloPropuesta[]>([])
+  const [propuestasConAsistencia, setPropuestasConAsistencia] = useState<string[]>([])
+  const [isModSelectorNNJOpen, setIsModSelectorNNJOpen] = useState(false)
+  const [propuestaParaSelectorNNJ, setPropuestaParaSelectorNNJ] = useState<CicloPropuesta | null>(null)
+  const [listaAsistentesEvaluacion, setListaAsistentesEvaluacion] = useState<Perfil[]>([])
   const [evalActividadText, setEvalActividadText] = useState('')
   const [selectedPropuesta, setSelectedPropuesta] = useState<CicloPropuesta | null>(null)
   const [selectedNNJ, setSelectedNNJ] = useState<{ id: string; nombres: string; apellidos: string; unidad_id?: number | null; actividades: CicloPropuesta[] } | null>(null)
@@ -102,7 +108,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
   const canDeleteCycle = canManage && (isAdmin(perfil) || (cicloActivo && cicloActivo.creado_por === perfil?.id))
   
   // Cuando es un ciclo ajeno, intentamos usar el color de esa unidad, si no el del perfil
-  const unitColor = (typeof cicloActivo?.unidades?.colores === 'object' ? cicloActivo?.unidades?.colores?.primario : null) || (typeof perfil?.unidades?.colores === 'object' ? perfil?.unidades?.colores?.primario : null) || '#001558'
+  const unitColor = (typeof cicloActivo?.unidades?.colores === 'object' ? cicloActivo?.unidades?.colores?.primario : null) || (typeof perfil?.unidades?.colores === 'object' ? perfil?.unidades?.colores?.primario : null) || '#cb3327'
 
   const fetchCiclo = useCallback(async (silent: boolean = false) => {
     if (!perfil) {
@@ -182,6 +188,18 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
         }
 
         if (currentCiclo.fase_actual >= 4) {
+          // Consultar qué actividades ya tienen asistencia registrada
+          const allPropsIds = allPropuestas.map(p => p.id)
+          if (allPropsIds.length > 0) {
+            const { data: asistenciasExistentes } = await supabase
+              .from('asistencia_actividades')
+              .select('propuesta_id')
+              .in('propuesta_id', allPropsIds)
+            
+            const propsConAsist = Array.from(new Set((asistenciasExistentes || []).map((a: { propuesta_id: string }) => a.propuesta_id)))
+            setPropuestasConAsistencia(propsConAsist)
+          }
+
           const allObjs = []
           const unitName = currentCiclo.unidades?.nombre
           const normalizeStr = (str: string) => 
@@ -629,6 +647,11 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
               isDirectivo={isDirectivo}
               readOnlyOverride={readOnlyOverride}
               actividadesAsistidas={actividadesAsistidas}
+              propuestasConAsistencia={propuestasConAsistencia}
+              onAbrirSelectorNNJ={(p) => {
+                setPropuestaParaSelectorNNJ(p)
+                setIsModSelectorNNJOpen(true)
+              }}
               setSelectedPropuesta={setSelectedPropuesta}
               setEvalActividadText={setEvalActividadText}
               setIsModEvalActividadOpen={setIsModEvalActividadOpen}
@@ -811,6 +834,21 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
           </div>
         </div>
       )}
+      {cicloActivo && propuestaParaSelectorNNJ && (
+        <DashModEvaluarNNJSelector
+          isOpen={isModSelectorNNJOpen}
+          onClose={() => setIsModSelectorNNJOpen(false)}
+          propuesta={propuestaParaSelectorNNJ}
+          perfil={perfil}
+          onSelectNNJ={(nnj, listaAsistentes) => {
+            setSelectedPropuesta(propuestaParaSelectorNNJ)
+            setSelectedNNJ(nnj as unknown as { id: string; nombres: string; apellidos: string; unidad_id?: number | null; actividades: CicloPropuesta[] })
+            setListaAsistentesEvaluacion(listaAsistentes)
+            setIsModEvalNNJOpen(true)
+          }}
+        />
+      )}
+
       <DashModEvaluarObjetivo
         isOpen={isModEvalNNJOpen}
         onClose={() => setIsModEvalNNJOpen(false)}
@@ -818,6 +856,8 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
         propuesta={selectedPropuesta!}
         perfilNNJ={selectedNNJ as unknown as Perfil | undefined}
         cicloUnidadId={cicloActivo?.unidad_id}
+        asistentesList={listaAsistentesEvaluacion}
+        onSelectNNJ={(nnj) => setSelectedNNJ(nnj as unknown as { id: string; nombres: string; apellidos: string; unidad_id?: number | null; actividades: CicloPropuesta[] })}
         onSuccess={fetchCiclo}
       />
 
