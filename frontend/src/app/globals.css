@@ -473,6 +473,28 @@ img {
   background-color: color-mix(in srgb, var(--pdclr2, #26262b) 85%, transparent) !important;
 }
 
+/* Adaptabilidad de color de unidad según modo claro/oscuro para alto contraste */
+:root {
+  --unit-text-adaptive: var(--unit-text-light, #cb3327);
+  --unit-btn-bg-adaptive: var(--unit-btn-bg-light, #cb3327);
+  --unit-btn-text-adaptive: var(--unit-btn-text-light, #ffffff);
+}
+
+.dark {
+  --unit-text-adaptive: var(--unit-text-dark, #f87171);
+  --unit-btn-bg-adaptive: var(--unit-btn-bg-dark, #ef4444);
+  --unit-btn-text-adaptive: var(--unit-btn-text-dark, #ffffff);
+}
+
+.text-unit-adaptive {
+  color: var(--unit-text-adaptive) !important;
+}
+
+.bg-unit-adaptive {
+  background-color: var(--unit-btn-bg-adaptive) !important;
+  color: var(--unit-btn-text-adaptive) !important;
+}
+
 /* Ocultar elementos no imprimibles en papel o exportación PDF */
 @media print {
   header,
