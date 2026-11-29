@@ -8,6 +8,19 @@ import { differenceInYears } from 'date-fns'
 import type { Perfil, CicloPropuesta } from '@/types'
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/lib/error-utils';
+import { resolveArticlePath } from '@/lib/schema/chains';
+import type { CategoriaRow } from '@/lib/schema/types';
+
+interface ObjetivoEvaluacion {
+  id: string
+  texto: string
+  area: string
+  unidad: string
+  como_se_cumple?: string | null
+  articulo_id?: string
+  articulo_titulo?: string
+  articulo_url?: string | null
+}
 
 interface DashModEvaluarObjetivoProps {
   isOpen: boolean
@@ -20,7 +33,8 @@ interface DashModEvaluarObjetivoProps {
 }
 
 export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propuesta, perfilNNJ, cicloUnidadId, onSuccess }: DashModEvaluarObjetivoProps) {
-  const [objetivos, setObjetivos] = useState<{ id: string; texto: string; area: string; unidad: string }[]>([])
+  const [objetivos, setObjetivos] = useState<ObjetivoEvaluacion[]>([])
+  const [actividadPrincipalUrl, setActividadPrincipalUrl] = useState<string | null>(null)
   const [respuestas, setRespuestas] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -91,42 +105,135 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
         }
       }
 
-      // 3. Los objetivos vienen en el metadata del artículo vinculado a la propuesta
+      // 3. Cargar tabla de categorías para construir las URLs canónicas del blog
+      const { data: catRows } = await supabase
+        .from('categorias')
+        .select('id, nombre, slug, parent_id')
+      const byId = new Map(((catRows ?? []) as CategoriaRow[]).map((c) => [c.id, c]))
+
+      const buildArticleUrl = (artItem: {
+        slug?: string
+        articulo_categorias?: Array<{ categoria_id?: number | null; categorias?: { id?: number } | null }>
+      } | null | undefined): string | null => {
+        if (!artItem?.slug) return null
+        const linkedCatIds = (artItem.articulo_categorias ?? [])
+          .map((ac) => ac.categoria_id || ac.categorias?.id)
+          .filter((id): id is number => typeof id === 'number')
+        const path = resolveArticlePath(artItem.slug, linkedCatIds, byId)
+        return `/blog/${path}`
+      }
+
+      // 4. Los objetivos vienen en el metadata del artículo vinculado a la propuesta
       // Para actividades grupales de actas, buscar en acta_acuerdo_fichas en vez de ciclo_propuestas
-      let rawObjs: { id: string; texto: string; area: string; unidad: string }[] = []
+      const rawObjs: ObjetivoEvaluacion[] = []
+      let mainActivityUrl: string | null = null
 
       if (propuesta.es_grupal_global) {
         // Actividad grupal de acta — buscar fichas vinculadas al acuerdo
         const { data: fichasData } = await supabase
           .from('acta_acuerdo_fichas')
-          .select('articulo:articulos(metadata)')
+          .select('articulo:articulos(id, titulo, slug, metadata, articulo_categorias(categoria_id, categorias(id, nombre, slug, parent_id)))')
           .eq('acuerdo_id', propuesta.id)
         
         if (fichasData) {
           for (const ficha of fichasData) {
-            const metadata = (ficha as Record<string, unknown>)?.articulo as Record<string, unknown> | null
-            const objs = metadata?.metadata as Record<string, unknown> | null
-            const educativos = objs?.objetivos_educativos as { id: string; texto: string; area: string; unidad: string }[] | undefined
-            if (educativos) rawObjs.push(...educativos)
+            const art = (ficha as Record<string, unknown>)?.articulo as {
+              id: string
+              titulo: string
+              slug: string
+              metadata?: Record<string, unknown>
+              articulo_categorias?: Array<{ categoria_id?: number | null; categorias?: { id?: number } | null }>
+            } | null
+            if (art) {
+              const artUrl = buildArticleUrl(art)
+              if (!mainActivityUrl && artUrl) mainActivityUrl = artUrl
+              const objs = art?.metadata as Record<string, unknown> | null
+              const educativos = objs?.objetivos_educativos as { id: string; texto: string; area: string; unidad: string; como_se_cumple?: string | null }[] | undefined
+              if (educativos) {
+                for (const ed of educativos) {
+                  rawObjs.push({
+                    id: ed.id,
+                    texto: ed.texto,
+                    area: ed.area,
+                    unidad: ed.unidad,
+                    como_se_cumple: ed.como_se_cumple || null,
+                    articulo_id: art.id,
+                    articulo_titulo: art.titulo,
+                    articulo_url: artUrl,
+                  })
+                }
+              }
+            }
           }
         }
       } else {
         // Propuesta normal del ciclo
         const { data, error } = await supabase
           .from('ciclo_propuestas')
-          .select('articulo:articulos(metadata)')
+          .select('articulo_id, articulo:articulos(id, titulo, slug, metadata, articulo_categorias(categoria_id, categorias(id, nombre, slug, parent_id)))')
           .eq('id', propuesta.id)
           .single()
         
         if (error) throw error
 
-        const objs = (data as Record<string, unknown> | null)?.articulo as Record<string, unknown> | null
-        const educativos = (objs?.metadata as Record<string, unknown> | null)?.objetivos_educativos as { id: string; texto: string; area: string; unidad: string }[] | undefined
-        rawObjs = educativos || []
+        const art = (data as Record<string, unknown> | null)?.articulo as {
+          id: string
+          titulo: string
+          slug: string
+          metadata?: Record<string, unknown>
+          articulo_categorias?: Array<{ categoria_id?: number | null; categorias?: { id?: number } | null }>
+        } | null
+
+        if (art) {
+          const artUrl = buildArticleUrl(art)
+          mainActivityUrl = artUrl
+          const objs = art.metadata as Record<string, unknown> | null
+          const educativos = objs?.objetivos_educativos as { id: string; texto: string; area: string; unidad: string; como_se_cumple?: string | null }[] | undefined
+          if (educativos) {
+            for (const ed of educativos) {
+              rawObjs.push({
+                id: ed.id,
+                texto: ed.texto,
+                area: ed.area,
+                unidad: ed.unidad,
+                como_se_cumple: ed.como_se_cumple || null,
+                articulo_id: art.id,
+                articulo_titulo: art.titulo,
+                articulo_url: artUrl,
+              })
+            }
+          }
+        }
       }
 
-      // 4. Filtrar estrictamente por la UNIDAD del NNJ (y refinar por etapa si aplica)
-      let finalObjs: { id: string; texto: string; area: string; unidad: string }[] = []
+      setActividadPrincipalUrl(mainActivityUrl)
+
+      // 5. Enriquecer "¿Cómo se cumple?" desde la tabla relacional articulo_objetivos_educativos si falta en el metadata
+      const missingComoSeCumple = rawObjs.some((o) => !o.como_se_cumple)
+      const artIds = Array.from(new Set(rawObjs.map((o) => o.articulo_id).filter(Boolean))) as string[]
+      const objIds = Array.from(new Set(rawObjs.map((o) => o.id).filter(Boolean)))
+
+      if (missingComoSeCumple && artIds.length > 0 && objIds.length > 0) {
+        const { data: relAo } = await supabase
+          .from('articulo_objetivos_educativos')
+          .select('articulo_id, objetivo_id, como_se_cumple')
+          .in('articulo_id', artIds)
+          .in('objetivo_id', objIds)
+
+        if (relAo && relAo.length > 0) {
+          for (const o of rawObjs) {
+            if (!o.como_se_cumple) {
+              const match = relAo.find((r) => r.objetivo_id === o.id && (!o.articulo_id || r.articulo_id === o.articulo_id))
+              if (match?.como_se_cumple) {
+                o.como_se_cumple = match.como_se_cumple
+              }
+            }
+          }
+        }
+      }
+
+      // 6. Filtrar estrictamente por la UNIDAD del NNJ (y refinar por etapa si aplica)
+      let finalObjs: ObjetivoEvaluacion[] = []
 
       if (rawObjs.length > 0) {
         const { data: dbObjs } = await supabase
@@ -177,7 +284,7 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
 
       setObjetivos(finalObjs)
 
-      // 5. Buscar si ya existen respuestas previas de ESTE evaluador para ESTE NNJ
+      // 7. Buscar si ya existen respuestas previas de ESTE evaluador para ESTE NNJ
       const { data: existing } = await supabase
         .from('evaluacion_objetivos')
         .select('objetivo_texto, valor')
@@ -247,13 +354,27 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
     <div className="fixed inset-0 z-[999] flex items-center justify-center p-2 bg-pclr2/80 dark:bg-pdclr2/80 backdrop-blur-md animate-in fade-in duration-300">
       <div className="bg-pclr1 dark:bg-pdclr1 w-full max-w-2xl rounded-[1.5rem] shadow-2xl overflow-hidden border border-pclr13 dark:border-pdclr13 animate-in zoom-in duration-300 flex flex-col max-h-[90vh]">
         
-        <div className="p-4 sm:p-6 pb-3 space-y-1.5 border-b border-pclr13 dark:border-pdclr13">
+        <div className="p-4 sm:p-6 pb-3 space-y-2 border-b border-pclr13 dark:border-pdclr13">
           <span className="text-[0.85em] font-black uppercase tracking-wider text-pclr4/70 dark:text-pdclr4/70 block">
             {perfil.id === targetNNJ.id ? 'Autoevaluación' : `Evaluando a ${targetNNJ.nombres}`}
           </span>
-          <h3 className="text-xl sm:text-2xl font-black uppercase text-pclr4 dark:text-pdclr4 leading-tight">
-            {propuesta?.titulo}
-          </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <h3 className="text-xl sm:text-2xl font-black uppercase text-pclr4 dark:text-pdclr4 leading-tight">
+              {propuesta?.titulo}
+            </h3>
+            {actividadPrincipalUrl && (
+              <a
+                href={actividadPrincipalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-pclr2 dark:bg-pdclr2 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 rounded-xl text-[0.8em] font-black uppercase tracking-wider hover:bg-pclr3 dark:hover:bg-pdclr3 hover:text-pclr10 transition-colors shadow-sm w-fit shrink-0"
+                title="Abrir ficha de la actividad completa en una pestaña nueva"
+              >
+                <span>📋</span>
+                <span>Ficha de Actividad ↗</span>
+              </a>
+            )}
+          </div>
           <p className="text-[0.9em] italic text-pclr4/70 dark:text-pdclr4/70">
             {perfil.id === targetNNJ.id 
               ? `Evalúa cuánto sientes que desarrollaste cada ${term} en esta actividad.`
@@ -270,14 +391,39 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
             <>
               {objetivos.map((obj, idx) => (
                 <div key={idx} className="space-y-3 p-4 bg-pclr2 dark:bg-pdclr2 rounded-2xl border border-pclr13 dark:border-pdclr13">
-                  <div className="flex justify-between items-start gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="px-3 py-1 bg-pclr1 dark:bg-pdclr1 rounded-full text-[0.8em] font-bold uppercase border border-pclr13 dark:border-pdclr13 text-pclr4 dark:text-pdclr4">
                       {obj.area}
                     </span>
+                    {obj.articulo_url && (
+                      <a
+                        href={obj.articulo_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[0.8em] font-bold uppercase text-pclr4/80 dark:text-pdclr4/80 hover:text-pclr10 dark:hover:text-pdclr10 hover:underline transition-colors ml-auto"
+                        title={`Abrir ficha de ${obj.articulo_titulo || 'la actividad'}`}
+                      >
+                        <span>📋</span>
+                        <span className="max-w-[200px] sm:max-w-[280px] truncate">{obj.articulo_titulo || 'Ver Ficha'}</span>
+                        <span>↗</span>
+                      </a>
+                    )}
                   </div>
+
                   <h4 className="text-[1.05em] font-bold text-pclr4 dark:text-pdclr4 leading-snug">
                     {obj.texto}
                   </h4>
+
+                  {obj.como_se_cumple && (
+                    <div className="p-3 bg-pclr1 dark:bg-pdclr1 rounded-xl border-l-4 border-blclr16 dark:border-bldclr16 text-[0.9em] leading-relaxed text-pclr4 dark:text-pdclr4 shadow-sm">
+                      <span className="font-black text-[0.8em] text-emerald-700 dark:text-emerald-400 block uppercase tracking-wider mb-1">
+                        ¿Cómo se cumple?
+                      </span>
+                      <p className="italic text-pclr4/90 dark:text-pdclr4/90">
+                        {obj.como_se_cumple}
+                      </p>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 gap-2 pt-1">
                     {EVAL_SCALE.map((step) => {
