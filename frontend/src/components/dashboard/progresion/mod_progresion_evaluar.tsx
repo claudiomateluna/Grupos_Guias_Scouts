@@ -15,10 +15,11 @@ interface DashModEvaluarObjetivoProps {
   perfil: Perfil
   propuesta: CicloPropuesta
   perfilNNJ?: Perfil
+  cicloUnidadId?: number | null
   onSuccess?: () => void
 }
 
-export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propuesta, perfilNNJ, onSuccess }: DashModEvaluarObjetivoProps) {
+export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propuesta, perfilNNJ, cicloUnidadId, onSuccess }: DashModEvaluarObjetivoProps) {
   const [objetivos, setObjetivos] = useState<{ id: string; texto: string; area: string; unidad: string }[]>([])
   const [respuestas, setRespuestas] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
@@ -26,43 +27,71 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
 
   // El sujeto de la evaluación (el NNJ)
   const targetNNJ = perfilNNJ || perfil
-  const term = getObjetivoTerm(targetNNJ?.unidad_id || 0)
+  const targetUnidadInicial = targetNNJ?.unidad_id ?? (targetNNJ as unknown as { unidades?: { id?: number } })?.unidades?.id ?? cicloUnidadId ?? null
+  const term = getObjetivoTerm(targetUnidadInicial || 0)
 
   const fetchObjetivos = useCallback(async () => {
     setLoading(true)
     try {
-      // 1. Determinar la etapa y el rango etáreo del NNJ
-      let etapaRango = null
-      let etapaUnidadId = null
+      // 1. Determinar la unidad y etapa del NNJ
+      let targetUnidadId = targetNNJ?.unidad_id ?? (targetNNJ as unknown as { unidades?: { id?: number } })?.unidades?.id ?? cicloUnidadId ?? null
+      let targetEtapaId = targetNNJ?.progresion_etapa_id ?? null
+      let targetBirthDate = targetNNJ?.fecha_nacimiento ?? null
 
-      if (targetNNJ.progresion_etapa_id) {
-        const { data: stageData } = await supabase
-          .from('progresion_etapas')
-          .select('rango_edad, unidad_id')
-          .eq('id', targetNNJ.progresion_etapa_id)
+      // Si falta unidad, etapa o fecha de nacimiento en el objeto local, consultar perfil completo en DB
+      if ((!targetUnidadId || (!targetEtapaId && !targetBirthDate)) && targetNNJ?.id) {
+        const { data: pData } = await supabase
+          .from('perfiles')
+          .select('unidad_id, progresion_etapa_id, fecha_nacimiento, unidades(id, nombre)')
+          .eq('id', targetNNJ.id)
           .maybeSingle()
-        if (stageData) {
-          etapaRango = stageData.rango_edad
-          etapaUnidadId = stageData.unidad_id
-        }
-      } else if (targetNNJ.unidad_id && targetNNJ.fecha_nacimiento) {
-        // Fallback robusto basado en edad y unidad si no hay etapa asignada
-        const birthDate = new Date(targetNNJ.fecha_nacimiento)
-        const age = differenceInYears(new Date(), birthDate)
-        etapaUnidadId = targetNNJ.unidad_id
-
-        if (targetNNJ.unidad_id === UNIT_IDS.MANADA) {
-          etapaRango = age >= 9 ? "Infancia Tardía" : "Infancia Media"
-        } else if (targetNNJ.unidad_id === UNIT_IDS.COMPANIA || targetNNJ.unidad_id === UNIT_IDS.TROPA) {
-          etapaRango = age >= 13 ? "13 a 15 años" : "11 a 13 años"
-        } else if (targetNNJ.unidad_id === UNIT_IDS.AVANZADA) {
-          etapaRango = "15 a 17 años"
-        } else if (targetNNJ.unidad_id === UNIT_IDS.CLAN) {
-          etapaRango = "17 a 20 años"
+        if (pData) {
+          if (!targetUnidadId) targetUnidadId = pData.unidad_id || (pData.unidades as unknown as { id?: number })?.id || null
+          if (!targetEtapaId) targetEtapaId = pData.progresion_etapa_id
+          if (!targetBirthDate) targetBirthDate = pData.fecha_nacimiento
         }
       }
 
-      // 2. Los objetivos vienen en el metadata del artículo vinculado a la propuesta
+      // Si aún no tenemos unidad_id pero la propuesta tiene ciclo_id, consultar el ciclo
+      if (!targetUnidadId && propuesta?.ciclo_id) {
+        const { data: cData } = await supabase
+          .from('ciclos_unidades')
+          .select('unidad_id')
+          .eq('id', propuesta.ciclo_id)
+          .maybeSingle()
+        if (cData) targetUnidadId = cData.unidad_id
+      }
+
+      // 2. Determinar etapa y rango etáreo
+      let etapaRango: string | null = null
+      if (targetEtapaId) {
+        const { data: stageData } = await supabase
+          .from('progresion_etapas')
+          .select('rango_edad, unidad_id')
+          .eq('id', targetEtapaId)
+          .maybeSingle()
+        if (stageData) {
+          etapaRango = stageData.rango_edad
+          if (!targetUnidadId) targetUnidadId = stageData.unidad_id
+        }
+      } else if (targetUnidadId && targetBirthDate) {
+        const birthDate = new Date(targetBirthDate)
+        const age = differenceInYears(new Date(), birthDate)
+
+        if (targetUnidadId === UNIT_IDS.MANADA) {
+          etapaRango = age >= 9 ? "Infancia Tardía" : "Infancia Media"
+        } else if (targetUnidadId === UNIT_IDS.COMPANIA || targetUnidadId === UNIT_IDS.TROPA) {
+          etapaRango = age >= 13 ? "13 a 15 años" : "11 a 13 años"
+        } else if (targetUnidadId === UNIT_IDS.AVANZADA) {
+          etapaRango = "15 a 17 años"
+        } else if (targetUnidadId === UNIT_IDS.CLAN) {
+          etapaRango = "17 a 20 años"
+        } else if (targetUnidadId === 6) { // Bandada
+          etapaRango = age >= 9 ? "Infancia Tardía" : "Infancia Media"
+        }
+      }
+
+      // 3. Los objetivos vienen en el metadata del artículo vinculado a la propuesta
       // Para actividades grupales de actas, buscar en acta_acuerdo_fichas en vez de ciclo_propuestas
       let rawObjs: { id: string; texto: string; area: string; unidad: string }[] = []
 
@@ -96,25 +125,59 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
         rawObjs = educativos || []
       }
 
-      // 3. Consultar los objetivos detallados de la DB para obtener rango_edad y unidad_id real
-      let filteredObjs = rawObjs
-      if (rawObjs.length > 0 && etapaRango) {
+      // 4. Filtrar estrictamente por la UNIDAD del NNJ (y refinar por etapa si aplica)
+      let finalObjs: { id: string; texto: string; area: string; unidad: string }[] = []
+
+      if (rawObjs.length > 0) {
         const { data: dbObjs } = await supabase
           .from('progresion_objetivos')
           .select('id, rango_edad, unidad_id')
           .in('id', rawObjs.map((o) => o.id))
 
-        if (dbObjs) {
-          filteredObjs = rawObjs.filter((o) => {
-            const dbObj = dbObjs.find((d) => d.id === o.id)
-            if (!dbObj) return false
-            return dbObj.unidad_id === etapaUnidadId && dbObj.rango_edad === etapaRango
+        const UNIT_NAME_MAP: Record<number, string> = {
+          1: 'manada',
+          2: 'compania',
+          3: 'tropa',
+          4: 'avanzada',
+          5: 'clan',
+          6: 'bandada',
+        }
+        const normalizeStr = (str: string) =>
+          str ? str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim() : ""
+        const expectedUnitName = targetUnidadId && UNIT_NAME_MAP[targetUnidadId] ? normalizeStr(UNIT_NAME_MAP[targetUnidadId]) : ''
+
+        // FILTRO 1 (OBLIGATORIO): Solo objetivos que pertenezcan a la UNIDAD del NNJ evaluado
+        let unitFiltered = rawObjs
+        if (targetUnidadId) {
+          unitFiltered = rawObjs.filter((o) => {
+            const dbObj = dbObjs?.find((d) => d.id === o.id)
+            if (dbObj) {
+              return dbObj.unidad_id === targetUnidadId
+            }
+            if (o.unidad && expectedUnitName) {
+              return normalizeStr(o.unidad) === expectedUnitName
+            }
+            return false
           })
         }
-      }
-      setObjetivos(filteredObjs)
 
-      // 4. Buscar si ya existen respuestas previas de ESTE evaluador para ESTE NNJ
+        // FILTRO 2 (REFINAMIENTO POR ETAPA): Si el NNJ tiene etapa asignada o rango etáreo, y la actividad incluye objetivos de ese rango
+        if (etapaRango && unitFiltered.length > 0) {
+          const stageFiltered = unitFiltered.filter((o) => {
+            const dbObj = dbObjs?.find((d) => d.id === o.id)
+            return dbObj?.rango_edad === etapaRango
+          })
+          if (stageFiltered.length > 0) {
+            unitFiltered = stageFiltered
+          }
+        }
+
+        finalObjs = unitFiltered
+      }
+
+      setObjetivos(finalObjs)
+
+      // 5. Buscar si ya existen respuestas previas de ESTE evaluador para ESTE NNJ
       const { data: existing } = await supabase
         .from('evaluacion_objetivos')
         .select('objetivo_texto, valor')
@@ -133,7 +196,7 @@ export default function DashModEvaluarObjetivo({ isOpen, onClose, perfil, propue
     } finally {
       setLoading(false)
     }
-  }, [isOpen, propuesta?.id, targetNNJ.id, targetNNJ.progresion_etapa_id, targetNNJ.unidad_id, targetNNJ.fecha_nacimiento, perfil.id])
+  }, [isOpen, propuesta?.id, propuesta?.ciclo_id, propuesta?.es_grupal_global, targetNNJ?.id, targetNNJ?.progresion_etapa_id, targetNNJ?.unidad_id, targetNNJ?.fecha_nacimiento, cicloUnidadId, perfil.id])
 
   useEffect(() => {
     if (isOpen && propuesta?.id) {

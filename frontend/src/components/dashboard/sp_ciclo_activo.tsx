@@ -817,6 +817,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
         perfil={perfil}
         propuesta={selectedPropuesta!}
         perfilNNJ={selectedNNJ as unknown as Perfil | undefined}
+        cicloUnidadId={cicloActivo?.unidad_id}
         onSuccess={fetchCiclo}
       />
 
