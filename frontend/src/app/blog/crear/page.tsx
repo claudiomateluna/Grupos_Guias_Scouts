@@ -11,6 +11,7 @@ import { isDirectivo } from '@/lib/roles'
 import { processArticleImage } from '@/lib/image-utils'
 import type { Categoria } from '@/types'
 import { toast } from 'sonner'
+import { CommaSeparatedAutocomplete } from '@/components/ui/CommaSeparatedAutocomplete'
 
 const SunEditor = dynamic(() => import('suneditor-react'), { ssr: false })
 
@@ -124,6 +125,9 @@ export default function CrearArticuloPage() {
   const selectedAreas = watch('areas') || []
   const contenido = watch('contenido') || ''
   const currentImage = watch('imagen_destacada')
+  const objetivosInput = watch('objetivos_input') || ''
+  const materialesInput = watch('materiales') || ''
+  const etiquetasInput = watch('etiquetas_input') || ''
 
   // Efecto para cargar objetivos educativos dinámicamente
   useEffect(() => {
@@ -640,22 +644,24 @@ export default function CrearArticuloPage() {
                       <label className="text-[0.85em] uppercase text-gray-600 dark:text-zinc-400 font-bold block mb-1">
                         Objetivos Generales (separados por coma)
                       </label>
-                      <input 
-                        {...register('objetivos_input')} 
-                        list="objs-list" 
-                        placeholder="Liderazgo, Trabajo en equipo..." 
-                        className="w-full p-3.5 rounded-xl border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 text-sm font-bold focus:border-[#cb3327] focus:ring-1 focus:ring-[#cb3327] outline-none" 
+                      <CommaSeparatedAutocomplete
+                        value={objetivosInput}
+                        onChange={(val) => setValue('objetivos_input', val, { shouldDirty: true })}
+                        suggestions={sugerencias.objetivos}
+                        placeholder="Liderazgo, Trabajo en equipo..."
+                        className="w-full p-3.5 rounded-xl border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 text-sm font-bold focus:border-[#cb3327] focus:ring-1 focus:ring-[#cb3327] outline-none"
                       />
                     </div>
                     <div className="col-span-2">
                       <label className="text-[0.85em] uppercase text-gray-600 dark:text-zinc-400 font-bold block mb-1">
                         Materiales necesarios (separados por coma)
                       </label>
-                      <input 
-                        {...register('materiales')} 
-                        list="mats-list" 
-                        placeholder="Cuerdas, Pañolines..." 
-                        className="w-full p-3.5 rounded-xl border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 text-sm font-bold focus:border-[#cb3327] focus:ring-1 focus:ring-[#cb3327] outline-none" 
+                      <CommaSeparatedAutocomplete
+                        value={materialesInput}
+                        onChange={(val) => setValue('materiales', val, { shouldDirty: true })}
+                        suggestions={sugerencias.materiales}
+                        placeholder="Cuerdas, Pañolines..."
+                        className="w-full p-3.5 rounded-xl border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 text-sm font-bold focus:border-[#cb3327] focus:ring-1 focus:ring-[#cb3327] outline-none"
                       />
                     </div>
                     <div>
@@ -1099,11 +1105,12 @@ export default function CrearArticuloPage() {
                 <h3 className="text-[0.9em] font-black text-gray-900 dark:text-zinc-100 uppercase tracking-widest font-display">
                   Etiquetas
                 </h3>
-                <input 
-                  {...register('etiquetas_input')} 
-                  list="tags-list" 
+                <CommaSeparatedAutocomplete
+                  value={etiquetasInput}
+                  onChange={(val) => setValue('etiquetas_input', val, { shouldDirty: true })}
+                  suggestions={sugerencias.etiquetas}
                   placeholder="ej: campamento, fogata..."
-                  className="w-full p-3 rounded-xl border border-gray-300 dark:border-zinc-700 text-sm bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 font-bold focus:border-[#cb3327] outline-none" 
+                  className="w-full p-3 rounded-xl border border-gray-300 dark:border-zinc-700 text-sm bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 font-bold focus:border-[#cb3327] outline-none"
                 />
               </div>
 
@@ -1117,9 +1124,6 @@ export default function CrearArticuloPage() {
             </div>
           </form>
 
-          <datalist id="tags-list">{sugerencias.etiquetas.map(t => <option key={t} value={t} />)}</datalist>
-          <datalist id="objs-list">{sugerencias.objetivos.map(o => <option key={o} value={o} />)}</datalist>
-          <datalist id="mats-list">{sugerencias.materiales.map(m => <option key={m} value={m} />)}</datalist>
           <datalist id="places-list">{sugerencias.lugares.map(l => <option key={l} value={l} />)}</datalist>
           <datalist id="paises-list">{sugerencias.paises.map(p => <option key={p} value={p} />)}</datalist>
         </div>
