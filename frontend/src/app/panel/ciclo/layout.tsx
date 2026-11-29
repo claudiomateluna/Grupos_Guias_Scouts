@@ -15,23 +15,23 @@ export default function CicloLayout({ children }: { children: React.ReactNode })
       <UnidadActivaSelector />
 
       {/* Sub-tab navigation */}
-      <div className="flex bg-pclr3 dark:bg-pdclr3 p-1 rounded-2xl w-fit">
+      <div className="flex bg-pclr3 dark:bg-pdclr3 p-1 rounded-2xl w-fit border border-pclr13 dark:border-pdclr13">
         <Link
           href="/panel/ciclo/activo"
-          className={`px-6 py-2 rounded-xl text-[0.8em] font-black uppercase transition-colors ${
+          className={`px-6 py-2 rounded-xl text-[0.85em] font-black uppercase transition-all ${
             pathname === '/panel/ciclo/activo'
               ? 'bg-pclr8 dark:bg-pdclr8 text-pclr12 dark:text-pdclr12 shadow-md'
-              : 'text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+              : 'text-pclr4/70 dark:text-pdclr4/70 hover:text-pclr4 dark:hover:text-pdclr4 hover:bg-pclr1/60 dark:hover:bg-pdclr1/60'
           }`}
         >
           Ciclo Activo
         </Link>
         <Link
           href="/panel/ciclo/historial"
-          className={`px-6 py-2 rounded-xl text-[0.8em] font-black uppercase transition-colors ${
+          className={`px-6 py-2 rounded-xl text-[0.85em] font-black uppercase transition-all ${
             pathname === '/panel/ciclo/historial'
               ? 'bg-pclr8 dark:bg-pdclr8 text-pclr12 dark:text-pdclr12 shadow-md'
-              : 'text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+              : 'text-pclr4/70 dark:text-pdclr4/70 hover:text-pclr4 dark:hover:text-pdclr4 hover:bg-pclr1/60 dark:hover:bg-pdclr1/60'
           }`}
         >
           Historial
@@ -39,10 +39,10 @@ export default function CicloLayout({ children }: { children: React.ReactNode })
         {directivo && (
           <Link
             href="/panel/ciclo/otras-unidades"
-            className={`px-6 py-2 rounded-xl text-[0.8em] font-black uppercase transition-colors ${
+            className={`px-6 py-2 rounded-xl text-[0.85em] font-black uppercase transition-all ${
               pathname === '/panel/ciclo/otras-unidades'
                 ? 'bg-pclr8 dark:bg-pdclr8 text-pclr12 dark:text-pdclr12 shadow-md'
-                : 'text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pdclr4'
+                : 'text-pclr4/70 dark:text-pdclr4/70 hover:text-pclr4 dark:hover:text-pdclr4 hover:bg-pclr1/60 dark:hover:bg-pdclr1/60'
             }`}
           >
             Otras Unidades

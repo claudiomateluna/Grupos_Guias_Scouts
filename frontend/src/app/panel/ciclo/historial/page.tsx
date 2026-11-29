@@ -9,7 +9,7 @@ export default function CicloHistorialPage() {
   const { perfil, loading, unidadActiva } = useDashboardContext()
 
   if (loading) {
-    return <div className="p-20 text-center font-body text-pclr7 dark:text-pdclr7 italic tracking-widest uppercase text-[0.8em]">Cargando...</div>
+    return <div className="p-20 text-center font-body text-pclr4/70 dark:text-pdclr4/70 font-black italic tracking-widest uppercase text-[0.85em]">Cargando...</div>
   }
 
   if (!perfil) return null
