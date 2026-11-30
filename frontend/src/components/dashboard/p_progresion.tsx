@@ -2563,15 +2563,15 @@ const fetchInitialData = useCallback(async () => {
 
       {/* Modal de Crear Ceremonia */}
       {cer.activeCeremonyType && (
-        <div className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-pclr1 dark:bg-pdclr1 border dark:border-pclr1 w-full max-w-lg rounded-[2rem] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in duration-200">
-            <div className="p-6 border-b border-pclr13 dark:border-pdclr13 flex justify-between items-center bg-pclr3 dark:bg-pdclr3">
-              <h3 className="font-extrabold uppercase text-[1.25em] text-pclr4 dark:text-pdclr4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 w-full max-w-lg rounded-[2rem] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in zoom-in duration-200">
+            <div className="p-6 border-b border-gray-200 dark:border-zinc-800 flex justify-between items-center bg-gray-50 dark:bg-zinc-900/50">
+              <h3 className="font-extrabold uppercase text-[1.25em] text-gray-900 dark:text-zinc-100">
                 {cer.activeCeremonyType === 'etapa' ? '🎖️ Entregar Insignia Etapa' : cer.activeCeremonyType === 'promesa' ? '🕯️ Registrar Promesa' : '👣 Registrar Paso'}
               </h3>
               <button 
                 onClick={() => cer.setActiveCeremonyType(null)} 
-                className="text-pclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 dark:hover:text-pclr12 font-black text-xl"
+                className="text-gray-400 hover:text-gray-700 dark:hover:text-zinc-200 font-black text-xl cursor-pointer"
               >
                 ✕
               </button>
@@ -2580,87 +2580,87 @@ const fetchInitialData = useCallback(async () => {
             <div className="p-6 overflow-y-auto space-y-4 text-[0.9em]">
               {cer.activeCeremonyType === 'etapa' ? (
                 <div>
-                  <label className="block font-extrabold uppercase text-pclr7 mb-1">Nombre de la Etapa</label>
+                  <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Nombre de la Etapa</label>
                   <select
                     value={cer.cNombreHito}
                     onChange={(e) => cer.setCNombreHito(e.target.value)}
-                    className="w-full bg-pclr3 dark:bg-pdclr3 border dark:border-pclr1 p-3 rounded-xl font-bold uppercase tracking-tight text-pclr4 dark:text-pdclr4 cursor-pointer"
+                    className="w-full bg-gray-50 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 p-3 rounded-xl font-bold uppercase tracking-tight text-gray-900 dark:text-zinc-100 cursor-pointer outline-none focus:ring-2 focus:ring-[#cb3327] transition-all"
                   >
-                    <option value="">Selecciona etapa...</option>
+                    <option value="" className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">Selecciona etapa...</option>
                     {cer.getStageOptionsForDropdown().map(opt => (
-                      <option key={opt} value={opt}>{opt}</option>
+                      <option key={opt} value={opt} className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">{opt}</option>
                     ))}
                   </select>
                 </div>
               ) : (
                 <div>
-                  <label className="block font-extrabold uppercase text-pclr7 mb-1">Nombre del Hito</label>
+                  <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Nombre del Hito</label>
                   <input
                     type="text"
                     value={cer.cNombreHito}
                     disabled
-                    className="w-full bg-pclr3 dark:bg-pdclr3 border dark:border-pclr1 p-3 rounded-xl font-bold uppercase text-pclr7"
+                    className="w-full bg-gray-100 dark:bg-zinc-800/50 border border-gray-300 dark:border-zinc-700 p-3 rounded-xl font-bold uppercase text-gray-800 dark:text-zinc-200 cursor-not-allowed opacity-90 outline-none"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block font-extrabold uppercase text-pclr7 mb-1">Campamento (Opcional)</label>
+                <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Campamento (Opcional)</label>
                 <input
                   type="text"
                   value={cer.cCampamento}
                   onChange={(e) => cer.setCCampamento(e.target.value)}
                   placeholder="Ej: Campamento de Verano Picarquín"
-                  className="w-full bg-pclr3 dark:bg-pdclr3 border dark:border-pclr1 p-3 rounded-xl font-bold text-pclr4 dark:text-pdclr4"
+                  className="w-full bg-gray-50 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 p-3 rounded-xl font-bold text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 outline-none focus:ring-2 focus:ring-[#cb3327] transition-all"
                 />
               </div>
 
               <div>
-                <label className="block font-extrabold uppercase text-pclr7 mb-1">Lugar (Opcional)</label>
+                <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Lugar (Opcional)</label>
                 <input
                   type="text"
                   value={cer.cLugar}
                   onChange={(e) => cer.setCLugar(e.target.value)}
                   placeholder="Ej: Local de Grupo o Picarquín"
-                  className="w-full bg-pclr3 dark:bg-pdclr3 border dark:border-pclr1 p-3 rounded-xl font-bold text-pclr4 dark:text-pdclr4"
+                  className="w-full bg-gray-50 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 p-3 rounded-xl font-bold text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 outline-none focus:ring-2 focus:ring-[#cb3327] transition-all"
                 />
               </div>
 
               <div>
-                <label className="block font-extrabold uppercase text-pclr7 mb-1">Fecha</label>
+                <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Fecha</label>
                 <input
                   type="date"
                   value={cer.cFecha}
                   onChange={(e) => cer.setCFecha(e.target.value)}
-                  className="w-full bg-pclr3 dark:bg-pdclr3 border dark:border-pclr1 p-3 rounded-xl font-bold text-pclr4 dark:text-pdclr4 cursor-pointer"
+                  className="w-full bg-gray-50 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 p-3 rounded-xl font-bold text-gray-900 dark:text-zinc-100 cursor-pointer outline-none focus:ring-2 focus:ring-[#cb3327] transition-all"
                 />
               </div>
 
               {cer.activeCeremonyType === 'promesa' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-extrabold uppercase text-pclr7 mb-1">Padrino</label>
+                    <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Padrino</label>
                     <select
                       value={cer.cPadrinoId}
                       onChange={(e) => cer.setCPadrinoId(e.target.value)}
-                      className="w-full bg-pclr3 dark:bg-pdclr3 border dark:border-pclr1 p-3 rounded-xl font-bold text-pclr4 dark:text-pdclr4 cursor-pointer"
+                      className="w-full bg-gray-50 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 p-3 rounded-xl font-bold text-gray-900 dark:text-zinc-100 cursor-pointer outline-none focus:ring-2 focus:ring-[#cb3327] transition-all"
                     >
-                      <option value="">Ninguno...</option>
+                      <option value="" className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">Ninguno...</option>
                       {cer.availablePadrinos.map(p => (
-                        <option key={p.id} value={p.id}>{p.nombres} {p.apellidos}</option>
+                        <option key={p.id} value={p.id} className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">{p.nombres} {p.apellidos}</option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block font-extrabold uppercase text-pclr7 mb-1">Madrina</label>
+                    <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Madrina</label>
                     <select
                       value={cer.cMadrinaId}
                       onChange={(e) => cer.setCMadrinaId(e.target.value)}
-                      className="w-full bg-pclr3 dark:bg-pdclr3 border dark:border-pclr1 p-3 rounded-xl font-bold text-pclr4 dark:text-pdclr4 cursor-pointer"
+                      className="w-full bg-gray-50 dark:bg-zinc-800/80 border border-gray-300 dark:border-zinc-700 p-3 rounded-xl font-bold text-gray-900 dark:text-zinc-100 cursor-pointer outline-none focus:ring-2 focus:ring-[#cb3327] transition-all"
                     >
-                      <option value="">Ninguna...</option>
+                      <option value="" className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">Ninguna...</option>
                       {cer.availablePadrinos.map(p => (
-                        <option key={p.id} value={p.id}>{p.nombres} {p.apellidos}</option>
+                        <option key={p.id} value={p.id} className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">{p.nombres} {p.apellidos}</option>
                       ))}
                     </select>
                   </div>
@@ -2668,28 +2668,31 @@ const fetchInitialData = useCallback(async () => {
               )}
 
               <div>
-                <label className="block font-extrabold uppercase text-pclr7 mb-1">Fotografía del Momento</label>
+                <label className="block font-extrabold uppercase text-[0.8em] tracking-wider text-gray-700 dark:text-zinc-300 mb-1.5 ml-0.5">Fotografía del Momento</label>
                 <input
                   type="file"
                   accept="image/*"
                   onChange={(e) => cer.setCFotoFile(e.target.files?.[0] || null)}
-                  className="w-full file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[0.8em] file:font-black file:uppercase file:bg-pclr3 dark:bg-pdclr3 dark:file:bg-dclr7 file:text-pclr4 dark:text-pdclr4 dark:file:text-pclr12 hover:file:bg-pclr3 dark:bg-pdclr3 cursor-pointer font-bold text-pclr7"
+                  className="w-full file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-[0.8em] file:font-black file:uppercase file:bg-gray-200 dark:file:bg-zinc-700 file:text-gray-900 dark:file:text-zinc-100 hover:file:bg-gray-300 dark:hover:file:bg-zinc-600 cursor-pointer font-bold text-gray-700 dark:text-zinc-300"
                 />
               </div>
 
               {cer.activeCeremonyType === 'paso' && (
-                <div className="p-3 bg-pclr10 rounded-2xl border border-pclr14 text-pclr4 dark:text-pdclr4 font-bold text-[0.85em]">
-                  💡 Al confirmar el paso, se cambiará automáticamente al beneficiario a su siguiente unidad y rol en la base de datos, y se enviará una notificación a sus pares para que dejen sus despedidas.
+                <div className="p-3.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-2xl text-blue-900 dark:text-blue-200 font-bold text-[0.85em] leading-relaxed shadow-xs flex items-start gap-2.5">
+                  <span className="text-xl shrink-0 leading-none">💡</span>
+                  <span>
+                    Al confirmar el paso, se cambiará automáticamente al beneficiario a su siguiente unidad y rol en la base de datos, y se enviará una notificación a sus pares para que dejen sus despedidas.
+                  </span>
                 </div>
               )}
             </div>
 
-            <div className="p-4 border-t border-pclr13 dark:border-pdclr13 flex gap-3 bg-pclr3 dark:bg-pdclr3 shrink-0">
+            <div className="p-4 border-t border-gray-200 dark:border-zinc-800 flex gap-3 bg-gray-50 dark:bg-zinc-900/50 shrink-0">
               <button 
                 type="button"
                 onClick={() => cer.setActiveCeremonyType(null)} 
                 disabled={cer.cLoading}
-                className="flex-1 py-3 text-[0.8em] font-black uppercase tracking-wider text-pclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:text-pdclr4 transition-all disabled:opacity-50"
+                className="flex-1 py-3 text-[0.8em] font-black uppercase tracking-wider text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-zinc-100 transition-all disabled:opacity-50 cursor-pointer"
               >
                 Cancelar
               </button>
@@ -2697,7 +2700,7 @@ const fetchInitialData = useCallback(async () => {
                 type="button"
                 onClick={cer.handleSaveCeremonia}
                 disabled={cer.cLoading || (cer.activeCeremonyType === 'etapa' && !cer.cNombreHito)}
-                className="flex-[2] py-3 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-[0.8em] font-black uppercase rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50 cursor-pointer"
+                className="flex-[2] py-3 bg-[#2c3e50] hover:bg-[#1a252f] dark:bg-zinc-800 dark:hover:bg-zinc-700 text-white text-[0.8em] font-black uppercase rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition-all tracking-wider disabled:opacity-50 cursor-pointer"
               >
                 {cer.cLoading ? 'Guardando...' : '🏆 Registrar Ceremonia'}
               </button>
@@ -2778,7 +2781,7 @@ const fetchInitialData = useCallback(async () => {
             </div>
 
             <div className="p-6 overflow-y-auto space-y-6 text-[0.9em]">
-              <div className="p-4 bg-pclr10 rounded-2xl border border-pclr14 text-pclr4 dark:text-pdclr4 font-bold uppercase text-[0.8em] flex justify-between">
+              <div className="p-4 bg-blue-50 dark:bg-blue-950/40 rounded-2xl border border-blue-200 dark:border-blue-800/60 text-blue-900 dark:text-blue-200 font-bold uppercase text-[0.8em] flex justify-between items-center shadow-xs">
                 <span>Unidad de Origen: {cer.viewingReportCeremony.unidad_origen?.nombre || 'Origen'}</span>
                 <span>➡️</span>
                 <span>Unidad de Destino: {cer.viewingReportCeremony.unidad_destino?.nombre || 'Destino'}</span>
