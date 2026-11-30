@@ -91,6 +91,7 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
   const unitNameLower = (perfil.unidades?.nombre || '').toLowerCase()
   const resolvedIsBandada = isBandada || unitNameLower.includes('bandada') || unitNameLower.includes('golondrina') || perfil.unidad_id === 6
   const unitFolder = resolvedIsBandada ? 'bandada' : isManada ? 'manada' : isCompania ? 'compania' : isTropa ? 'tropa' : isAvanzada ? 'avanzada' : isClan ? 'clan' : (unitNameLower.includes('tropa') ? 'tropa' : 'manada')
+  const textOnPrimary = isLightColor(themePrimary) ? (themeSecondary || '#1b1b1b') : '#ffffff'
 
   return (
     <div className="space-y-6 bg-pclr3 dark:bg-pdclr3 p-2 rounded-[1rem] border border-pclr13 dark:border-pdclr13 shadow-xl">
@@ -196,7 +197,7 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                     <p className="text-[0.8em] font-bold mt-[-1px] px-2 dark:text-pdclr4">{totalAvance.length} / {baseAreaObjs.length} {termObj}</p>
                   </div>
                 </div>
-                <div className="px-4 py-2 rounded-2xl shadow-md text-pclr12 font-bold text-[1.2em]" style={{ backgroundColor: themePrimary }}>
+                <div className="px-4 py-2 rounded-2xl shadow-md font-bold text-[1.2em]" style={{ backgroundColor: themePrimary, color: textOnPrimary }}>
                   {Math.round(percentage)}%
                 </div>
               </div>
@@ -212,9 +213,13 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                     const isEnProceso = dataAvance?.estado === 'en_proceso'
 
                     return (
-                      <div key={obj.id} className={`p-2 rounded-2xl border-2 flex flex-col justify-between shadow-md ${
-                        isLogrado ? 'bg-pclr1 dark:bg-pdclr1' : isEnProceso ? 'bg-pclr10' : 'bg-pclr1 dark:bg-pdclr1'
-                      }`} style={{ borderColor: isLogrado ? '#22c55e' : isEnProceso ? '#60a5fa' : themePrimary }}>
+                      <div key={obj.id} className={`p-2 rounded-2xl border-2 flex flex-col justify-between shadow-md transition-all ${
+                        isLogrado 
+                          ? 'bg-emerald-50/20 dark:bg-emerald-950/20' 
+                          : isEnProceso 
+                            ? 'bg-blue-50/30 dark:bg-blue-950/20 ring-1 ring-blue-400/40' 
+                            : 'bg-pclr1 dark:bg-pdclr1'
+                      }`} style={{ borderColor: isLogrado ? '#22c55e' : isEnProceso ? '#3b82f6' : themePrimary }}>
                         <div className="space-y-2">
                           <p className="font-bold text-[0.9em] text-pclr4 dark:text-pdclr4 leading-tight text-center">{obj.texto_infantil || obj.texto_terminal}</p>
 
@@ -226,11 +231,11 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                                 Validación:
                               </span>
                               {isLogrado ? (
-                                <span className="px-2 py-0.5 rounded-full bg-pclr6 dark:bg-pdclr6 text-pclr6 dark:text-pdclr6 text-[0.8em] font-black uppercase tracking-wider">
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 text-[0.8em] font-black uppercase tracking-wider">
                                   🏆 Logrado
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded-full bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 text-[0.8em] font-black uppercase tracking-wider">
+                                <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 text-[0.8em] font-black uppercase tracking-wider">
                                   ⏳ En Proceso
                                 </span>
                               )}
@@ -250,7 +255,7 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                                 <div className="grid grid-cols-3 text-center py-1 items-center">
                                   <div className="flex justify-center" title={val !== undefined && val !== null ? `Propia: ${getEvalLabel(val, perfil.unidad_id ?? 0)}` : 'Sin evaluación'}>
                                     {val !== undefined && val !== null ? (
-                                      <span className="w-6 h-6 rounded-full flex items-center justify-center font-black text-pclr12 text-[0.8em] shadow-sm" style={{ backgroundColor: themePrimary }}>
+                                      <span className="w-6 h-6 rounded-full flex items-center justify-center font-black text-[0.8em] shadow-sm" style={{ backgroundColor: themePrimary, color: textOnPrimary }}>
                                         {val}
                                       </span>
                                     ) : (
