@@ -105,7 +105,7 @@ const DashmodProgresion = React.memo(function DashmodProgresion({ perfil, userPe
 
   // Colores de la Unidad
   const dbColors = (typeof perfil.unidades?.colores === 'object' ? perfil.unidades?.colores : {}) as Record<string, string>
-  const themePrimary = dbColors.primario || '#001558'
+  const themePrimary = dbColors.primario || '#cb3327'
   const themeSecondary = dbColors.secundario || '#ffffff'
   const themeTextDark = dbColors.textoDark || '#1b1b1b'
   const colorHighlight = themePrimary
@@ -529,17 +529,18 @@ const fetchInitialData = useCallback(async () => {
               </div>
               
               {isLeader && (
-                <div className="bg-pclr1 dark:bg-pdclr1 backdrop-blur-md p-4 rounded-3xl border-2 border-pclr1 shadow-lg shrink-0 z-20">
-                  <label className="block text-[0.8em] font-bold uppercase mb-2 ml-1 drop-shadow-md" style={{ color: themeSecondary }}>Asignar Etapa</label>
+                <div className="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-4 rounded-3xl border border-gray-200 dark:border-zinc-700 shadow-xl shrink-0 z-20">
+                  <label className="block text-[0.8em] font-black uppercase mb-1.5 ml-1 text-gray-800 dark:text-zinc-200 tracking-wider">
+                    Asignar Etapa
+                  </label>
                   <select 
                     value={etapaActual?.id || ''} 
                     onChange={(e) => handleSetEtapaDefault(e.target.value)}
-                    className="bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 font-bold text-[0.9em] p-2 rounded-xl outline-none cursor-pointer uppercase tracking-tight w-full shadow-inner min-w-[150px]"
-                    // style={{ color: themeTextDark }}
+                    className="bg-gray-100 dark:bg-zinc-800 text-gray-900 dark:text-zinc-100 border border-gray-300 dark:border-zinc-700 font-bold text-[0.9em] p-2.5 rounded-xl outline-none cursor-pointer uppercase tracking-tight w-full shadow-inner min-w-[160px] focus:ring-2 focus:ring-[#cb3327] transition-all"
                   >
-                    <option value="">Seleccionar...</option>
+                    <option value="" className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">Seleccionar...</option>
                     {todasEtapas.map(e => (
-                      <option key={e.id} value={e.id}>{e.nombre}</option>
+                      <option key={e.id} value={e.id} className="bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100">{e.nombre}</option>
                     ))}
                   </select>
                 </div>
@@ -1959,10 +1960,10 @@ const fetchInitialData = useCallback(async () => {
           {/* Text & Button Area */}
           <div className="relative z-10 text-center md:text-left flex-1 w-full">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mb-2">
-              <span className="p-2 rounded-full text-[0.8em] font-bold uppercase tracking-widest text-pclr12 bg-pclr1 dark:bg-pdclr1">
+              <span className="p-2 rounded-full text-[0.8em] font-bold uppercase tracking-widest text-gray-900 dark:text-zinc-100 bg-white/90 dark:bg-zinc-800/90 border border-gray-200 dark:border-zinc-700 shadow-sm">
                 {p.es_grupal ? 'Proyecto Colectivo' : 'Proyecto Individual'}
               </span>
-              <span className="p-2 rounded-full border text-[0.8em] font-bold uppercase tracking-widest text-pclr12 border-pclr1 bg-pclr2 dark:bg-pdclr2">
+              <span className="p-2 rounded-full border text-[0.8em] font-bold uppercase tracking-widest text-gray-900 dark:text-zinc-100 border-gray-300 dark:border-zinc-700 bg-gray-100/90 dark:bg-zinc-800/80 shadow-sm">
                 Fase: {p.fase}
               </span>
             </div>
@@ -1984,7 +1985,7 @@ const fetchInitialData = useCallback(async () => {
             <div className="pt-2 flex flex-wrap justify-center md:justify-start gap-2">
               <button 
                 onClick={() => setSelectedProjectSheet(null)}
-                className="p-2 bg-pclr1 dark:bg-pdclr1 hover:bg-pclr1 dark:bg-pdclr1 text-pclr12 rounded-xl font-bold uppercase tracking-wider text-[0.8em] transition-all border"
+                className="p-2 bg-white/90 dark:bg-zinc-800/90 hover:bg-white dark:hover:bg-zinc-700 text-gray-900 dark:text-zinc-100 rounded-xl font-bold uppercase tracking-wider text-[0.8em] transition-all border border-gray-300 dark:border-zinc-600 shadow-sm"
                 style={{ borderColor: themeSecondary }}
               >
                 ← Volver a Progresión
