@@ -38,7 +38,7 @@ INSERT INTO public.unidades (
   '7 a 11 años',
   '¡Siempre Mejor!',
   'Antu y los secretos del bosque',
-  '{"primario": "#f5cd16", "secundario": "#2b2c77", "textoDark": "#1a2a44", "textoLight": "#ffffff"}'::jsonb,
+  '{"primario": "#2b2c77", "secundario": "#ffffff", "textoDark": "#1b1b1b", "textoLight": "#ffffff"}'::jsonb,
   '/images/logos/iconos_UnidadesBandada.webp',
   '/images/logos/iconos_golondrinas.svg',
   '/images/unidades/bandera_bandada.webp'
