@@ -552,7 +552,7 @@ const fetchInitialData = useCallback(async () => {
     const etapaImageUrl = resolveEtapaImageUrl(etapaActual, perfil)
 
     return (
-      <div className="relative overflow-hidden p-6 rounded-[2.5rem] shadow-2xl border-2 flex flex-col gap-6 transition-all" style={{ backgroundColor: themePrimary, borderColor: themeSecondary }}>
+      <div className="relative overflow-hidden p-2 rounded-[1rem] shadow-2xl border-2 flex flex-col gap-4 transition-all" style={{ backgroundColor: themePrimary, borderColor: themeSecondary }}>
         {/* Background Unit Logo Watermark */}
         {unitLogoUrl && (
           <img 
@@ -563,7 +563,7 @@ const fetchInitialData = useCallback(async () => {
         )}
         
         {/* Top Info section */}
-        <div className="flex flex-col md:flex-row items-center gap-6 w-full relative z-10">
+        <div className="flex flex-col md:flex-row items-center gap-2 w-full relative z-10">
           {/* Insignia de Etapa */}
           <div className="w-32 h-32 bg-pclr1 dark:bg-pdclr1 rounded-full flex items-center justify-center shadow-2xl border-4 overflow-hidden shrink-0 relative" style={{ borderColor: themeSecondary }}>
             {etapaImageUrl ? (
@@ -598,7 +598,7 @@ const fetchInitialData = useCallback(async () => {
               </div>
               
               {isLeader && (
-                <div className="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-4 rounded-3xl border border-gray-200 dark:border-zinc-700 shadow-xl shrink-0 z-20">
+                <div className="bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-2 rounded-2xl border border-gray-200 dark:border-zinc-700 shadow-xl shrink-0 z-20">
                   <label className="block text-[0.8em] font-black uppercase mb-1.5 ml-1 text-gray-800 dark:text-zinc-200 tracking-wider">
                     Asignar Etapa
                   </label>
@@ -675,28 +675,28 @@ const fetchInitialData = useCallback(async () => {
 
         {/* Ceremonias / Acciones de Dirigente */}
         {isLeader && (
-          <div className="relative z-10 pt-4 border-t border-pclr1 w-full flex flex-col gap-2">
+          <div className="relative z-10 pt-2 border-t border-pclr1 w-full flex flex-col gap-2">
             <span className="text-[1.1em] font-extrabold uppercase tracking-widest block text-center" style={{ color: themeSecondary }}>
               👑 Acciones de Ceremonia e Hitos
             </span>
             <div className="flex flex-wrap justify-center gap-2">
               <button
                 onClick={() => cer.setActiveCeremonyType('etapa')}
-                className="p-2 active:scale-95 text-[1em] font-bold uppercase rounded-xl tracking-wider transition-all border border-pclr1 cursor-pointer"
+                className="p-1 active:scale-95 text-[1em] font-bold uppercase rounded-xl tracking-wider transition-all border border-pclr1 cursor-pointer"
                 style={{ backgroundColor: themeSecondary, color: themePrimary }}
               >
                 🎖️ Entregar Insignia
               </button>
               <button
                 onClick={() => cer.setActiveCeremonyType('promesa')}
-                className="p-2 active:scale-95 text-[1em] font-bold uppercase rounded-xl tracking-wider transition-all border border-pclr1 cursor-pointer"
+                className="p-1 active:scale-95 text-[1em] font-bold uppercase rounded-xl tracking-wider transition-all border border-pclr1 cursor-pointer"
                 style={{ backgroundColor: themeSecondary, color: themePrimary }}
               >
                 🕯️ Promesa
               </button>
               <button
                 onClick={() => cer.setActiveCeremonyType('paso')}
-                className="p-2 active:scale-95 text-[1em] font-bold uppercase rounded-xl tracking-wider transition-all border border-pclr1 cursor-pointer"
+                className="p-1 active:scale-95 text-[1em] font-bold uppercase rounded-xl tracking-wider transition-all border border-pclr1 cursor-pointer"
                 style={{ backgroundColor: themeSecondary, color: themePrimary }}
               >
                 👣 Paso de Unidad
