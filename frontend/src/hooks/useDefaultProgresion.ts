@@ -33,6 +33,7 @@ export function useDefaultProgresion({ perfil, userPerfil, isOwner, isParent, is
   const [isMounted, setIsMounted] = useState(false)
 
   const unitName = perfil.unidades?.nombre?.toLowerCase() || ''
+  const isBandada = unitName.includes('bandada') || unitName.includes('golondrina') || perfil.unidad_id === 6
   const isManada = unitName.includes('manada')
   const isCompania = unitName.includes('compañía') || unitName.includes('compania')
   const isTropa = unitName.includes('tropa')
@@ -44,12 +45,25 @@ export function useDefaultProgresion({ perfil, userPerfil, isOwner, isParent, is
   }, [])
 
   const fetchDefaultProgresion = useCallback(async () => {
-    const { data: etapas } = await supabase
+    const { data: etapasData } = await supabase
       .from('progresion_etapas')
       .select('*')
       .eq('unidad_id', perfil.unidad_id)
       .order('orden')
-    setTodasEtapas(etapas || [])
+
+    let etapas = etapasData || []
+
+    // Si es Bandada y no hay etapas en DB, suministrar las etapas oficiales de Bandada
+    if (etapas.length === 0 && isBandada) {
+      etapas = [
+        { id: 601, unidad_id: 6, nombre: 'Pichón', rango_edad: 'Infancia Media', orden: 1, imagen_url: '/images/progresion/bandada/etapa_pichon.png' },
+        { id: 602, unidad_id: 6, nombre: 'Aprendiz', rango_edad: 'Infancia Media', orden: 2, imagen_url: '/images/progresion/bandada/etapa_aprendiz.png' },
+        { id: 603, unidad_id: 6, nombre: 'Viajera', rango_edad: 'Infancia Tardía', orden: 3, imagen_url: '/images/progresion/bandada/etapa_viajera.png' },
+        { id: 604, unidad_id: 6, nombre: 'Guía de Vuelo', rango_edad: 'Infancia Tardía', orden: 4, imagen_url: '/images/progresion/bandada/etapa_guiaDeVuelo.png' },
+      ]
+    }
+
+    setTodasEtapas(etapas)
 
     let etapa: (ProgresionEtapa & { imagen_url?: string; color?: string }) | null = null
     if (perfil.progresion_etapa_id) {
@@ -94,7 +108,7 @@ export function useDefaultProgresion({ perfil, userPerfil, isOwner, isParent, is
         .eq('perfil_id', perfil.id)
       const logradosCount = avanceDataTmp?.filter(a => a.estado === 'logrado').length || 0
 
-      if (isManada) {
+      if (isManada || isBandada) {
         const isTardia = (perfil.edad ?? 0) >= 9
         etapa = logradosCount >= 6 ? (isTardia ? etapas[3] : etapas[1]) : (isTardia ? etapas[2] : etapas[0])
       } else if (isCompania || isTropa) {
@@ -110,7 +124,7 @@ export function useDefaultProgresion({ perfil, userPerfil, isOwner, isParent, is
     if (!rangoParaCargar || isAvanzada || isClan) {
       if (isAvanzada) rangoParaCargar = '15 a 17 años'
       else if (isClan) rangoParaCargar = '17 a 20 años'
-      else if (isManada) rangoParaCargar = (perfil.edad ?? 0) >= 9 ? 'Infancia Tardía' : 'Infancia Media'
+      else if (isManada || isBandada) rangoParaCargar = (perfil.edad ?? 0) >= 9 ? 'Infancia Tardía' : 'Infancia Media'
       else if (isCompania || isTropa) rangoParaCargar = (perfil.edad ?? 0) >= 13 ? '13 a 15 años' : '11 a 13 años'
     }
 

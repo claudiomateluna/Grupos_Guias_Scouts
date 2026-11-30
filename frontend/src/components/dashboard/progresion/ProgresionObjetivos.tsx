@@ -55,6 +55,7 @@ interface ProgresionObjetivosProps {
   isTropa: boolean
   isAvanzada: boolean
   isClan: boolean
+  isBandada?: boolean
 }
 
 const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
@@ -85,8 +86,11 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
   isTropa,
   isAvanzada,
   isClan,
+  isBandada = false,
 }: ProgresionObjetivosProps) {
-  const unitFolder = isManada ? 'manada' : isCompania ? 'compania' : isTropa ? 'tropa' : isAvanzada ? 'avanzada' : isClan ? 'clan' : 'generico'
+  const unitNameLower = (perfil.unidades?.nombre || '').toLowerCase()
+  const resolvedIsBandada = isBandada || unitNameLower.includes('bandada') || unitNameLower.includes('golondrina') || perfil.unidad_id === 6
+  const unitFolder = resolvedIsBandada ? 'bandada' : isManada ? 'manada' : isCompania ? 'compania' : isTropa ? 'tropa' : isAvanzada ? 'avanzada' : isClan ? 'clan' : (unitNameLower.includes('tropa') ? 'tropa' : 'manada')
 
   return (
     <div className="space-y-6 bg-pclr3 dark:bg-pdclr3 p-2 rounded-[1rem] border border-pclr13 dark:border-pdclr13 shadow-xl">
@@ -176,8 +180,13 @@ const ProgresionObjetivos = React.memo(function ProgresionObjetivos({
                     <img
                       src={`/images/progresion/${unitFolder}/area_${area.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")}.png`}
                       alt={area.nombre}
-                      className="w-full h-full object-cover"
-                      onError={(e: React.SyntheticEvent<HTMLImageElement>) => e.currentTarget.style.display='none'}
+                      className="w-full h-full object-cover p-0.5"
+                      onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+                        const target = e.currentTarget
+                        if (!target.src.includes('/manada/')) {
+                          target.src = `/images/progresion/manada/area_${area.nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")}.png`
+                        }
+                      }}
                     />
                   </div>
                   <div>

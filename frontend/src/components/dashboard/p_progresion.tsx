@@ -94,6 +94,7 @@ const DashmodProgresion = React.memo(function DashmodProgresion({ perfil, userPe
 
   // Lógica de Unidad y Tema
   const unitName = perfil.unidades?.nombre?.toLowerCase() || ''
+  const isBandada = unitName.includes('bandada') || unitName.includes('golondrina') || perfil.unidad_id === 6
   const isManada = unitName.includes('manada')
   const isCompania = unitName.includes('compañía') || unitName.includes('compania')
   const isTropa = unitName.includes('tropa')
@@ -487,9 +488,68 @@ const fetchInitialData = useCallback(async () => {
     )
   }
 
+  function resolveEtapaImageUrl(etapa: { nombre?: string; imagen_url?: string } | null, p: Perfil): string | null {
+    if (etapa?.imagen_url) return etapa.imagen_url
+
+    const stageName = (etapa?.nombre || '').toLowerCase().trim()
+    const uName = (p.unidades?.nombre || '').toLowerCase()
+    const uId = p.unidad_id
+
+    // Bandada / Golondrinas
+    if (uId === 6 || uName.includes('bandada') || uName.includes('golondrina')) {
+      if (stageName.includes('pichon') || stageName.includes('pichón')) return '/images/progresion/bandada/etapa_pichon.png'
+      if (stageName.includes('aprendiz')) return '/images/progresion/bandada/etapa_aprendiz.png'
+      if (stageName.includes('viajera')) return '/images/progresion/bandada/etapa_viajera.png'
+      if (stageName.includes('guia') || stageName.includes('guía')) return '/images/progresion/bandada/etapa_guiaDeVuelo.png'
+      return '/images/progresion/bandada/etapa_pichon.png'
+    }
+    // Manada
+    if (uId === 1 || uName.includes('manada') || uName.includes('lobato')) {
+      if (stageName.includes('lobezno')) return '/images/progresion/manada/etapa_lobezno.png'
+      if (stageName.includes('saltador')) return '/images/progresion/manada/etapa_saltador.png'
+      if (stageName.includes('diestro')) return '/images/progresion/manada/etapa_diestro.png'
+      if (stageName.includes('cazador')) return '/images/progresion/manada/etapa_cazador.png'
+      return '/images/progresion/manada/etapa_lobezno.png'
+    }
+    // Compañía
+    if (uId === 2 || uName.includes('compañía') || uName.includes('compania') || uName.includes('guía')) {
+      if (stageName.includes('alba')) return '/images/progresion/compania/etapa_alba.png'
+      if (stageName.includes('amanecer')) return '/images/progresion/compania/etapa_amanecer.png'
+      if (stageName.includes('luz')) return '/images/progresion/compania/etapa_luz.png'
+      if (stageName.includes('resplandor')) return '/images/progresion/compania/etapa_resplandor.png'
+      return '/images/progresion/compania/etapa_alba.png'
+    }
+    // Tropa
+    if (uId === 3 || uName.includes('tropa') || uName.includes('scout')) {
+      if (stageName.includes('cernicalo') || stageName.includes('cernícalo')) return '/images/progresion/tropa/etapa_cernicalo.png'
+      if (stageName.includes('halcon') || stageName.includes('halcón')) return '/images/progresion/tropa/etapa_halcon.png'
+      if (stageName.includes('aguila') || stageName.includes('águila')) return '/images/progresion/tropa/etapa_aguila.png'
+      if (stageName.includes('condor') || stageName.includes('cóndor')) return '/images/progresion/tropa/etapa_condor.png'
+      return '/images/progresion/tropa/etapa_cernicalo.png'
+    }
+    // Avanzada
+    if (uId === 4 || uName.includes('avanzada') || uName.includes('pionero')) {
+      if (stageName.includes('sendero')) return '/images/progresion/avanzada/etapa_sendero.png'
+      if (stageName.includes('cumbre')) return '/images/progresion/avanzada/etapa_cumbre.png'
+      if (stageName.includes('cruz') || stageName.includes('bienvenida')) return '/images/progresion/avanzada/etapa_bienvenida.png'
+      return '/images/progresion/avanzada/etapa_sendero.png'
+    }
+    // Clan
+    if (uId === 5 || uName.includes('clan') || uName.includes('caminante')) {
+      if (stageName.includes('fuego')) return '/images/progresion/clan/etapa_fuego.png'
+      if (stageName.includes('antorcha')) return '/images/progresion/clan/etapa_antorcha.png'
+      if (stageName.includes('partida')) return '/images/progresion/clan/etapa_partida.png'
+      if (stageName.includes('caminante') || stageName.includes('bienvenida')) return '/images/progresion/clan/etapa_bienvenida.png'
+      return '/images/progresion/clan/etapa_fuego.png'
+    }
+
+    return null
+  }
+
   const renderProgressionHeader = () => {
     const unitLogoUrl = perfil.unidades?.logo_unidad_url
     const completedSpecialties = esp.especialidadesPersonales.filter(ep => ep.estado === 'completado')
+    const etapaImageUrl = resolveEtapaImageUrl(etapaActual, perfil)
 
     return (
       <div className="relative overflow-hidden p-6 rounded-[2.5rem] shadow-2xl border-2 flex flex-col gap-6 transition-all" style={{ backgroundColor: themePrimary, borderColor: themeSecondary }}>
@@ -505,12 +565,21 @@ const fetchInitialData = useCallback(async () => {
         {/* Top Info section */}
         <div className="flex flex-col md:flex-row items-center gap-6 w-full relative z-10">
           {/* Insignia de Etapa */}
-          <div className="w-32 h-32 bg-pclr1 dark:bg-pdclr1 rounded-full flex items-center justify-center shadow-2xl border-4 overflow-hidden shrink-0" style={{ borderColor: themeSecondary }}>
-            {etapaActual?.imagen_url ? (
-              <img src={etapaActual.imagen_url} alt={etapaActual.nombre} className="w-full h-full object-cover" onError={(e: React.SyntheticEvent<HTMLImageElement>) => e.currentTarget.style.display='none'} />
-            ) : (
-              <span className="text-5xl">✨</span>
-            )}
+          <div className="w-32 h-32 bg-pclr1 dark:bg-pdclr1 rounded-full flex items-center justify-center shadow-2xl border-4 overflow-hidden shrink-0 relative" style={{ borderColor: themeSecondary }}>
+            {etapaImageUrl ? (
+              <img 
+                src={etapaImageUrl} 
+                alt={etapaActual?.nombre || 'Insignia de Etapa'} 
+                className="w-full h-full object-cover p-1" 
+                onError={(e: React.SyntheticEvent<HTMLImageElement>) => {
+                  const target = e.currentTarget
+                  target.style.display = 'none'
+                  const fallback = target.parentElement?.querySelector('.fallback-stage-icon') as HTMLElement
+                  if (fallback) fallback.style.display = 'block'
+                }} 
+              />
+            ) : null}
+            <span className="fallback-stage-icon text-5xl" style={{ display: etapaImageUrl ? 'none' : 'block' }}>✨</span>
           </div>
           
           <div className="text-center md:text-left flex-1 w-full">
@@ -1924,6 +1993,7 @@ const fetchInitialData = useCallback(async () => {
         isTropa={isTropa}
         isAvanzada={isAvanzada}
         isClan={isClan}
+        isBandada={isBandada}
       />
     )
   }
