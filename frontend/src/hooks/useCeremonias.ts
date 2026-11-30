@@ -49,7 +49,9 @@ export function useCeremonias({
       setCNombreHito('Promesa');
       fetchAvailablePadrinos();
     } else if (activeCeremonyType === 'paso') {
-      if (perfil.unidad_id === UNIT_IDS.MANADA) {
+      if (perfil.unidad_id === UNIT_IDS.BANDADA || perfil.unidad_id === 6) {
+        setCNombreHito('Paso a Compañía');
+      } else if (perfil.unidad_id === UNIT_IDS.MANADA) {
         setCNombreHito(perfil.sexo?.toLowerCase() === 'femenino' || perfil.sexo?.toLowerCase() === 'femenina' || perfil.sexo?.toLowerCase() === 'f' ? 'Paso a Compañía' : 'Paso a Tropa');
       } else if (perfil.unidad_id === UNIT_IDS.COMPANIA || perfil.unidad_id === UNIT_IDS.TROPA) {
         setCNombreHito('Paso a Avanzada');
@@ -204,7 +206,11 @@ export function useCeremonias({
         let destRolId = perfil.rol_id;
         let destEtapaId: number | null = null;
 
-        if (perfil.unidad_id === 1) { // Manada
+        if (perfil.unidad_id === UNIT_IDS.BANDADA || perfil.unidad_id === 6) {
+          destUnidadId = UNIT_IDS.COMPANIA; // Compañía
+          destRolId = 10; // Guía
+          destEtapaId = 38; // Alba
+        } else if (perfil.unidad_id === 1) { // Manada
           if (perfil.sexo?.toLowerCase() === 'femenino' || perfil.sexo?.toLowerCase() === 'femenina' || perfil.sexo?.toLowerCase() === 'f') {
             destUnidadId = 2; // Compañía
             destRolId = 10; // Guía
@@ -408,6 +414,7 @@ export function useCeremonias({
   }, [perfil.id]);
 
   const getStageOptionsForDropdown = useCallback(() => {
+    if (perfil.unidad_id === UNIT_IDS.BANDADA || perfil.unidad_id === 6) return ['Pichón', 'Aprendiz', 'Viajera', 'Guía de Vuelo'];
     if (perfil.unidad_id === UNIT_IDS.MANADA) return ['Lobezno', 'Saltador', 'Diestro', 'Cazador'];
     if (perfil.unidad_id === UNIT_IDS.COMPANIA) return ['Alba', 'Amanecer', 'Luz', 'Resplandor'];
     if (perfil.unidad_id === UNIT_IDS.TROPA) return ['Cernícalo', 'Halcón', 'Águila', 'Cóndor'];

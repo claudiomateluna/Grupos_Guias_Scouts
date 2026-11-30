@@ -180,7 +180,7 @@ export function useDefaultProgresion({ perfil, userPerfil, isOwner, isParent, is
 
     setObjetivosDefault(objsData)
     setAvanceDefault(avanceData)
-  }, [perfil, isClan, isAvanzada, isManada, isCompania, isTropa, agenda])
+  }, [perfil, isClan, isAvanzada, isManada, isBandada, isCompania, isTropa, agenda])
 
   const handleSetEtapaDefault = async (etapaId: string) => {
     if (!isLeader) return
