@@ -37,10 +37,10 @@ export default function ProgresionProgresoPage() {
   if (!perfil) return null
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-4 animate-in fade-in duration-500">
       {/* Profile selector for leaders/apoderados */}
       {(directivo || isApoderado(perfil)) && (
-        <div className="p-4 bg-pclr3 dark:bg-pdclr3 rounded-[2rem] flex flex-wrap gap-2 items-center">
+        <div className="p-2 bg-pclr3 dark:bg-pdclr3 rounded-[1rem] flex flex-wrap gap-2 items-center">
           <span className="text-[0.8em] font-black uppercase text-pclr7 dark:text-pdclr7 ml-4">Ver Progresion de:</span>
           {(isApoderado(perfil) 
             ? pupilos 

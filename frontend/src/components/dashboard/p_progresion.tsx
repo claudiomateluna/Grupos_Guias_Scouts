@@ -10,6 +10,7 @@ import RadarChartLazy from './progresion/RadarChartLazy'
 import { getObjetivoTerm, EVAL_SCALE, getEvalLabel } from '@/lib/progression-utils'
 import { UNIT_IDS } from '@/lib/unit-constants'
 import { parseJsonField } from '@/utils/format-utils'
+import { calcularEdad } from '@/utils/date-utils'
 import dynamic from 'next/dynamic'
 import { uploadToStorage } from '@/lib/storage-utils'
 import { db, ProgresionAvanceOffline } from '@/lib/db'
@@ -110,6 +111,11 @@ const DashmodProgresion = React.memo(function DashmodProgresion({ perfil, userPe
   const themeSecondary = dbColors.secundario || '#ffffff'
   const themeTextDark = dbColors.textoDark || '#1b1b1b'
   const colorHighlight = themePrimary
+
+  const edadCalculada = useMemo(() => {
+    if (typeof perfil.edad === 'number') return perfil.edad
+    return calcularEdad(perfil.fecha_nacimiento)
+  }, [perfil.edad, perfil.fecha_nacimiento])
 
   // --- Default Progression (must be before Clan/Avanzada hooks that depend on fetchDefaultProgresion) ---
   const def = useDefaultProgresion({ perfil, userPerfil, isOwner, isParent, isLeader })
@@ -590,7 +596,7 @@ const fetchInitialData = useCallback(async () => {
                   {etapaActual?.nombre || 'Explorador'}
                 </h2>
                 <p className="text-[1.1em] font-bold opacity-90 uppercase leading-none mb-2" style={{ color: themeSecondary }}>
-                  {perfil.nombres} {perfil.apellidos}
+                  {perfil.nombres} {perfil.apellidos}{edadCalculada !== null && edadCalculada !== undefined ? ` • ${edadCalculada}` : ''}
                 </p>
                 <div className="inline-block px-4 py-1 rounded-full text-[0.8em] font-bold uppercase tracking-widest" style={{ backgroundColor: themeSecondary, color: themePrimary }}>
                   {etapaActual?.rango_edad || (isAvanzada ? '15 a 17 años' : isClan ? '17 a 20 años' : 'Progresión')}
