@@ -560,6 +560,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
             .from('articulos')
             .insert([{
               autor_id: userPerfil.id,
+              ...(userPerfil.grupo_id ? { grupo_id: userPerfil.grupo_id } : {}),
               titulo: title,
               slug: slug,
               contenido: `Actividad de especialidad para: ${newDetailActText}`,
@@ -1536,6 +1537,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                                   .from('articulos')
                                   .insert([{
                                     autor_id: userPerfil.id,
+                                    ...(userPerfil.grupo_id ? { grupo_id: userPerfil.grupo_id } : {}),
                                     titulo: title,
                                     slug: slug,
                                     contenido: `<p>Ficha de actividad para: ${act.descripcion}</p><p>Describe aquí los detalles de la actividad...</p>`,
