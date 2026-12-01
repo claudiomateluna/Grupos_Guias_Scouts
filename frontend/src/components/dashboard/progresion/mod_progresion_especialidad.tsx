@@ -926,9 +926,9 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
   }
 
   return (
-    <div className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-md z-[140] flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[140] flex items-center justify-center p-4 overflow-y-auto">
       <div 
-        className="bg-pclr1 dark:bg-pdclr1 w-full max-w-2xl rounded-l-[1rem] p-2 shadow-2xl border-2 space-y-6 max-h-[90vh] overflow-y-auto"
+        className="bg-pclr1 dark:bg-pdclr1 w-full max-w-2xl rounded-2xl p-5 shadow-2xl border-2 space-y-6 max-h-[90vh] overflow-y-auto"
         style={{ borderColor: color }}
       >
         
@@ -958,7 +958,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                 {getPhaseBadge(ep.fase || '')}
               </span>
               {ep.estado === 'pausado' && (
-                <span className="px-3 py-1 rounded-full text-[0.8em] font-extrabold uppercase text-pclr5 bg-pclr5 dark:bg-pdclr5 border border-pclr5">
+                <span className="px-3 py-1 rounded-full text-[0.8em] font-extrabold uppercase bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
                   Pausada ⏸️
                 </span>
               )}
@@ -1001,13 +1001,13 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                     <div className="flex gap-3 flex-wrap">
                       <button
                         onClick={handleSaveExploracionChanges}
-                        className="px-4 py-2 text-[0.85em] font-bold uppercase text-pclr12 bg-pclr2 dark:bg-pdclr2 rounded-xl"
+                        className="px-4 py-2 text-[0.85em] font-bold uppercase bg-gray-200 dark:bg-zinc-700 text-gray-900 dark:text-zinc-100 hover:bg-gray-300 dark:hover:bg-zinc-600 rounded-xl transition-colors cursor-pointer"
                       >
                         Guardar Cambios 📂
                       </button>
                       <button
                         onClick={() => handleAdvanceSpecialtyPhase('planificacion')}
-                        className="px-5 py-2 text-[0.85em] font-bold uppercase text-pclr12 rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition-all"
+                        className="px-5 py-2 text-[0.85em] font-bold uppercase text-white rounded-xl shadow-lg hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                         style={{ backgroundColor: color }}
                       >
                         Avanzar a la Planificación 🚀
@@ -1197,7 +1197,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                           </div>
                         ) : (
                           act.fecha_limite && (
-                            <span className="inline-block px-2.5 py-0.5 mt-1 rounded bg-pclr10 dark:bg-pdclr10 text-pclr4 dark:text-pdclr4 text-[0.8em] font-extrabold">
+                            <span className="inline-block px-2.5 py-0.5 mt-1 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 text-[0.8em] font-extrabold">
                               Límite: {new Date(act.fecha_limite + 'T00:00:00').toLocaleDateString('es-CL')}
                             </span>
                           )
@@ -1353,8 +1353,8 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                                               setNewActivityArticleTitle(art.titulo)
                                               setActivitySearchQuery('')
                                             }}
-                                            className={`w-full p-3 text-left text-sm hover:bg-pclr3 dark:hover:bg-pdclr3 dark:bg-pdclr3 border-b last:border-b-0 ${
-                                              wNewActivityArticleId === art.id ? 'bg-pclr10 border-pclr14' : ''
+                                            className={`w-full p-3 text-left text-sm hover:bg-pclr3 dark:hover:bg-pdclr3 border-b last:border-b-0 ${
+                                              wNewActivityArticleId === art.id ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-400 text-blue-900 dark:text-blue-200 font-bold' : 'text-pclr4 dark:text-pdclr4'
                                             }`}
                                           >
                                             {art.titulo}
@@ -1376,7 +1376,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
                     <button
                       onClick={handleAddActivityToExisting}
-                      className="w-full py-2.5 bg-pclr2 dark:bg-pdclr2 hover:brightness-110 text-pclr12 rounded-xl text-[0.8em] font-bold uppercase tracking-wider shadow"
+                      className="w-full py-2.5 bg-[#2c3e50] hover:bg-[#1a252f] dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white rounded-xl text-[0.8em] font-bold uppercase tracking-wider shadow transition-colors cursor-pointer"
                     >
                       Añadir Tarea ➕
                     </button>
@@ -1458,7 +1458,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                               {act.descripcion}
                             </p>
                             {act.completada ? (
-                              <span className="px-2 py-0.5 rounded-full text-[0.7em] font-extrabold uppercase bg-pclr6 dark:bg-pdclr6 text-pclr6">Completada ✓</span>
+                              <span className="px-2 py-0.5 rounded-full text-[0.7em] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Completada ✓</span>
                             ) : (
                               <span className="px-2 py-0.5 rounded-full text-[0.7em] font-extrabold uppercase bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7">Pendiente</span>
                             )}
@@ -1611,9 +1611,9 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
                           {/* Comentario / Corrección del monitor */}
                           {act.comentario_monitor && (
-                            <div className="mt-2 p-3 rounded-2xl bg-pclr10 dark:bg-pdclr10 border border-pclr14 text-[0.85em] space-y-1">
-                              <span className="font-extrabold text-pclr4 dark:text-pdclr4 uppercase text-[0.75em] block">⚠️ Observación de Mejora (Monitor):</span>
-                              <p className="text-pclr4 dark:text-pdclr4 font-semibold">"{act.comentario_monitor}"</p>
+                            <div className="mt-2 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/60 text-[0.85em] space-y-1">
+                              <span className="font-extrabold text-amber-900 dark:text-amber-300 uppercase text-[0.75em] block">⚠️ Observación de Mejora (Monitor):</span>
+                              <p className="text-amber-900 dark:text-amber-200 font-semibold">"{act.comentario_monitor}"</p>
                             </div>
                           )}
                         </div>
@@ -1629,7 +1629,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                               setActEvidenceUrl(act.evidencia_url || '');
                               setActAutoevaluacionText(act.autoevaluacion || '');
                             }}
-                            className="px-4 py-2 bg-pclr2 dark:bg-pdclr2 text-pclr12 rounded-xl text-[0.8em] font-bold uppercase hover:brightness-110"
+                            className="px-4 py-2 bg-[#2c3e50] hover:bg-[#1a252f] dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white rounded-xl text-[0.8em] font-bold uppercase transition-colors cursor-pointer"
                           >
                             {act.evidencia_texto ? 'Actualizar Evidencia 📂' : 'Subir Evidencia 📤'}
                           </button>
@@ -1640,7 +1640,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleApproveActivity(act.id)}
-                              className="px-4 py-2 bg-pclr6 hover:brightness-110 text-pclr12 font-bold rounded-xl text-[0.8em] uppercase tracking-wider"
+                              className="px-4 py-2 bg-pclr6 hover:brightness-110 text-pclr12 font-bold rounded-xl text-[0.8em] uppercase tracking-wider cursor-pointer"
                             >
                               Aprobar Tarea ✓
                             </button>
@@ -1649,7 +1649,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                                 setReviewingActId(act.id);
                                 setActReviewComment(act.comentario_monitor || '');
                               }}
-                              className="px-4 py-2 border border-pclr14 text-pclr4 dark:text-pdclr4 hover:bg-pclr10 dark:hover:bg-dclr4 font-bold rounded-xl text-[0.8em] uppercase tracking-wider"
+                              className="px-4 py-2 border border-amber-500 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-bold rounded-xl text-[0.8em] uppercase tracking-wider transition-colors cursor-pointer"
                             >
                               Corregir / Observar 📝
                             </button>
@@ -1708,27 +1708,27 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
                       {/* Modal de ingresar corrección */}
                       {reviewingActId === act.id && (
-                        <div className="mt-4 p-4 border rounded-2xl bg-pclr10 dark:bg-pdclr10 border-pclr14 space-y-3">
-                          <span className="text-[0.8em] font-extrabold uppercase text-pclr4 dark:text-pdclr4 block">Indicar Comentario de Mejora</span>
+                        <div className="mt-4 p-4 border rounded-2xl bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800/60 space-y-3">
+                          <span className="text-[0.8em] font-extrabold uppercase text-amber-900 dark:text-amber-300 block">Indicar Comentario de Mejora</span>
                           <div className="space-y-1">
-                            <label className="text-[0.75em] font-bold text-pclr4 dark:text-pdclr4 block">¿Qué debe mejorar o completar el participante?</label>
+                            <label className="text-[0.75em] font-bold text-amber-900 dark:text-amber-200 block">¿Qué debe mejorar o completar el participante?</label>
                             <DebouncedTextarea 
                               value={actReviewComment}
                               onChange={val => setActReviewComment(val)}
                               placeholder="Ej: Falta agregar la descripción ecológica de dos plantas en el herbario. Compleméntalo para aprobar..."
-                              className="w-full p-3 rounded-lg border text-sm font-semibold"
+                              className="w-full p-3 rounded-lg border border-amber-300 dark:border-amber-800 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 text-sm font-semibold"
                             />
                           </div>
                           <div className="flex gap-2 justify-end pt-2">
                             <button
                               onClick={() => setReviewingActId(null)}
-                              className="px-4 py-2 text-pclr7 text-xs uppercase font-extrabold"
+                              className="px-4 py-2 text-amber-800 dark:text-amber-300 text-xs uppercase font-extrabold cursor-pointer"
                             >
                               Cancelar
                             </button>
                             <button
                               onClick={() => handleReviewActivity(act.id)}
-                              className="px-5 py-2.5 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-xs uppercase font-extrabold rounded-lg hover:brightness-110"
+                              className="px-5 py-2.5 bg-[#2c3e50] hover:bg-[#1a252f] text-white text-xs uppercase font-extrabold rounded-lg transition-colors cursor-pointer"
                             >
                               Enviar Corrección
                             </button>
@@ -1742,8 +1742,8 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
               {/* Botón Solicitar Reconocimiento */}
               {isSpecOwner && ep.estado === 'activo' && completedCount === totalCount && totalCount > 0 && (
-                <div className="p-4 rounded-3xl bg-pclr6 dark:bg-pdclr6 border border-pclr6 space-y-4">
-                  <p className="text-[0.9em] font-bold text-pclr6 dark:text-pdclr6">
+                <div className="p-4 rounded-3xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 space-y-4">
+                  <p className="text-[0.9em] font-bold text-emerald-900 dark:text-emerald-200">
                     ¡Has completado todas tus tareas planificadas! A continuación evalúa tu experiencia para solicitar tu insignia de especialidad.
                   </p>
                   
@@ -1779,8 +1779,8 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
               {/* Aprobación del Monitor al finalizar Desarrollo */}
               {!isSpecOwner && isMonitor && ep.estado === 'activo' && completedCount === totalCount && totalCount > 0 && !ep.aprobado_monitor && (
-                <div className="p-5 rounded-3xl bg-pclr5 dark:bg-pdclr5 border border-pclr5 space-y-4">
-                  <p className="text-[0.95em] font-bold text-pclr5 dark:text-pdclr5">
+                <div className="p-5 rounded-3xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-4">
+                  <p className="text-[0.95em] font-bold text-amber-900 dark:text-amber-200">
                     Aprobación Técnica del Monitor: Todas las tareas técnicas han sido validadas. Revisa la evaluación final del participante y firma para autorizar la entrega de su insignia.
                   </p>
 
@@ -1794,13 +1794,13 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                   <div className="flex gap-3 flex-wrap">
                     <button
                       onClick={() => handleMonitorApproveSpecialty()}
-                      className="px-5 py-3 bg-pclr6 text-pclr12 font-bold rounded-xl text-[0.8em] uppercase tracking-wider hover:brightness-110 shadow-md"
+                      className="px-5 py-3 bg-pclr6 text-pclr12 font-bold rounded-xl text-[0.8em] uppercase tracking-wider hover:brightness-110 shadow-md cursor-pointer"
                     >
                       Aprobar Especialidad y Firmar ✍️
                     </button>
                     <button
                       onClick={() => setShowFeedbackInput(true)}
-                      className="px-5 py-3 border border-pclr14 text-pclr4 dark:text-pdclr4 hover:bg-pclr10 dark:hover:bg-dclr4 font-bold rounded-xl text-[0.8em] uppercase tracking-wider"
+                      className="px-5 py-3 border border-amber-500 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 font-bold rounded-xl text-[0.8em] uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       Solicitar Mejoras / Retroalimentar 📝
                     </button>
@@ -1847,8 +1847,8 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
               {/* Aprobación del Monitor en fase de Reconocimiento */}
               {!isSpecOwner && isMonitor && ep.estado === 'activo' && !ep.aprobado_monitor && (
-                <div className="p-5 rounded-3xl bg-pclr5 dark:bg-pdclr5 border border-pclr5 space-y-4">
-                  <p className="text-[0.95em] font-bold text-pclr5 dark:text-pdclr5">
+                <div className="p-5 rounded-3xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-4">
+                  <p className="text-[0.95em] font-bold text-amber-900 dark:text-amber-200">
                     Aprobación del Monitor: El especialista ha solicitado el reconocimiento. Revisa su evaluación final y firma para autorizar la entrega de la insignia.
                   </p>
 
@@ -1862,13 +1862,13 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                   <div className="flex gap-3 flex-wrap">
                     <button
                       onClick={() => handleMonitorApproveSpecialty()}
-                      className="px-5 py-3 bg-pclr6 text-pclr12 font-bold rounded-xl text-[0.8em] uppercase tracking-wider hover:brightness-110 shadow-md"
+                      className="px-5 py-3 bg-pclr6 text-pclr12 font-bold rounded-xl text-[0.8em] uppercase tracking-wider hover:brightness-110 shadow-md cursor-pointer"
                     >
                       Aprobar y Firmar ✍️
                     </button>
                     <button
                       onClick={() => setShowFeedbackInput(true)}
-                      className="px-5 py-3 border border-pclr14 text-pclr4 dark:text-pdclr4 hover:bg-pclr10 dark:hover:bg-dclr4 font-bold rounded-xl text-[0.8em] uppercase tracking-wider"
+                      className="px-5 py-3 border border-amber-500 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 font-bold rounded-xl text-[0.8em] uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       Solicitar Mejoras 📝
                     </button>
@@ -1904,8 +1904,8 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
               {/* Aprobación del Dirigente y Entrega */}
               {isLeader && ep.estado === 'activo' && ep.aprobado_monitor && (
-                <div className="p-5 rounded-3xl bg-pclr6 dark:bg-pdclr6 border border-pclr6 space-y-4">
-                  <p className="text-[0.95em] font-bold text-pclr6 dark:text-pdclr6">
+                <div className="p-5 rounded-3xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 space-y-4">
+                  <p className="text-[0.95em] font-bold text-emerald-900 dark:text-emerald-200">
                     Aprobación de Ceremonia (Dirigente / Guiadora): El monitor ha aprobado la especialidad técnica. Ingresa la fecha en la que se entregará la insignia y firma para expedir el certificado oficial del grupo.
                   </p>
 
@@ -1915,14 +1915,14 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                       type="date"
                       value={deliveryDate}
                       onChange={e => setDeliveryDate(e.target.value)}
-                      className="p-3 border rounded-xl bg-pclr1 dark:bg-pdclr1 text-sm font-semibold w-full"
+                      className="p-3 border rounded-xl bg-pclr1 dark:bg-pdclr1 text-pclr4 dark:text-pdclr4 text-sm font-semibold w-full"
                     />
                   </div>
 
                   <div className="flex justify-end pt-2">
                     <button
                       onClick={() => handleFinalizeSpecialty()}
-                      className="px-6 py-3 bg-pclr6 text-pclr12 font-extrabold rounded-xl text-[0.85em] uppercase tracking-wider hover:brightness-110 shadow-lg"
+                      className="px-6 py-3 bg-pclr6 text-pclr12 font-extrabold rounded-xl text-[0.85em] uppercase tracking-wider hover:brightness-110 shadow-lg cursor-pointer"
                     >
                       Aprobar e Imprimir Certificado 🏆
                     </button>
@@ -1932,8 +1932,8 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
               {/* Estado de finalización para el NNJ */}
               {ep.estado === 'completado' && (
-                <div className="p-5 rounded-3xl bg-pclr6 dark:bg-pdclr6 border border-pclr6 text-center space-y-4">
-                  <p className="text-[1.1em] font-black text-pclr6 dark:text-pdclr6 uppercase">
+                <div className="p-5 rounded-3xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 text-center space-y-4">
+                  <p className="text-[1.1em] font-black text-emerald-800 dark:text-emerald-300 uppercase">
                     🏆 ¡Especialidad Completada con Éxito!
                   </p>
                   <p className="text-[0.9em] text-pclr4 dark:text-pdclr4">
@@ -1952,7 +1952,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                         fecha_entrega: ep.fecha_entrega ?? undefined,
                         fecha_fin: ep.fecha_fin ?? undefined
                       })}
-                      className="px-6 py-3 bg-pclr2 dark:bg-pdclr2 hover:brightness-110 text-pclr12 text-[0.85em] font-extrabold uppercase rounded-xl tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
+                      className="px-6 py-3 bg-[#2c3e50] hover:bg-[#1a252f] dark:bg-zinc-700 dark:hover:bg-zinc-600 text-white text-[0.85em] font-extrabold uppercase rounded-xl tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
                     >
                       Descargar Certificado Oficial 📜
                     </button>
@@ -1973,19 +1973,19 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
         </div>
 
         {/* Modal footer / Delete specialty */}
-        {isSpecOwner && ep.estado === 'activo' && (
+        {isSpecOwner && (ep.estado === 'activo' || ep.estado === 'pausado') && (
           <div className="pt-4 border-t border-pclr13 dark:border-pdclr13 flex justify-between gap-3">
             {ep.estado === 'activo' ? (
               <button
                 onClick={handlePauseSpecialty}
-                className="px-4 py-2 text-[0.8em] font-bold uppercase text-pclr5 bg-pclr5 dark:bg-pdclr5 hover:brightness-110 rounded-xl"
+                className="px-4 py-2 text-[0.8em] font-bold uppercase bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-200 dark:hover:bg-amber-900/60 rounded-xl transition-colors cursor-pointer"
               >
                 Pausar Especialidad ⏸️
               </button>
             ) : (
               <button
                 onClick={handleResumeSpecialty}
-                className="px-4 py-2 text-[0.8em] font-bold uppercase text-pclr6 bg-pclr6 dark:bg-pdclr6 hover:brightness-110 rounded-xl"
+                className="px-4 py-2 text-[0.8em] font-bold uppercase bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-200 dark:hover:bg-emerald-900/60 rounded-xl transition-colors cursor-pointer"
               >
                 Retomar Especialidad ▶️
               </button>
@@ -1993,7 +1993,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
             
             <button
               onClick={handleDeleteSpecialty}
-              className="px-4 py-2 text-[0.8em] font-bold uppercase text-pclr4 dark:text-pdclr4 hover:bg-pclr10 dark:hover:bg-dclr4 rounded-xl"
+              className="px-4 py-2 text-[0.8em] font-bold uppercase text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-transparent hover:border-red-200 dark:hover:border-red-800/60 rounded-xl transition-colors cursor-pointer"
             >
               Eliminar Especialidad ✕
             </button>
@@ -2018,7 +2018,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
       {/* Modal de Captura de Firma Digital (Especialidades) */}
       {showSignatureModal && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-pclr2 dark:bg-pdclr2 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-200">
           <div className="bg-pclr1 dark:bg-pdclr1 p-6 rounded-[2.5rem] border border-pclr13 dark:border-pdclr13 w-full max-w-md shadow-2xl relative">
             <button 
               onClick={() => { setShowSignatureModal(false); setSigModalType(null); }}
@@ -2061,7 +2061,7 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                   sigCanvasRef.current?.clear();
                   setTempSignature(null);
                 }}
-                className="px-4 py-2 text-[0.8em] font-black uppercase text-pclr4 dark:text-pdclr4 hover:bg-pclr10 dark:hover:bg-dclr4 rounded-xl transition-colors border border-pclr14 cursor-pointer"
+                className="px-4 py-2 text-[0.8em] font-black uppercase text-pclr4 dark:text-pdclr4 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xl transition-colors border border-pclr13 dark:border-pdclr13 cursor-pointer"
               >
                 Limpiar
               </button>
