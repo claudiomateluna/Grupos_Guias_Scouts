@@ -2,6 +2,7 @@ import { PDFDocument, rgb, StandardFonts, type PDFForm, type PDFPage } from 'pdf
 import { format, parseISO, differenceInYears } from 'date-fns';
 import { toast } from 'sonner';
 import { DEFAULT_SITE_CONFIG } from './site-config';
+import { supabase } from './supabase';
 
 export interface AuthData {
   id?: string;
@@ -495,7 +496,72 @@ interface PDFNodeInternal {
   dict: PDFDictInternal;
 }
 
-async function drawImageOnField(pdfDoc: PDFDocument, form: PDFForm, pages: PDFPage[], fieldName: string, imageBytes: Uint8Array) {
+async function imageUrlToPngBytes(url: string): Promise<Uint8Array | null> {
+  if (!url) return null;
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) return null;
+    const blob = await resp.blob();
+    const isSvg = blob.type.includes('svg') || url.toLowerCase().split('?')[0].endsWith('.svg');
+
+    const loadBlob = isSvg
+      ? new Blob([await blob.text()], { type: 'image/svg+xml;charset=utf-8' })
+      : blob;
+    const blobUrl = URL.createObjectURL(loadBlob);
+
+    const pngDataUrl = await new Promise<string>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || 512;
+        const h = img.naturalHeight || 512;
+        const maxDim = 600;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(blobUrl);
+          reject(new Error('No 2D context'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          const out = canvas.toDataURL('image/png');
+          URL.revokeObjectURL(blobUrl);
+          resolve(out);
+        } catch (e) {
+          URL.revokeObjectURL(blobUrl);
+          reject(e);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(blobUrl);
+        reject(new Error(`Failed to load image: ${url}`));
+      };
+      img.src = blobUrl;
+    });
+
+    const bin = window.atob(pngDataUrl.split(',')[1] || pngDataUrl);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  } catch (e) {
+    console.warn(`Could not convert image (${url}) to PNG:`, e);
+    return null;
+  }
+}
+
+async function drawImageOnField(
+  pdfDoc: PDFDocument,
+  form: PDFForm,
+  pages: PDFPage[],
+  fieldName: string,
+  imageBytes: Uint8Array,
+  preserveAspectRatio = false
+) {
   try {
     const field = form.getField(fieldName);
     if (!field) return;
@@ -516,8 +582,21 @@ async function drawImageOnField(pdfDoc: PDFDocument, form: PDFForm, pages: PDFPa
     
     if (foundPageIdx !== -1) {
       const embeddedImage = await pdfDoc.embedPng(imageBytes);
+      let drawX = rect.x;
+      let drawY = rect.y;
+      let drawW = rect.width;
+      let drawH = rect.height;
+
+      if (preserveAspectRatio && embeddedImage.width > 0 && embeddedImage.height > 0) {
+        const scale = Math.min(rect.width / embeddedImage.width, rect.height / embeddedImage.height);
+        drawW = embeddedImage.width * scale;
+        drawH = embeddedImage.height * scale;
+        drawX = rect.x + (rect.width - drawW) / 2;
+        drawY = rect.y + (rect.height - drawH) / 2;
+      }
+
       pages[foundPageIdx].drawImage(embeddedImage, {
-        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+        x: drawX, y: drawY, width: drawW, height: drawH,
       });
     }
   } catch (e) {
@@ -525,7 +604,59 @@ async function drawImageOnField(pdfDoc: PDFDocument, form: PDFForm, pages: PDFPa
   }
 }
 
+interface SpecialtyCertBranding {
+  nombreGrupoCompleto: string;
+  urlGrupo: string;
+  logoHeaderPath: string;
+}
+
+function cleanConfigString(val: unknown): string {
+  if (typeof val !== 'string') return '';
+  let trimmed = val.trim();
+  if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+async function resolveSpecialtyCertBranding(): Promise<SpecialtyCertBranding> {
+  let pretitulo = DEFAULT_SITE_CONFIG.branding.pretitulo || 'Guías y Scouts';
+  let nombreCorto = DEFAULT_SITE_CONFIG.branding.nombre_corto || '';
+  let logoHeaderPath = DEFAULT_SITE_CONFIG.branding.logo_header || '/agsch.svg';
+  const urlGrupo =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (typeof window !== 'undefined' ? window.location.origin : '');
+
+  try {
+    const { data: cfgRows } = await supabase
+      .from('configuracion_sitio')
+      .select('clave, valor')
+      .eq('categoria', 'branding')
+      .in('clave', ['pretitulo', 'nombre_corto', 'logo_header']);
+
+    if (cfgRows) {
+      for (const row of cfgRows) {
+        const strVal = cleanConfigString(row.valor);
+        if (!strVal) continue;
+        if (row.clave === 'pretitulo') pretitulo = strVal;
+        else if (row.clave === 'nombre_corto') nombreCorto = strVal;
+        else if (row.clave === 'logo_header') logoHeaderPath = strVal;
+      }
+    }
+  } catch (err) {
+    console.warn('[resolveSpecialtyCertBranding] Error resolving site branding:', err);
+  }
+
+  const nombreGrupoCompleto = [pretitulo, nombreCorto].filter(Boolean).join(' ').trim();
+  return {
+    nombreGrupoCompleto,
+    urlGrupo,
+    logoHeaderPath,
+  };
+}
+
 export async function generateSpecialtyCertificate(perfil: PerfilData, especialidad: EspecialidadData) {
+  const certBranding = await resolveSpecialtyCertBranding();
   try {
     // Intentar cargar la plantilla PDF
     const pdfUrl = `/autorizacion/CertificadoEspecialidadTemplate.pdf?v=${Date.now()}`;
@@ -569,6 +700,9 @@ export async function generateSpecialtyCertificate(perfil: PerfilData, especiali
       fillText('nombre_especialidad', specName.toUpperCase());
       fillText('categoria_especialidad', categoryName.toUpperCase());
       fillText('fecha_entrega', deliveryDateStr);
+      fillText('nombre_grupo_1', certBranding.nombreGrupoCompleto);
+      fillText('nombre_grupo_2', certBranding.nombreGrupoCompleto);
+      fillText('url_grupo', certBranding.urlGrupo);
 
       const getBytesFromB64 = (b64: string) => {
         const bin = window.atob(b64.split(',')[1] || b64);
@@ -578,6 +712,17 @@ export async function generateSpecialtyCertificate(perfil: PerfilData, especiali
         }
         return bytes;
       };
+
+      // Insignia / Logo del Grupo (Logo Header PATH)
+      if (certBranding.logoHeaderPath) {
+        try {
+          const logoBytes = await imageUrlToPngBytes(certBranding.logoHeaderPath);
+          if (logoBytes) {
+            await drawImageOnField(pdfDoc, form, pages, 'insignia_grupo_1', logoBytes, true);
+            await drawImageOnField(pdfDoc, form, pages, 'insignia_grupo_2', logoBytes, true);
+          }
+        } catch (e) { console.error('Error al dibujar insignia del grupo:', e); }
+      }
 
       // Firma del Monitor
       if (especialidad.firma_monitor_b64) {
