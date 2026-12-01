@@ -1405,14 +1405,14 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
               {/* Aprobación del Monitor en Planificación */}
               {!isSpecOwner && isMonitor && ep.estado === 'activo' && (
-                <div className="p-4 rounded-3xl bg-pclr5 dark:bg-pdclr5 border border-pclr5 space-y-4">
-                  <p className="text-[0.9em] font-semibold text-pclr5 dark:text-pdclr5">
+                <div className="p-4 rounded-3xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 space-y-4">
+                  <p className="text-[0.9em] font-semibold text-amber-900 dark:text-amber-200">
                     Aprobación de Planificación: El especialista ha definido su meta y tareas en conjunto. Como monitor, revisa y aprueba su planificación para comenzar el desarrollo técnico.
                   </p>
                   <div className="flex gap-2">
                     <button
                       onClick={handleApproveSpecialtyPlanning}
-                      className="px-4 py-2 bg-pclr5 text-pclr12 font-bold rounded-xl text-[0.8em] uppercase tracking-wider"
+                      className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-[0.8em] uppercase tracking-wider transition-colors cursor-pointer"
                     >
                       Aprobar Planificación e Iniciar Desarrollo ✓
                     </button>
@@ -1447,48 +1447,50 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
                       key={act.id} 
                       className={`p-4 rounded-3xl border transition-all ${
                         act.completada 
-                          ? 'border-pclr6 bg-pclr6 dark:bg-pdclr6' 
+                          ? 'border-emerald-400 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-950/25' 
                           : 'border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1'
                       }`}
                     >
                       <div className="flex justify-between items-start">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <p className={`font-bold text-[0.95em] ${act.completada ? 'line-through text-pclr7 dark:text-pdclr4' : 'text-pclr4 dark:text-pdclr7'}`}>
+                            <p className={`font-bold text-[0.95em] ${act.completada ? 'line-through text-gray-500 dark:text-zinc-400' : 'text-pclr4 dark:text-pdclr4'}`}>
                               {act.descripcion}
                             </p>
                             {act.completada ? (
                               <span className="px-2 py-0.5 rounded-full text-[0.7em] font-extrabold uppercase bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Completada ✓</span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[0.7em] font-extrabold uppercase bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7">Pendiente</span>
+                              <span className="px-2 py-0.5 rounded-full text-[0.7em] font-extrabold uppercase bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700">Pendiente</span>
                             )}
                           </div>
                           {act.detalles && <p className="text-pclr7 dark:text-pdclr7 text-[0.85em] font-medium">{act.detalles}</p>}
                           
-                          <div className="flex items-center gap-2 flex-wrap">
+                          <div className="flex items-center gap-2 flex-wrap pt-1">
                             {act.fecha_limite && (
-                              <span className="inline-block px-2.5 py-0.5 rounded bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 text-[0.9em] font-extrabold">
+                              <span className="inline-block px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 text-[0.85em] font-extrabold">
                                 Fecha Límite: {new Date(act.fecha_limite + 'T00:00:00').toLocaleDateString('es-CL')}
                               </span>
                             )}
                             {/* Botón de reprogramar fecha límite */}
-                            <br/><span className="text-[0.9em]">Reprogramar Fecha Límite</span>
                             {isSpecOwner && (
-                              <input
-                                type="date"
-                                value={taskDates[act.id] || ''}
-                                onChange={async (e) => {
-                                  const newDate = e.target.value
-                                  setTaskDates(prev => ({ ...prev, [act.id]: newDate }))
-                                  // Guardar inmediatamente en la DB
-                                  await supabase
-                                    .from('especialidades_actividades')
-                                    .update({ fecha_limite: newDate || null, updated_at: new Date().toISOString() })
-                                    .eq('id', act.id)
-                                }}
-                                className="text-[0.75em] border rounded-lg px-2 py-1 dark:bg-pdclr3 dark:border-pdclr13 font-bold cursor-pointer"
-                                title="Reprogramar fecha límite"
-                              />
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-[0.85em] font-semibold text-gray-600 dark:text-zinc-300">Reprogramar:</span>
+                                <input
+                                  type="date"
+                                  value={taskDates[act.id] || ''}
+                                  onChange={async (e) => {
+                                    const newDate = e.target.value
+                                    setTaskDates(prev => ({ ...prev, [act.id]: newDate }))
+                                    // Guardar inmediatamente en la DB
+                                    await supabase
+                                      .from('especialidades_actividades')
+                                      .update({ fecha_limite: newDate || null, updated_at: new Date().toISOString() })
+                                      .eq('id', act.id)
+                                  }}
+                                  className="text-[0.8em] border border-gray-300 dark:border-zinc-700 rounded-lg px-2 py-1 bg-white dark:bg-zinc-800 text-gray-900 dark:text-zinc-100 font-bold cursor-pointer"
+                                  title="Reprogramar fecha límite"
+                                />
+                              </div>
                             )}
                           </div>
 
@@ -1659,46 +1661,46 @@ const DashmodProgresionEspecialidadDetalle = React.memo(function DashmodProgresi
 
                       {/* Modal de subir evidencia */}
                       {submittingEvidenceActId === act.id && (
-                        <div className="mt-4 p-4 border rounded-2xl bg-pclr3 dark:bg-pdclr3 space-y-3">
-                          <span className="text-[0.8em] font-extrabold uppercase text-pclr7 block">Registrar Evidencia de Tarea</span>
+                        <div className="mt-4 p-4 border border-gray-200 dark:border-zinc-700 rounded-2xl bg-gray-50 dark:bg-zinc-900/70 space-y-3">
+                          <span className="text-[0.8em] font-extrabold uppercase text-gray-800 dark:text-zinc-200 block">Registrar Evidencia de Tarea</span>
                           <div className="space-y-1">
-                            <label className="text-[0.75em] font-bold text-pclr7 block">Descripción del Trabajo Realizado</label>
+                            <label className="text-[0.75em] font-bold text-gray-700 dark:text-zinc-300 block">Descripción del Trabajo Realizado</label>
                             <DebouncedTextarea 
                               value={actEvidenceText}
                               onChange={val => setActEvidenceText(val)}
                               placeholder="Ej: Completé el herbario con las 10 muestras descritas y lo expuse ante la patrulla..."
-                              className="w-full p-3 rounded-lg border text-sm font-semibold"
+                              className="w-full p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 text-sm font-semibold"
                             />
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[0.75em] font-bold text-pclr7 block">Enlace de Evidencia (Google Drive / Foto / Documento Opcional)</label>
+                            <label className="text-[0.75em] font-bold text-gray-700 dark:text-zinc-300 block">Enlace de Evidencia (Google Drive / Foto / Documento Opcional)</label>
                             <DebouncedInput 
                               type="text"
                               value={actEvidenceUrl}
                               onChange={val => setActEvidenceUrl(val)}
                               placeholder="Ej: https://drive.google.com/..."
-                              className="w-full p-2 border rounded-lg text-sm font-semibold"
+                              className="w-full p-2 border border-gray-300 dark:border-zinc-700 rounded-lg bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 text-sm font-semibold"
                             />
                           </div>
                           <div className="space-y-1">
-                            <label className="text-[0.75em] font-bold text-pclr7 block">Autoevaluación (¿Qué aprendiste de esta tarea?)</label>
+                            <label className="text-[0.75em] font-bold text-gray-700 dark:text-zinc-300 block">Autoevaluación (¿Qué aprendiste de esta tarea?)</label>
                             <DebouncedTextarea 
                               value={actAutoevaluacionText}
                               onChange={val => setActAutoevaluacionText(val)}
                               placeholder="Ej: Aprendí a diferenciar distintos tipos de árboles nativos y su importancia..."
-                              className="w-full p-3 rounded-lg border text-sm font-semibold"
+                              className="w-full p-3 rounded-lg border border-gray-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-500 text-sm font-semibold"
                             />
                           </div>
                           <div className="flex gap-2 justify-end pt-2">
                             <button
                               onClick={() => setSubmittingEvidenceActId(null)}
-                              className="px-4 py-2 text-pclr7 text-xs uppercase font-extrabold"
+                              className="px-4 py-2 text-gray-600 dark:text-zinc-300 hover:text-gray-900 dark:hover:text-white text-xs uppercase font-extrabold cursor-pointer"
                             >
                               Cancelar
                             </button>
                             <button
                               onClick={() => handleSubmitActivityEvidence(act.id)}
-                              className="px-5 py-2.5 bg-pclr6 text-pclr12 text-xs uppercase font-extrabold rounded-lg hover:brightness-110"
+                              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs uppercase font-extrabold rounded-lg transition-colors cursor-pointer"
                             >
                               Enviar Evidencia 📤
                             </button>
