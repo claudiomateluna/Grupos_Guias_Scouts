@@ -235,20 +235,21 @@ const SecondaryHeader = () => {
         <div className="fixed inset-0 z-[100] flex justify-end">
           {/* Overlay */}
           <div 
-            className="absolute inset-0 bg-clr2 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
             onClick={() => setIsNotificationsOpen(false)}
           ></div>
 
           {/* Panel */}
-          <div className="relative w-full max-w-sm bg-clr7 dark:bg-dclr7 h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
-            <div className="p-6 border-b border-clr7 dark:border-dclr7 flex justify-between items-center bg-clr1 dark:bg-dclr1">
+          <div className="relative w-full max-w-sm bg-gray-50 dark:bg-zinc-950 border-l border-gray-200 dark:border-zinc-800 h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+            <div className="p-6 border-b border-gray-200 dark:border-zinc-800 flex justify-between items-center bg-white dark:bg-zinc-900">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">🔔</span>
-                <h2 className="text-[1.2em] font-black uppercase text-clr4 dark:text-dclr4 tracking-widest">Notificaciones</h2>
+                <h2 className="text-[1.2em] font-black uppercase text-gray-900 dark:text-zinc-100 tracking-widest">Notificaciones</h2>
               </div>
               <button 
                 onClick={() => setIsNotificationsOpen(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-full bg-clr7 dark:bg-dclr1 text-clr4 dark:text-dclr4 hover:bg-clr4 hover:text-clr1 transition-all font-bold"
+                className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-700 dark:text-zinc-200 hover:bg-[#cb3327] hover:text-white transition-all font-bold cursor-pointer"
+                aria-label="Cerrar notificaciones"
               >
                 ✕
               </button>
@@ -256,7 +257,7 @@ const SecondaryHeader = () => {
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
               {notifications.length === 0 ? (
-                <div className="text-center p-10 opacity-50">
+                <div className="text-center p-10 text-gray-500 dark:text-zinc-400">
                   <span className="text-4xl block mb-2">📭</span>
                   <p className="font-bold uppercase text-[0.8em] tracking-widest">No hay notificaciones</p>
                 </div>
@@ -265,22 +266,22 @@ const SecondaryHeader = () => {
                   <div 
                     key={notif.id} 
                     onClick={() => handleNotifClick(notif)}
-                    className={`p-4 rounded-2xl border-l-4 transition-all cursor-pointer hover:bg-clr7 dark:hover:bg-dclr7 hover:scale-[1.01] ${
+                    className={`p-4 rounded-2xl border border-l-4 transition-all cursor-pointer hover:bg-gray-100 dark:hover:bg-zinc-800/80 hover:scale-[1.01] ${
                       notif.leido 
-                        ? 'bg-clr1 dark:bg-dclr1 border-clr3 dark:border-dclr3 opacity-70' 
-                        : 'bg-clr1 dark:bg-dclr1 border-clr4 shadow-md'
+                        ? 'bg-white/80 dark:bg-zinc-900/60 border-gray-200 dark:border-zinc-800 border-l-gray-400 dark:border-l-zinc-600 opacity-80' 
+                        : 'bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 border-l-[#cb3327] shadow-md'
                     }`}
                   >
                     <div className="flex justify-between items-start mb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-xl">{getTipoEmoji(notif.tipo)}</span>
-                        <h4 className="font-black text-[0.9em] text-clr4 dark:text-dclr4 leading-tight">{notif.titulo}</h4>
+                        <h4 className="font-black text-[0.9em] text-gray-900 dark:text-zinc-100 leading-tight">{notif.titulo}</h4>
                       </div>
                     </div>
-                    <p className="text-[0.85em] text-clr3 dark:text-dclr3 mb-3 leading-snug">{notif.mensaje}</p>
+                    <p className="text-[0.85em] text-gray-700 dark:text-zinc-300 mb-3 leading-snug">{notif.mensaje}</p>
                     
                     <div className="flex justify-between items-center">
-                      <span className="text-[0.8em] font-bold uppercase opacity-50">
+                      <span className="text-[0.8em] font-bold uppercase text-gray-500 dark:text-zinc-400">
                         {new Date(notif.created_at).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute:'2-digit' })}
                       </span>
                       <div className="flex gap-2">
@@ -290,7 +291,7 @@ const SecondaryHeader = () => {
                               e.stopPropagation();
                               markAsRead(notif.id);
                             }}
-                            className="p-1.5 bg-clr4 text-clr4 rounded-lg hover:bg-clr4 transition-colors"
+                            className="p-1.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 dark:hover:text-white rounded-lg transition-colors cursor-pointer"
                             title="Marcar como leída"
                           >
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -301,7 +302,7 @@ const SecondaryHeader = () => {
                             e.stopPropagation();
                             deleteNotification(notif.id);
                           }}
-                          className="p-1.5 bg-clr4 text-clr4 rounded-lg hover:bg-clr4 transition-colors"
+                          className="p-1.5 bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 hover:bg-red-600 hover:text-white dark:hover:bg-red-600 dark:hover:text-white rounded-lg transition-colors cursor-pointer"
                           title="Eliminar"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
