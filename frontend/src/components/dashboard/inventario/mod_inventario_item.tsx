@@ -24,7 +24,9 @@ const ORIGENES = ['Comprado', 'Donado']
 export default function DashModInventarioItem({ isOpen, onClose, onSuccess, editingItem, perfil, unidades }: DashModInventarioItemProps) {
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploadingBoleta, setUploadingBoleta] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const boletaInputRef = useRef<HTMLInputElement>(null)
   
   const [formData, setFormData] = useState({
     nombre: '',
@@ -37,6 +39,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
     fecha_adquisicion: '',
     tiene_garantia: false,
     fecha_garantia: '',
+    boleta_garantia_url: '',
     ubicacion: 'Sede Grupo',
     unidad_id: null as number | string | null,
     fecha_caducidad: '',
@@ -58,6 +61,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
         fecha_caducidad: editingItem.fecha_caducidad || '',
         fecha_adquisicion: editingItem.fecha_adquisicion || '',
         fecha_garantia: editingItem.fecha_garantia || '',
+        boleta_garantia_url: editingItem.boleta_garantia_url || '',
         tiene_garantia: !!editingItem.tiene_garantia,
         imagenes: editingItem.imagen_url ? [editingItem.imagen_url] : (editingItem.imagenes || [])
       })
@@ -73,6 +77,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
         fecha_adquisicion: '',
         tiene_garantia: false,
         fecha_garantia: '',
+        boleta_garantia_url: '',
         ubicacion: 'Sede Grupo',
         unidad_id: null,
         fecha_caducidad: '',
@@ -116,6 +121,36 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
     }
   }
 
+  const handleBoletaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setUploadingBoleta(true)
+    try {
+      const fileToUpload = file.type.startsWith('image/') ? await compressImage(file) : file
+      const fileExt = fileToUpload.name.split('.').pop() || 'bin'
+      const fileName = `boletas/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`
+
+      const { error } = await supabase.storage
+        .from('inventario')
+        .upload(fileName, fileToUpload)
+
+      if (error) throw error
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('inventario')
+        .getPublicUrl(fileName)
+
+      setFormData(prev => ({ ...prev, boleta_garantia_url: publicUrl }))
+      toast.success('Boleta adjuntada correctamente')
+    } catch (err: unknown) {
+      toast.error('Error al subir boleta: ' + getErrorMessage(err))
+    } finally {
+      setUploadingBoleta(false)
+      if (boletaInputRef.current) boletaInputRef.current.value = ''
+    }
+  }
+
   const handleRemoveImage = (index: number) => {
     setFormData({
       ...formData,
@@ -138,6 +173,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
         fecha_adquisicion: formData.fecha_adquisicion || null,
         tiene_garantia: formData.tiene_garantia,
         fecha_garantia: formData.tiene_garantia ? (formData.fecha_garantia || null) : null,
+        boleta_garantia_url: formData.tiene_garantia ? (formData.boleta_garantia_url || null) : null,
         ubicacion: formData.ubicacion || null,
         unidad_id: formData.unidad_id === 'grupal' ? null : formData.unidad_id,
         fecha_caducidad: formData.fecha_caducidad || null,
@@ -266,15 +302,70 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           </div>
 
           {/* Bloque 4: Garantía */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-            <div className="flex items-center gap-3 p-3 h-[52px]">
-              <input type="checkbox" id="garantia" checked={!!formData.tiene_garantia} onChange={e => setFormData({...formData, tiene_garantia: e.target.checked})} className="w-6 h-6 rounded-md accent-clr6" />
-              <label htmlFor="garantia" className="font-bold uppercase text-[0.9em] cursor-pointer">¿Tiene Garantía?</label>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+              <div className="flex items-center gap-3 p-3 h-[52px]">
+                <input type="checkbox" id="garantia" checked={!!formData.tiene_garantia} onChange={e => setFormData({...formData, tiene_garantia: e.target.checked})} className="w-6 h-6 rounded-md accent-clr6 cursor-pointer" />
+                <label htmlFor="garantia" className="font-bold uppercase text-[0.9em] cursor-pointer">¿Tiene Garantía?</label>
+              </div>
+              {formData.tiene_garantia && (
+                <div className="space-y-1 md:col-span-2 animate-in slide-in-from-left duration-300">
+                  <label className="text-[0.8em] font-bold uppercase opacity-70 text-pclr6">Fecha Límite de Garantía</label>
+                  <input type="date" required={formData.tiene_garantia} value={formData.fecha_garantia || ''} onChange={e => setFormData({...formData, fecha_garantia: e.target.value})} className="w-full p-3 rounded-xl border border-pclr6 bg-pclr1 dark:bg-pdclr1 font-bold" />
+                </div>
+              )}
             </div>
+
             {formData.tiene_garantia && (
-              <div className="space-y-1 md:col-span-2 animate-in slide-in-from-left duration-300">
-                <label className="text-[0.8em] font-bold uppercase opacity-40 text-pclr6">Fecha Límite de Garantía</label>
-                <input type="date" required={formData.tiene_garantia} value={formData.fecha_garantia || ''} onChange={e => setFormData({...formData, fecha_garantia: e.target.value})} className="w-full p-3 rounded-xl border border-pclr6 bg-pclr1 dark:bg-pdclr1 font-bold" />
+              <div className="p-4 rounded-2xl border border-pclr6/50 bg-pclr3/60 dark:bg-pdclr3/60 space-y-2 animate-in fade-in duration-300">
+                <label className="text-[0.8em] font-bold uppercase text-pclr4 dark:text-pdclr4 block">
+                  🧾 Boleta / Comprobante de Compra (Imagen o PDF)
+                </label>
+                {formData.boleta_garantia_url ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700">
+                    <a
+                      href={formData.boleta_garantia_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[0.85em] font-bold text-blue-700 dark:text-blue-400 underline hover:opacity-80 flex items-center gap-1.5"
+                    >
+                      📄 Ver boleta adjunta
+                    </a>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={uploadingBoleta}
+                        onClick={() => boletaInputRef.current?.click()}
+                        className="px-3 py-1.5 rounded-lg text-[0.8em] font-bold uppercase bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200 hover:bg-gray-200 dark:hover:bg-zinc-700 transition-colors cursor-pointer"
+                      >
+                        {uploadingBoleta ? '⏳ Subiendo...' : '🔄 Cambiar'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setFormData(prev => ({ ...prev, boleta_garantia_url: '' }))}
+                        className="px-3 py-1.5 rounded-lg text-[0.8em] font-bold uppercase bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
+                      >
+                        ✕ Quitar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={uploadingBoleta}
+                    onClick={() => boletaInputRef.current?.click()}
+                    className={`w-full py-3 px-4 rounded-xl border-2 border-dashed border-pclr6 bg-white dark:bg-zinc-900 text-pclr4 dark:text-pdclr4 font-bold text-[0.85em] uppercase flex items-center justify-center gap-2 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-all cursor-pointer ${uploadingBoleta ? 'animate-pulse opacity-60' : ''}`}
+                  >
+                    <span>{uploadingBoleta ? '⏳ Subiendo boleta...' : '🧾 Adjuntar Boleta (Foto o PDF)'}</span>
+                  </button>
+                )}
+                <input
+                  type="file"
+                  ref={boletaInputRef}
+                  onChange={handleBoletaUpload}
+                  accept="image/*,application/pdf,.pdf"
+                  className="hidden"
+                />
               </div>
             )}
           </div>
@@ -285,7 +376,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           </div>
 
           <div className="flex gap-3 pt-4">
-            <button type="submit" disabled={saving || uploading} className="flex-1 py-5 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-[1.5rem] shadow-xl hover:brightness-110 active:scale-95 transition-all disabled:opacity-50">
+            <button type="submit" disabled={saving || uploading || uploadingBoleta} className="flex-1 py-5 bg-pclr6 text-pclr12 font-black uppercase rounded-[1.5rem] shadow-xl hover:brightness-110 tracking-widest transition-all disabled:opacity-50">
               {saving ? '⌛ Guardando...' : editingItem ? '💾 Actualizar Recurso' : '💾 Crear Recurso'}
             </button>
             <button type="button" onClick={onClose} className="px-8 py-5 bg-pclr3 dark:bg-pdclr3 text-pclr7 font-bold uppercase rounded-[1.5rem] tracking-widest">

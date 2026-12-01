@@ -100,7 +100,22 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                   <div className="text-[0.8em] space-y-2">
                     <div className="flex flex-wrap gap-2">
                       <span className="px-3 py-1 bg-pclr3 dark:bg-pdclr3 rounded-full font-bold uppercase text-[0.8em] opacity-70 border dark:border-pdclr13">✨ {item.condicion}</span>
-                      {item.tiene_garantia && <span className="px-3 py-1 bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12 border border-pclr6 rounded-full font-bold uppercase text-[0.8em]">🛡️ Garantía</span>}
+                      {item.tiene_garantia && (
+                        <span className="px-3 py-1 bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12 border border-pclr6 rounded-full font-bold uppercase text-[0.8em]">
+                          🛡️ Garantía{item.fecha_garantia ? ` (${new Date(item.fecha_garantia + 'T00:00:00').toLocaleDateString('es-CL')})` : ''}
+                        </span>
+                      )}
+                      {item.tiene_garantia && item.boleta_garantia_url && (
+                        <a
+                          href={item.boleta_garantia_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="px-3 py-1 bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-600 hover:text-white rounded-full font-bold uppercase text-[0.8em] transition-colors"
+                        >
+                          🧾 Ver Boleta
+                        </a>
+                      )}
                     </div>
                     <div className="space-y-1 pl-1">
                       <p className="opacity-60 font-bold uppercase flex items-center gap-2">📍 <span className="truncate">{item.ubicacion || 'Sin ubicación'}</span></p>
