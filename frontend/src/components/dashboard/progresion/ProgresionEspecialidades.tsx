@@ -128,7 +128,7 @@ const ProgresionEspecialidades = React.memo(function ProgresionEspecialidades({
   }, [especialidadesSupervisadas])
 
   const handleCatalogClick = (def: EspecialidadDefinicion) => {
-    if ((isOwner || isLeader) && !isNNJConAgenda(perfil)) {
+    if (isOwner && !isNNJConAgenda(perfil) && !inactive) {
       resetWizard()
       setWSelectedField(def.campo_interes || '')
       setWSelectedDefId(def.id)
@@ -384,7 +384,7 @@ const ProgresionEspecialidades = React.memo(function ProgresionEspecialidades({
             <h3 className="font-bold uppercase text-[1.5em] text-pclr4 dark:text-pdclr4">Especialidades en Desarrollo</h3>
             <p className="text-[0.9em] font-bold text-pclr7">Tus proyectos personales y especialidades activas.</p>
           </div>
-          {(isOwner || isLeader) && canSeeAllTabs(perfil) && !isNNJConAgenda(perfil) && !inactive && (
+          {isOwner && canSeeAllTabs(perfil) && !isNNJConAgenda(perfil) && !inactive && (
             <button
               onClick={() => {
                 resetWizard()
@@ -408,7 +408,7 @@ const ProgresionEspecialidades = React.memo(function ProgresionEspecialidades({
             <span className="text-4xl mb-2 block">✨</span>
             <h4 className="font-bold text-[1.1em] text-pclr4 dark:text-pdclr4">{isOwner ? '¡Aún no tienes especialidades activas!' : '¡El beneficiario aún no tiene especialidades activas!'}</h4>
             <p className="text-[0.9em] text-pclr7 dark:text-pdclr7 mt-1 max-w-md mx-auto">
-              {isOwner ? 'Explora el catálogo abajo para elegir un campo de interés y proponer tu primera especialidad.' : 'Explora el catálogo abajo para proponer o iniciar una especialidad para este beneficiario.'}
+              {isOwner ? 'Explora el catálogo abajo para elegir un campo de interés y proponer tu primera especialidad.' : 'Cuando el beneficiario inicie una especialidad desde su perfil, aparecerá aquí para seguimiento.'}
             </p>
           </div>
         ) : (
@@ -543,7 +543,7 @@ const ProgresionEspecialidades = React.memo(function ProgresionEspecialidades({
                 return (
                   <div
                     key={def.id}
-                    className="p-2 rounded-[1rem] bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 hover:border-pclr13 dark:border-pdclr13 dark:hover:border-dclr7 shadow-md hover:shadow-xl hover:scale-[1.01] transition-all cursor-pointer flex flex-col justify-between group border-l-[6px]"
+                    className={`p-2 rounded-[1rem] bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 hover:border-pclr13 dark:border-pdclr13 dark:hover:border-dclr7 shadow-md transition-all flex flex-col justify-between group border-l-[6px] ${isOwner && !isNNJConAgenda(perfil) && !inactive ? 'hover:shadow-xl hover:scale-[1.01] cursor-pointer' : ''}`}
                     style={{ borderLeftColor: color, contentVisibility: 'auto' } as React.CSSProperties}
                     onClick={() => handleCatalogClick(def)}
                   >
@@ -587,7 +587,7 @@ const ProgresionEspecialidades = React.memo(function ProgresionEspecialidades({
                       </div>
                     </div>
 
-                    {isOwner && !isNNJConAgenda(perfil) && (
+                    {isOwner && !isNNJConAgenda(perfil) && !inactive && (
                       <div className="mt-4 pt-3 border-t border-pclr13 dark:border-pdclr13 flex justify-end">
                         <span
                           className="text-[0.8em] font-bold uppercase tracking-wider transition-all group-hover:translate-x-1"
