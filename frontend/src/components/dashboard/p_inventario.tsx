@@ -10,11 +10,33 @@ interface DashInventarioProps {
   onNuevo: () => void
 }
 
+type SortKey =
+  | 'etiqueta_inventario'
+  | 'nombre'
+  | 'categoria'
+  | 'marca'
+  | 'cantidad'
+  | 'ubicacion'
+  | 'estado'
+  | 'fecha_adquisicion'
+  | 'fecha_garantia'
+
 export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNuevo }: DashInventarioProps) {
   const [filter, setFilter] = useState('todos')
   const [catFilter, setCatFilter] = useState('todas')
   const [searchQuery, setSearchQuery] = useState('')
+  const [sortKey, setSortKey] = useState<SortKey>('nombre')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [viewingImages, setViewingImages] = useState<string[] | null>(null)
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir(prev => (prev === 'asc' ? 'desc' : 'asc'))
+    } else {
+      setSortKey(key)
+      setSortDir('asc')
+    }
+  }
 
   const filtered = items.filter(i => {
     const matchEstado = filter === 'todos' || i.estado === filter
@@ -34,7 +56,55 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
     return matchEstado && matchCat && matchSearch
   })
 
-  const totalUnidades = filtered.reduce((acc, item) => acc + (Number(item.cantidad) || 0), 0)
+  const sorted = [...filtered].sort((a, b) => {
+    const dir = sortDir === 'asc' ? 1 : -1
+
+    if (sortKey === 'cantidad') {
+      return (Number(a.cantidad || 0) - Number(b.cantidad || 0)) * dir
+    }
+
+    const getVal = (item: any): string => {
+      switch (sortKey) {
+        case 'etiqueta_inventario':
+          return (item.etiqueta_inventario || '').trim()
+        case 'nombre':
+          return (item.nombre || '').trim()
+        case 'categoria':
+          return `${item.categoria || ''} ${item.unidades?.nombre || 'Grupal'}`.trim()
+        case 'marca':
+          return `${item.marca || ''} ${item.modelo || ''} ${item.numero_serie || ''}`.trim()
+        case 'ubicacion':
+          return (item.ubicacion || '').trim()
+        case 'estado':
+          return `${item.estado || ''} ${item.condicion || ''}`.trim()
+        case 'fecha_adquisicion':
+          return (item.fecha_adquisicion || '').trim()
+        case 'fecha_garantia':
+          return item.tiene_garantia ? (item.fecha_garantia || '9999-12-31') : ''
+        default:
+          return ''
+      }
+    }
+
+    const valA = getVal(a)
+    const valB = getVal(b)
+
+    // Mantener celdas vacías siempre al final para mayor claridad
+    if (!valA && !valB) return 0
+    if (!valA) return 1
+    if (!valB) return -1
+
+    return valA.localeCompare(valB, 'es', { numeric: true, sensitivity: 'base' }) * dir
+  })
+
+  const renderSortIcon = (key: SortKey) => {
+    if (sortKey !== key) {
+      return <span className="opacity-35 text-[0.9em] ml-1">⇅</span>
+    }
+    return <span className="text-[#cb3327] dark:text-amber-400 text-[0.9em] ml-1">{sortDir === 'asc' ? '▲' : '▼'}</span>
+  }
+
+  const totalUnidades = sorted.reduce((acc, item) => acc + (Number(item.cantidad) || 0), 0)
 
   const getEstadoColor = (estado: string) => {
     switch (estado) {
@@ -106,20 +176,74 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
               <thead>
                 <tr className="bg-gray-100 dark:bg-zinc-800/90 text-gray-700 dark:text-zinc-200 border-b border-gray-200 dark:border-zinc-700 text-[0.8em] font-black uppercase tracking-wider">
                   <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 w-14 text-center">Foto</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap">Etiqueta</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[180px]">Artículo</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap">Categoría / Unidad</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[150px]">Marca / Modelo / Serie</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 text-center whitespace-nowrap">Cant.</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[130px]">Ubicación</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap">Estado / Condición</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap">Origen / Adq.</th>
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap">Garantía / Boleta</th>
+                  <th
+                    onClick={() => handleSort('etiqueta_inventario')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Etiqueta"
+                  >
+                    Etiqueta{renderSortIcon('etiqueta_inventario')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('nombre')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[180px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Artículo"
+                  >
+                    Artículo{renderSortIcon('nombre')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('categoria')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Categoría / Unidad"
+                  >
+                    Categoría / Unidad{renderSortIcon('categoria')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('marca')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[150px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Marca / Modelo"
+                  >
+                    Marca / Modelo / Serie{renderSortIcon('marca')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('cantidad')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 text-center whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Cantidad"
+                  >
+                    Cant.{renderSortIcon('cantidad')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('ubicacion')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[130px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Ubicación"
+                  >
+                    Ubicación{renderSortIcon('ubicacion')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('estado')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Estado"
+                  >
+                    Estado / Condición{renderSortIcon('estado')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('fecha_adquisicion')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Fecha de Adquisición"
+                  >
+                    Origen / Adq.{renderSortIcon('fecha_adquisicion')}
+                  </th>
+                  <th
+                    onClick={() => handleSort('fecha_garantia')}
+                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    title="Ordenar por Fecha de Garantía"
+                  >
+                    Garantía / Boleta{renderSortIcon('fecha_garantia')}
+                  </th>
                   {isAdmin && <th className="py-2.5 px-3 text-center whitespace-nowrap">Acciones</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-zinc-800">
-                {filtered.map((item) => {
+                {sorted.map((item) => {
                   const images = item.imagen_url ? [item.imagen_url] : (item.imagenes || [])
                   const isCaducado = item.fecha_caducidad && new Date(item.fecha_caducidad) < new Date()
                   return (
