@@ -6,6 +6,7 @@ import { compressImage } from '@/lib/image-utils'
 import type { InventarioItem, Unidad } from '@/types'
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/lib/error-utils';
+import { CommaSeparatedAutocomplete } from '@/components/ui/CommaSeparatedAutocomplete';
 
 interface DashModInventarioItemProps {
   isOpen: boolean
@@ -25,6 +26,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [uploadingBoleta, setUploadingBoleta] = useState(false)
+  const [ubicacionSuggestions, setUbicacionSuggestions] = useState<string[]>(['Sede Grupo', 'Bodega'])
   const fileInputRef = useRef<HTMLInputElement>(null)
   const boletaInputRef = useRef<HTMLInputElement>(null)
   
@@ -49,6 +51,38 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
     fecha_caducidad: '',
     imagenes: [] as string[]
   })
+
+  useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
+    async function loadUbicaciones() {
+      try {
+        const { data } = await supabase
+          .from('inventario')
+          .select('ubicacion')
+          .not('ubicacion', 'is', null)
+
+        if (cancelled) return
+        const seen = new Map<string, string>()
+        for (const defLoc of ['Sede Grupo', 'Bodega']) {
+          seen.set(defLoc.toLowerCase(), defLoc)
+        }
+        if (data) {
+          for (const row of data) {
+            const loc = typeof row.ubicacion === 'string' ? row.ubicacion.trim() : ''
+            if (loc && !seen.has(loc.toLowerCase())) {
+              seen.set(loc.toLowerCase(), loc)
+            }
+          }
+        }
+        setUbicacionSuggestions(Array.from(seen.values()).sort((a, b) => a.localeCompare(b, 'es')))
+      } catch (err) {
+        console.warn('Error cargando ubicaciones de inventario:', err)
+      }
+    }
+    loadUbicaciones()
+    return () => { cancelled = true }
+  }, [isOpen])
 
   useEffect(() => {
     if (editingItem) {
@@ -190,7 +224,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
         tiene_garantia: formData.tiene_garantia,
         fecha_garantia: formData.tiene_garantia ? (formData.fecha_garantia || null) : null,
         boleta_garantia_url: formData.tiene_garantia ? (formData.boleta_garantia_url || null) : null,
-        ubicacion: formData.ubicacion || null,
+        ubicacion: formData.ubicacion?.trim() || null,
         unidad_id: formData.unidad_id === 'grupal' ? null : formData.unidad_id,
         fecha_caducidad: formData.fecha_caducidad || null,
         imagen_url: formData.imagenes.length > 0 ? formData.imagenes[0] : null
@@ -268,8 +302,8 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
             </div>
           </div>
 
-          {/* Bloque 2: Estado y Condición */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Bloque 2: Estado, Condición, Asignación y Ubicación */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Estado Logístico</label>
               <select value={formData.estado || 'Disponible'} onChange={e => setFormData({...formData, estado: e.target.value})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
@@ -288,6 +322,17 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
                 <option value="grupal">⚜️ GRUPAL</option>
                 {unidades.map(u => <option key={u.id} value={u.id}>{u.nombre.toUpperCase()}</option>)}
               </select>
+            </div>
+            <div className="space-y-1">
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">📍 Ubicación</label>
+              <CommaSeparatedAutocomplete
+                singleValue
+                value={formData.ubicacion || ''}
+                onChange={val => setFormData({ ...formData, ubicacion: val })}
+                suggestions={ubicacionSuggestions}
+                placeholder="Ej: Sede Grupo, Bodega, Casa Dirigente..."
+                className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]"
+              />
             </div>
           </div>
 
@@ -407,7 +452,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           </div>
 
           <div className="space-y-1">
-            <label className="text-[0.8em] font-bold uppercase opacity-40">Descripción / Ubicación Específica</label>
+            <label className="text-[0.8em] font-bold uppercase opacity-40">Descripción / Detalles Adicionales</label>
             <textarea value={formData.descripcion || ''} onChange={e => setFormData({...formData, descripcion: e.target.value})} className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 h-20 font-bold" placeholder="Escribe detalles adicionales..." />
           </div>
 

@@ -12,6 +12,7 @@ interface CommaSeparatedAutocompleteProps {
   id?: string
   required?: boolean
   disabled?: boolean
+  singleValue?: boolean
 }
 
 export function CommaSeparatedAutocomplete({
@@ -23,27 +24,30 @@ export function CommaSeparatedAutocomplete({
   name,
   id,
   required = false,
-  disabled = false
+  disabled = false,
+  singleValue = false
 }: CommaSeparatedAutocompleteProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [highlightedIndex, setHighlightedIndex] = useState(-1)
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Extraer el fragmento que se está escribiendo tras la última coma
+  // Extraer el fragmento que se está escribiendo tras la última coma (o valor completo si singleValue)
   const { currentFragment, lastCommaIndex, alreadyAddedLower } = useMemo(() => {
     const rawValue = value || ''
+    if (singleValue) {
+      return {
+        currentFragment: rawValue.trim(),
+        lastCommaIndex: -1,
+        alreadyAddedLower: new Set<string>()
+      }
+    }
+
     const lastComma = rawValue.lastIndexOf(',')
     const fragment = (lastComma >= 0 ? rawValue.slice(lastComma + 1) : rawValue).trim()
     
-    // Obtener los términos ya confirmados antes de la última coma (o todos si no hay coma)
-    const segments = rawValue
-      .split(',')
-      .map(s => s.trim().toLowerCase())
-      .filter(Boolean)
-
-    const alreadyAdded = new Set<string>()
     // Solo consideramos agregados los términos previos
+    const alreadyAdded = new Set<string>()
     const prevSegments = lastComma >= 0 
       ? rawValue.slice(0, lastComma).split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
       : []
@@ -54,7 +58,7 @@ export function CommaSeparatedAutocomplete({
       lastCommaIndex: lastComma,
       alreadyAddedLower: alreadyAdded
     }
-  }, [value])
+  }, [value, singleValue])
 
   // Filtrar sugerencias
   const filteredSuggestions = useMemo(() => {
@@ -68,9 +72,10 @@ export function CommaSeparatedAutocomplete({
       return clean.length > 0 && !alreadyAddedLower.has(clean.toLowerCase())
     })
 
-    if (!query) {
-      // Si no ha escrito nada después de la coma, mostrar las primeras 8
-      return available.slice(0, 8)
+    // En modo singleValue, si el valor actual coincide exactamente con una sugerencia o está vacío,
+    // mostrar todas las opciones para permitir cambiar rápidamente de ubicación sin borrar primero
+    if (!query || (singleValue && available.some(s => s.trim().toLowerCase() === query))) {
+      return available.slice(0, 12)
     }
 
     // Filtrar por coincidencia
@@ -86,7 +91,7 @@ export function CommaSeparatedAutocomplete({
     })
 
     return matching.slice(0, 8)
-  }, [suggestions, currentFragment, alreadyAddedLower])
+  }, [suggestions, currentFragment, alreadyAddedLower, singleValue])
 
   // Cerrar al hacer clic fuera
   useEffect(() => {
@@ -104,7 +109,9 @@ export function CommaSeparatedAutocomplete({
     const rawValue = value || ''
     let newValue = ''
 
-    if (lastCommaIndex >= 0) {
+    if (singleValue) {
+      newValue = selectedText
+    } else if (lastCommaIndex >= 0) {
       const prefix = rawValue.slice(0, lastCommaIndex + 1).trimEnd()
       newValue = `${prefix} ${selectedText}, `
     } else {
