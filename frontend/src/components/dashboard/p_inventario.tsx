@@ -122,7 +122,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
   }
 
   return (
-    <div className="space-y-4 animate-in fade-in duration-500 text-[1em]">
+    <div className="space-y-2 animate-in fade-in duration-500 text-[1em]">
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <h2 className="text-2xl font-black font-display uppercase text-pclr4 dark:text-pdclr4">Inventario de Materiales</h2>
         {isAdmin && (
@@ -170,76 +170,76 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
 
       {/* Tabla estilo Excel */}
       {filtered.length > 0 ? (
-        <div className="rounded-2xl border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
+        <div className="rounded-[0.6rem] border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[0.85em]">
               <thead>
                 <tr className="bg-gray-100 dark:bg-zinc-800/90 text-gray-700 dark:text-zinc-200 border-b border-gray-200 dark:border-zinc-700 text-[0.8em] font-black uppercase tracking-wider">
-                  <th className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 w-14 text-center">Foto</th>
+                  <th className="p-1 border-r border-gray-200 dark:border-zinc-700 w-14 text-center">Foto</th>
                   <th
                     onClick={() => handleSort('etiqueta_inventario')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Etiqueta"
                   >
                     Etiqueta{renderSortIcon('etiqueta_inventario')}
                   </th>
                   <th
                     onClick={() => handleSort('nombre')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[180px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 min-w-[180px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Artículo"
                   >
                     Artículo{renderSortIcon('nombre')}
                   </th>
                   <th
                     onClick={() => handleSort('categoria')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Categoría / Unidad"
                   >
-                    Categoría / Unidad{renderSortIcon('categoria')}
+                    Categoría/Unidad{renderSortIcon('categoria')}
                   </th>
                   <th
                     onClick={() => handleSort('marca')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[150px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 min-w-[150px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Marca / Modelo"
                   >
-                    Marca / Modelo / Serie{renderSortIcon('marca')}
+                    Marca/Modelo/Serie{renderSortIcon('marca')}
                   </th>
                   <th
                     onClick={() => handleSort('cantidad')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 text-center whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 text-center whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Cantidad"
                   >
                     Cant.{renderSortIcon('cantidad')}
                   </th>
                   <th
                     onClick={() => handleSort('ubicacion')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 min-w-[130px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 min-w-[130px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Ubicación"
                   >
                     Ubicación{renderSortIcon('ubicacion')}
                   </th>
                   <th
                     onClick={() => handleSort('estado')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Estado"
                   >
-                    Estado / Condición{renderSortIcon('estado')}
+                    Estado/Condición{renderSortIcon('estado')}
                   </th>
                   <th
                     onClick={() => handleSort('fecha_adquisicion')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Fecha de Adquisición"
                   >
-                    Origen / Adq.{renderSortIcon('fecha_adquisicion')}
+                    Origen/Adq.{renderSortIcon('fecha_adquisicion')}
                   </th>
                   <th
                     onClick={() => handleSort('fecha_garantia')}
-                    className="py-2.5 px-3 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
+                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
                     title="Ordenar por Fecha de Garantía"
                   >
                     Garantía / Boleta{renderSortIcon('fecha_garantia')}
                   </th>
-                  {isAdmin && <th className="py-2.5 px-3 text-center whitespace-nowrap">Acciones</th>}
+                  {isAdmin && <th className="p-1 text-center whitespace-nowrap">Acciones</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-zinc-800">
@@ -252,7 +252,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       className="even:bg-gray-50/70 dark:even:bg-zinc-800/30 hover:bg-blue-50/50 dark:hover:bg-zinc-800/70 transition-colors"
                     >
                       {/* Foto */}
-                      <td className="py-2 px-2.5 border-r border-gray-100 dark:border-zinc-800 text-center align-middle">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 text-center align-middle">
                         {images.length > 0 ? (
                           <button
                             type="button"
@@ -268,7 +268,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       </td>
 
                       {/* Etiqueta */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap font-mono font-bold text-[0.9em] text-gray-800 dark:text-zinc-200">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap font-mono font-bold text-[0.9em] text-gray-800 dark:text-zinc-200">
                         {item.etiqueta_inventario ? (
                           <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700">
                             {item.etiqueta_inventario}
@@ -279,7 +279,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       </td>
 
                       {/* Artículo */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle">
                         <div className="font-bold text-gray-900 dark:text-zinc-100 uppercase leading-snug">
                           {item.nombre}
                         </div>
@@ -291,7 +291,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       </td>
 
                       {/* Categoría / Unidad */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
                         <div className="font-bold text-gray-800 dark:text-zinc-200 text-[0.9em]">{item.categoria || 'Otros'}</div>
                         <div className="text-[0.8em] font-semibold uppercase text-gray-500 dark:text-zinc-400">
                           {item.unidad_id ? (item.unidades?.nombre || 'Unidad') : '⚜️ Grupal'}
@@ -299,7 +299,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       </td>
 
                       {/* Marca / Modelo / Serie */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle">
                         {item.marca || item.modelo || item.numero_serie ? (
                           <div className="space-y-0.5">
                             {(item.marca || item.modelo) && (
@@ -319,17 +319,17 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       </td>
 
                       {/* Cantidad */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle text-center font-black text-gray-900 dark:text-zinc-100">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle text-center font-black text-gray-900 dark:text-zinc-100">
                         {item.cantidad}
                       </td>
 
                       {/* Ubicación */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle font-semibold text-gray-800 dark:text-zinc-200">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle font-semibold text-gray-800 dark:text-zinc-200">
                         {item.ubicacion || <span className="opacity-35 font-normal">Sin ubicación</span>}
                       </td>
 
                       {/* Estado / Condición */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
                         <span className={`inline-block px-2.5 py-0.5 rounded-full text-[0.8em] font-bold uppercase ${getEstadoColor(item.estado)}`}>
                           {item.estado}
                         </span>
@@ -339,7 +339,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       </td>
 
                       {/* Origen / Adquisición / Caducidad */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
                         <div className="font-semibold text-gray-800 dark:text-zinc-200">
                           {item.origen || <span className="opacity-35">—</span>}
                           {item.fecha_adquisicion && (
@@ -356,7 +356,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       </td>
 
                       {/* Garantía / Boleta */}
-                      <td className="py-2 px-3 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
+                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
                         {item.tiene_garantia ? (
                           <div className="flex flex-col gap-1 items-start">
                             <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[0.8em] font-bold">
@@ -380,12 +380,12 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
 
                       {/* Acciones */}
                       {isAdmin && (
-                        <td className="py-2 px-2.5 align-middle whitespace-nowrap text-center">
+                        <td className="p-1 align-middle whitespace-nowrap text-center">
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               type="button"
                               onClick={() => onEdit(item)}
-                              className="px-2.5 py-1.5 rounded-lg bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200 hover:bg-emerald-600 hover:text-white text-[0.8em] font-bold uppercase transition-colors cursor-pointer"
+                              className="p-1 rounded-[0.6rem] bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200 hover:bg-emerald-600 hover:text-white text-[0.8em] font-bold uppercase transition-colors cursor-pointer"
                               title="Editar"
                             >
                               ✏️
@@ -393,7 +393,7 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                             <button
                               type="button"
                               onClick={() => { if (window.confirm('¿Eliminar este item del inventario?')) onDelete(item.id); }}
-                              className="px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 hover:bg-red-600 hover:text-white text-[0.8em] font-bold transition-colors cursor-pointer"
+                              className="p-1 rounded-[0.6rem] bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 hover:bg-red-600 hover:text-white text-[0.8em] font-bold transition-colors cursor-pointer"
                               title="Eliminar"
                             >
                               🗑️

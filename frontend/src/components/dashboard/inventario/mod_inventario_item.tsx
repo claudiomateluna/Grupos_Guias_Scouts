@@ -63,6 +63,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           .not('ubicacion', 'is', null)
 
         if (cancelled) return
+
         const seen = new Map<string, string>()
         for (const defLoc of ['Sede Grupo', 'Bodega']) {
           seen.set(defLoc.toLowerCase(), defLoc)
@@ -253,7 +254,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
 
   return (
     <div className="fixed inset-0 bg-pclr2 dark:bg-pdclr2 backdrop-blur-sm z-[110] flex items-center justify-center p-2 md:p-4 animate-in fade-in duration-300">
-      <div className="bg-pclr1 dark:bg-pdclr1 w-full max-w-3xl rounded-[2.5rem] p-6 md:p-10 shadow-2xl border-4 border-pclr13 dark:border-pdclr13 overflow-y-auto max-h-[95vh]">
+      <div className="bg-pclr1 dark:bg-pdclr1 w-full max-w-3xl rounded-[1rem] p-2 shadow-2xl border-4 border-pclr13 dark:border-pdclr13 overflow-y-auto max-h-[95vh]">
         <div className="flex justify-between items-center mb-8">
           <h2 className="text-2xl md:text-3xl font-black font-display uppercase text-pclr6 tracking-tighter">
             {editingItem ? 'Actualizar Recurso' : 'Nuevo Recurso Inventario'}
@@ -261,64 +262,64 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           <button onClick={onClose} className="text-2xl opacity-40 hover:opacity-100 transition-all">✕</button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 text-[1em]">
+        <form onSubmit={handleSubmit} className="space-y-2 text-[1em]">
           {/* Bloque 1: Identificación */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Nombre del Objeto</label>
-              <input required value={formData.nombre || ''} onChange={e => setFormData({...formData, nombre: e.target.value})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold" placeholder="Ej: Carpa técnica 4p..." />
+              <input required value={formData.nombre || ''} onChange={e => setFormData({...formData, nombre: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold" placeholder="Ej: Carpa técnica 4p..." />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
                 <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Categoría</label>
-                <select value={formData.categoria || 'Otros'} onChange={e => setFormData({...formData, categoria: e.target.value})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
+                <select value={formData.categoria || 'Otros'} onChange={e => setFormData({...formData, categoria: e.target.value})} className="w-full p-3 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
                   {CATEGORIAS.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
               <div className="space-y-1">
                 <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Cantidad</label>
-                <input type="number" min="1" value={formData.cantidad || 1} onChange={e => setFormData({...formData, cantidad: parseInt(e.target.value)})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold" />
+                <input type="number" min="1" value={formData.cantidad || 1} onChange={e => setFormData({...formData, cantidad: parseInt(e.target.value)})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold" />
               </div>
             </div>
           </div>
 
           {/* Bloque 1B: Identificación Técnica (Opcional) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
             <div className="space-y-1">
-              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Marca (Opcional)</label>
-              <input value={formData.marca || ''} onChange={e => setFormData({...formData, marca: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: Doite..." />
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Marca</label>
+              <input value={formData.marca || ''} onChange={e => setFormData({...formData, marca: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: Doite..." />
             </div>
             <div className="space-y-1">
-              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Modelo (Opcional)</label>
-              <input value={formData.modelo || ''} onChange={e => setFormData({...formData, modelo: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: Himalaya 4..." />
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Modelo</label>
+              <input value={formData.modelo || ''} onChange={e => setFormData({...formData, modelo: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: Himalaya 4..." />
             </div>
             <div className="space-y-1">
-              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">N° de Serie (Opcional)</label>
-              <input value={formData.numero_serie || ''} onChange={e => setFormData({...formData, numero_serie: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: SN-123456..." />
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">N° de Serie</label>
+              <input value={formData.numero_serie || ''} onChange={e => setFormData({...formData, numero_serie: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: SN-123456..." />
             </div>
             <div className="space-y-1">
-              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Etiqueta Inv. (Opcional)</label>
-              <input value={formData.etiqueta_inventario || ''} onChange={e => setFormData({...formData, etiqueta_inventario: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: INV-001..." />
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Etiqueta Inv.</label>
+              <input value={formData.etiqueta_inventario || ''} onChange={e => setFormData({...formData, etiqueta_inventario: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: INV-001..." />
             </div>
           </div>
 
           {/* Bloque 2: Estado, Condición y Asignación */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Estado Logístico</label>
-              <select value={formData.estado || 'Disponible'} onChange={e => setFormData({...formData, estado: e.target.value})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
+              <select value={formData.estado || 'Disponible'} onChange={e => setFormData({...formData, estado: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
                 {ESTADOS.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Condición Física</label>
-              <select value={formData.condicion || 'Funcional'} onChange={e => setFormData({...formData, condicion: e.target.value})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
+              <select value={formData.condicion || 'Funcional'} onChange={e => setFormData({...formData, condicion: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
                 {CONDICIONES.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Asignación</label>
-              <select value={formData.unidad_id || 'grupal'} onChange={e => setFormData({...formData, unidad_id: e.target.value})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
+              <select value={formData.unidad_id || 'grupal'} onChange={e => setFormData({...formData, unidad_id: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
                 <option value="grupal">⚜️ GRUPAL</option>
                 {unidades.map(u => <option key={u.id} value={u.id}>{u.nombre.toUpperCase()}</option>)}
               </select>
@@ -328,9 +329,9 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           {/* FOTOS DEL ESTADO */}
           <div className="space-y-4">
             <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2 block">Fotografías del Estado</label>
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
               {formData.imagenes?.map((img: string, idx: number) => (
-                <div key={idx} className="relative aspect-square rounded-2xl overflow-hidden shadow-md group">
+                <div key={idx} className="relative aspect-square rounded-[0.6rem] overflow-hidden shadow-md group">
                   <img src={img} className="w-full h-full object-cover" alt={`inventario-${idx}`} />
                   <button 
                     type="button" 
@@ -343,7 +344,7 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
                 type="button"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className={`aspect-square rounded-2xl border-2 border-dashed border-pclr6 flex flex-col items-center justify-center gap-1 hover:bg-pclr3 dark:hover:bg-pdclr3 dark:bg-pdclr3 transition-all ${uploading ? 'animate-pulse opacity-50' : ''}`}
+                className={`aspect-square rounded-[0.6rem] border-2 border-dashed border-pclr6 flex flex-col items-center justify-center gap-1 hover:bg-pclr3 dark:hover:bg-pdclr3 dark:bg-pdclr3 transition-all ${uploading ? 'animate-pulse opacity-50' : ''}`}
               >
                 <span className="text-2xl">{uploading ? '⏳' : '📸'}</span>
                 <span className="text-[8px] font-black uppercase text-pclr6">Añadir</span>
@@ -353,27 +354,27 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
           </div>
 
           {/* Bloque 3: Origen y Trazabilidad */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-pclr3 dark:bg-pdclr3 rounded-2xl">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 p-2 bg-pclr3 dark:bg-pdclr3 rounded-[0.6rem]">
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40">Origen</label>
-              <select value={formData.origen || ''} onChange={e => setFormData({...formData, origen: e.target.value})} className="w-full p-3 rounded-xl border bg-pclr1 dark:bg-pdclr1 font-bold uppercase text-[0.9em]">
+              <select value={formData.origen || ''} onChange={e => setFormData({...formData, origen: e.target.value})} className="w-full p-3 rounded-[0.6rem] border bg-pclr1 dark:bg-pdclr1 font-bold uppercase text-[0.9em]">
                 <option value="">Seleccionar...</option>
                 {ORIGENES.map(o => <option key={o} value={o}>{o}</option>)}
               </select>
             </div>
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40">Fecha Adquisición</label>
-              <input type="date" value={formData.fecha_adquisicion || ''} onChange={e => setFormData({...formData, fecha_adquisicion: e.target.value})} className="w-full p-3 rounded-xl border bg-pclr1 dark:bg-pdclr1 font-bold" />
+              <input type="date" value={formData.fecha_adquisicion || ''} onChange={e => setFormData({...formData, fecha_adquisicion: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr1 dark:bg-pdclr1 font-bold" />
             </div>
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40">Caducidad (Alimentos)</label>
-              <input type="date" value={formData.fecha_caducidad || ''} onChange={e => setFormData({...formData, fecha_caducidad: e.target.value})} className="w-full p-3 rounded-xl border bg-pclr1 dark:bg-pdclr1 font-bold" />
+              <input type="date" value={formData.fecha_caducidad || ''} onChange={e => setFormData({...formData, fecha_caducidad: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr1 dark:bg-pdclr1 font-bold" />
             </div>
           </div>
 
           {/* Bloque 4: Garantía */}
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-end">
               <div className="flex items-center gap-3 p-3 h-[52px]">
                 <input type="checkbox" id="garantia" checked={!!formData.tiene_garantia} onChange={e => setFormData({...formData, tiene_garantia: e.target.checked})} className="w-6 h-6 rounded-md accent-clr6 cursor-pointer" />
                 <label htmlFor="garantia" className="font-bold uppercase text-[0.9em] cursor-pointer">¿Tiene Garantía?</label>
@@ -381,18 +382,18 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
               {formData.tiene_garantia && (
                 <div className="space-y-1 md:col-span-2 animate-in slide-in-from-left duration-300">
                   <label className="text-[0.8em] font-bold uppercase opacity-70 text-pclr6">Fecha Límite de Garantía</label>
-                  <input type="date" required={formData.tiene_garantia} value={formData.fecha_garantia || ''} onChange={e => setFormData({...formData, fecha_garantia: e.target.value})} className="w-full p-3 rounded-xl border border-pclr6 bg-pclr1 dark:bg-pdclr1 font-bold" />
+                  <input type="date" required={formData.tiene_garantia} value={formData.fecha_garantia || ''} onChange={e => setFormData({...formData, fecha_garantia: e.target.value})} className="w-full p-2 rounded-[0.6rem] border border-pclr6 bg-pclr1 dark:bg-pdclr1 font-bold" />
                 </div>
               )}
             </div>
 
             {formData.tiene_garantia && (
-              <div className="p-4 rounded-2xl border border-pclr6/50 bg-pclr3/60 dark:bg-pdclr3/60 space-y-2 animate-in fade-in duration-300">
+              <div className="p-2 rounded-[0.6rem] border border-pclr6/50 bg-pclr3/60 dark:bg-pdclr3/60 space-y-2 animate-in fade-in duration-300">
                 <label className="text-[0.8em] font-bold uppercase text-pclr4 dark:text-pdclr4 block">
                   🧾 Boleta / Comprobante de Compra (Imagen o PDF)
                 </label>
                 {formData.boleta_garantia_url ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-[0.6rem] bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700">
                     <a
                       href={formData.boleta_garantia_url}
                       target="_blank"
@@ -448,20 +449,20 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
               onChange={val => setFormData({ ...formData, ubicacion: val })}
               suggestions={ubicacionSuggestions}
               placeholder="Ej: Sede Grupo, Bodega, Casa Dirigente..."
-              className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]"
+              className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]"
             />
           </div>
 
           <div className="space-y-1">
             <label className="text-[0.8em] font-bold uppercase opacity-40">Descripción / Detalles Adicionales</label>
-            <textarea value={formData.descripcion || ''} onChange={e => setFormData({...formData, descripcion: e.target.value})} className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 h-20 font-bold" placeholder="Escribe detalles adicionales..." />
+            <textarea value={formData.descripcion || ''} onChange={e => setFormData({...formData, descripcion: e.target.value})} className="w-full p-2 rounded-[0.6rem] border bg-pclr3 dark:bg-pdclr3 h-20 font-bold" placeholder="Escribe detalles adicionales..." />
           </div>
 
-          <div className="flex gap-3 pt-4">
-            <button type="submit" disabled={saving || uploading || uploadingBoleta} className="flex-1 py-5 bg-pclr6 text-pclr12 font-black uppercase rounded-[1.5rem] shadow-xl hover:brightness-110 tracking-widest transition-all disabled:opacity-50">
+          <div className="flex gap-2 pt-2">
+            <button type="submit" disabled={saving || uploading || uploadingBoleta} className="flex-1 py-4 bg-clr4 dark:bg-dclr4 text-white font-black uppercase rounded-[0.6rem] shadow-xl hover:brightness-110 active:scale-95 transition-all disabled:opacity-50">
               {saving ? '⌛ Guardando...' : editingItem ? '💾 Actualizar Recurso' : '💾 Crear Recurso'}
             </button>
-            <button type="button" onClick={onClose} className="px-8 py-5 bg-pclr3 dark:bg-pdclr3 text-pclr7 font-bold uppercase rounded-[1.5rem] tracking-widest">
+            <button type="button" onClick={onClose} className="p-4 bg-pclr3 dark:bg-pdclr3 text-pclr7 font-bold uppercase rounded-[0.6rem] tracking-widest">
               Cancelar
             </button>
           </div>
