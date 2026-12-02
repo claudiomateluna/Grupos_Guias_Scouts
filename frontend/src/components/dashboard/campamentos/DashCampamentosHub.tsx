@@ -369,7 +369,7 @@ export const DashCampamentosHub: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 text-[1em] animate-in fade-in duration-500 w-full min-w-0 max-w-full">
+    <div className="space-y-2 text-[1em] animate-in fade-in duration-500 w-full min-w-0 max-w-full">
       {/* Barra de Encabezado Superior del Módulo */}
       <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-2 sm:p-4 shadow-sm space-y-4 w-full min-w-0 max-w-full overflow-hidden">
         <div className="flex items-center gap-2">
@@ -508,7 +508,7 @@ export const DashCampamentosHub: React.FC = () => {
 
       {/* Estado vacío cuando no hay campamentos registrados aún */}
       {!campamentoActivo ? (
-        <div className="bg-pclr1 dark:bg-pdclr1 border border-dashed border-pclr13 dark:border-pdclr13 rounded-2xl p-10 sm:p-14 text-center space-y-4 shadow-xs">
+        <div className="bg-pclr1 dark:bg-pdclr1 border border-dashed border-pclr13 dark:border-pdclr13 rounded-2xl p-10 sm:p-14 text-center space-y-2 shadow-xs">
           <div className="w-16 h-16 bg-red-50 dark:bg-red-950/30 text-[#001558] rounded-full flex items-center justify-center text-3xl mx-auto shadow-inner">
             🏕️
           </div>
@@ -535,7 +535,7 @@ export const DashCampamentosHub: React.FC = () => {
       ) : (
         <>
           {/* Tarjeta de Resumen General del Campamento Activo */}
-          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-[0.95em] w-full min-w-0 max-w-full">
+          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-[1rem] p-2 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-[0.95em] w-full min-w-0 max-w-full">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="font-extrabold text-pclr4 dark:text-pdclr4 flex items-center gap-1.5">
                 <span>📍</span> {campamentoActivo.lugar_nombre || 'Lugar por definir'}

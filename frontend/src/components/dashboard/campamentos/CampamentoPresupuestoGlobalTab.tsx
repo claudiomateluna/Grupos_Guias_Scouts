@@ -48,7 +48,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
   }
 
   return (
-    <div className="space-y-6 text-[1em]">
+    <div className="space-y-2 text-[1em]">
       {/* KPIs Destacados */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-pclr1 dark:bg-pdclr1 text-center border border-pclr13 dark:border-pdclr13 rounded-2xl p-2 shadow-sm space-y-1">
@@ -101,8 +101,8 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
       </div>
 
       {/* Panel de Configuración de Cuotas y Voluntariado */}
-      <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-6 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-pclr13 dark:border-pdclr13 pb-3">
+      <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-2 shadow-sm space-y-2">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-pclr13 dark:border-pdclr13 pb-2">
           <div>
             <h3 className="text-[1.25em] font-semibold text-pclr4 dark:text-pdclr4 flex items-center gap-2">
               <span>👥</span> Asistentes y Exención para Voluntarios
@@ -313,8 +313,8 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
       </div>
 
       {/* Desglose de Gastos y Porcentajes */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-5 shadow-sm space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-2 shadow-sm space-y-4">
           <h4 className="font-bold text-[1.2em] text-pclr4 dark:text-pdclr4 flex items-center gap-2">
             <span>📊</span> Distribución del Presupuesto
           </h4>
@@ -389,7 +389,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
         </div>
 
         {/* Otros Gastos Misceláneos */}
-        <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-5 shadow-sm space-y-4 flex flex-col justify-between">
+        <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-2 shadow-sm space-y-2 flex flex-col justify-between">
           <div className="space-y-3">
             <h4 className="font-bold text-[1.2em] text-pclr4 dark:text-pdclr4 flex items-center gap-2">
               <span>🛠️</span> Otros Gastos y Materiales de Campamento
