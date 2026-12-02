@@ -13,13 +13,21 @@ interface DashInventarioProps {
 type SortKey =
   | 'etiqueta_inventario'
   | 'nombre'
+  | 'descripcion'
   | 'categoria'
+  | 'unidad'
   | 'marca'
+  | 'modelo'
+  | 'numero_serie'
   | 'cantidad'
   | 'ubicacion'
   | 'estado'
+  | 'condicion'
+  | 'origen'
   | 'fecha_adquisicion'
+  | 'fecha_caducidad'
   | 'fecha_garantia'
+  | 'boleta_garantia_url'
 
 export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNuevo }: DashInventarioProps) {
   const [filter, setFilter] = useState('todos')
@@ -51,7 +59,9 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
       i.ubicacion,
       i.categoria,
       i.unidades?.nombre,
-      i.descripcion
+      i.descripcion,
+      i.origen,
+      i.condicion
     ].some(val => typeof val === 'string' && val.toLowerCase().includes(q))
     return matchEstado && matchCat && matchSearch
   })
@@ -69,18 +79,34 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
           return (item.etiqueta_inventario || '').trim()
         case 'nombre':
           return (item.nombre || '').trim()
+        case 'descripcion':
+          return (item.descripcion || '').trim()
         case 'categoria':
-          return `${item.categoria || ''} ${item.unidades?.nombre || 'Grupal'}`.trim()
+          return (item.categoria || '').trim()
+        case 'unidad':
+          return item.unidad_id ? (item.unidades?.nombre || 'Unidad').trim() : 'Grupal'
         case 'marca':
-          return `${item.marca || ''} ${item.modelo || ''} ${item.numero_serie || ''}`.trim()
+          return (item.marca || '').trim()
+        case 'modelo':
+          return (item.modelo || '').trim()
+        case 'numero_serie':
+          return (item.numero_serie || '').trim()
         case 'ubicacion':
           return (item.ubicacion || '').trim()
         case 'estado':
-          return `${item.estado || ''} ${item.condicion || ''}`.trim()
+          return (item.estado || '').trim()
+        case 'condicion':
+          return (item.condicion || '').trim()
+        case 'origen':
+          return (item.origen || '').trim()
         case 'fecha_adquisicion':
           return (item.fecha_adquisicion || '').trim()
+        case 'fecha_caducidad':
+          return (item.fecha_caducidad || '').trim()
         case 'fecha_garantia':
           return item.tiene_garantia ? (item.fecha_garantia || '9999-12-31') : ''
+        case 'boleta_garantia_url':
+          return item.tiene_garantia && item.boleta_garantia_url ? '1' : ''
         default:
           return ''
       }
@@ -120,6 +146,12 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
         return 'bg-gray-100 dark:bg-zinc-800 text-gray-800 dark:text-zinc-200 border border-gray-200 dark:border-zinc-700'
     }
   }
+
+  const emptyCell = <span className="opacity-35">—</span>
+  const thSortableClass =
+    'p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors'
+  const tdBaseClass =
+    'p-1 border-r border-gray-100 dark:border-zinc-800 align-middle'
 
   return (
     <div className="space-y-2 animate-in fade-in duration-500 text-[1em]">
@@ -168,76 +200,64 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
         </div>
       </div>
 
-      {/* Tabla estilo Excel */}
+      {/* Tabla estilo Excel (1 columna por dato) */}
       {filtered.length > 0 ? (
         <div className="rounded-[0.6rem] border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[0.85em]">
               <thead>
                 <tr className="bg-gray-100 dark:bg-zinc-800/90 text-gray-700 dark:text-zinc-200 border-b border-gray-200 dark:border-zinc-700 text-[0.8em] font-black uppercase tracking-wider">
-                  <th className="p-1 border-r border-gray-200 dark:border-zinc-700 w-14 text-center">Foto</th>
-                  <th
-                    onClick={() => handleSort('etiqueta_inventario')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Etiqueta"
-                  >
+                  <th className="p-1 border-r border-gray-200 dark:border-zinc-700 w-12 text-center">Foto</th>
+                  <th onClick={() => handleSort('etiqueta_inventario')} className={thSortableClass} title="Ordenar por Etiqueta">
                     Etiqueta{renderSortIcon('etiqueta_inventario')}
                   </th>
-                  <th
-                    onClick={() => handleSort('nombre')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 min-w-[180px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Artículo"
-                  >
+                  <th onClick={() => handleSort('nombre')} className={`${thSortableClass} min-w-[150px]`} title="Ordenar por Artículo">
                     Artículo{renderSortIcon('nombre')}
                   </th>
-                  <th
-                    onClick={() => handleSort('categoria')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Categoría / Unidad"
-                  >
-                    Categoría/Unidad{renderSortIcon('categoria')}
+                  <th onClick={() => handleSort('descripcion')} className={`${thSortableClass} min-w-[150px]`} title="Ordenar por Descripción">
+                    Descripción{renderSortIcon('descripcion')}
                   </th>
-                  <th
-                    onClick={() => handleSort('marca')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 min-w-[150px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Marca / Modelo"
-                  >
-                    Marca/Modelo/Serie{renderSortIcon('marca')}
+                  <th onClick={() => handleSort('categoria')} className={thSortableClass} title="Ordenar por Categoría">
+                    Categoría{renderSortIcon('categoria')}
                   </th>
-                  <th
-                    onClick={() => handleSort('cantidad')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 text-center whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Cantidad"
-                  >
+                  <th onClick={() => handleSort('unidad')} className={thSortableClass} title="Ordenar por Unidad">
+                    Unidad{renderSortIcon('unidad')}
+                  </th>
+                  <th onClick={() => handleSort('marca')} className={thSortableClass} title="Ordenar por Marca">
+                    Marca{renderSortIcon('marca')}
+                  </th>
+                  <th onClick={() => handleSort('modelo')} className={thSortableClass} title="Ordenar por Modelo">
+                    Modelo{renderSortIcon('modelo')}
+                  </th>
+                  <th onClick={() => handleSort('numero_serie')} className={thSortableClass} title="Ordenar por N° Serie">
+                    N° Serie{renderSortIcon('numero_serie')}
+                  </th>
+                  <th onClick={() => handleSort('cantidad')} className={`${thSortableClass} text-center`} title="Ordenar por Cantidad">
                     Cant.{renderSortIcon('cantidad')}
                   </th>
-                  <th
-                    onClick={() => handleSort('ubicacion')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 min-w-[130px] cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Ubicación"
-                  >
+                  <th onClick={() => handleSort('ubicacion')} className={`${thSortableClass} min-w-[120px]`} title="Ordenar por Ubicación">
                     Ubicación{renderSortIcon('ubicacion')}
                   </th>
-                  <th
-                    onClick={() => handleSort('estado')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Estado"
-                  >
-                    Estado/Condición{renderSortIcon('estado')}
+                  <th onClick={() => handleSort('estado')} className={thSortableClass} title="Ordenar por Estado">
+                    Estado{renderSortIcon('estado')}
                   </th>
-                  <th
-                    onClick={() => handleSort('fecha_adquisicion')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Fecha de Adquisición"
-                  >
-                    Origen/Adq.{renderSortIcon('fecha_adquisicion')}
+                  <th onClick={() => handleSort('condicion')} className={thSortableClass} title="Ordenar por Condición">
+                    Condición{renderSortIcon('condicion')}
                   </th>
-                  <th
-                    onClick={() => handleSort('fecha_garantia')}
-                    className="p-1 border-r border-gray-200 dark:border-zinc-700 whitespace-nowrap cursor-pointer select-none hover:bg-gray-200/70 dark:hover:bg-zinc-700/70 transition-colors"
-                    title="Ordenar por Fecha de Garantía"
-                  >
-                    Garantía / Boleta{renderSortIcon('fecha_garantia')}
+                  <th onClick={() => handleSort('origen')} className={thSortableClass} title="Ordenar por Origen">
+                    Origen{renderSortIcon('origen')}
+                  </th>
+                  <th onClick={() => handleSort('fecha_adquisicion')} className={thSortableClass} title="Ordenar por Fecha de Adquisición">
+                    Adquisición{renderSortIcon('fecha_adquisicion')}
+                  </th>
+                  <th onClick={() => handleSort('fecha_caducidad')} className={thSortableClass} title="Ordenar por Caducidad">
+                    Caducidad{renderSortIcon('fecha_caducidad')}
+                  </th>
+                  <th onClick={() => handleSort('fecha_garantia')} className={thSortableClass} title="Ordenar por Garantía">
+                    Garantía{renderSortIcon('fecha_garantia')}
+                  </th>
+                  <th onClick={() => handleSort('boleta_garantia_url')} className={`${thSortableClass} text-center`} title="Ordenar por Boleta">
+                    Boleta{renderSortIcon('boleta_garantia_url')}
                   </th>
                   {isAdmin && <th className="p-1 text-center whitespace-nowrap">Acciones</th>}
                 </tr>
@@ -252,129 +272,145 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       className="even:bg-gray-50/70 dark:even:bg-zinc-800/30 hover:bg-blue-50/50 dark:hover:bg-zinc-800/70 transition-colors"
                     >
                       {/* Foto */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 text-center align-middle">
+                      <td className={`${tdBaseClass} text-center`}>
                         {images.length > 0 ? (
                           <button
                             type="button"
                             onClick={() => setViewingImages(images)}
-                            className="w-10 h-10 rounded-lg overflow-hidden border border-gray-200 dark:border-zinc-700 mx-auto block hover:scale-105 transition-transform cursor-pointer"
+                            className="w-9 h-9 rounded-lg overflow-hidden border border-gray-200 dark:border-zinc-700 mx-auto block hover:scale-105 transition-transform cursor-pointer"
                             title="Ver foto"
                           >
                             <img src={images[0]} alt={item.nombre} className="w-full h-full object-cover" />
                           </button>
                         ) : (
-                          <span className="text-lg opacity-30" title="Sin foto">📦</span>
+                          emptyCell
                         )}
                       </td>
 
                       {/* Etiqueta */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap font-mono font-bold text-[0.9em] text-gray-800 dark:text-zinc-200">
+                      <td className={`${tdBaseClass} whitespace-nowrap font-mono font-bold text-[0.9em] text-gray-800 dark:text-zinc-200`}>
                         {item.etiqueta_inventario ? (
                           <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700">
                             {item.etiqueta_inventario}
                           </span>
                         ) : (
-                          <span className="opacity-35">—</span>
+                          emptyCell
                         )}
                       </td>
 
                       {/* Artículo */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle">
-                        <div className="font-bold text-gray-900 dark:text-zinc-100 uppercase leading-snug">
-                          {item.nombre}
-                        </div>
-                        {item.descripcion && (
-                          <div className="text-[0.85em] text-gray-500 dark:text-zinc-400 line-clamp-1" title={item.descripcion}>
-                            {item.descripcion}
-                          </div>
-                        )}
+                      <td className={`${tdBaseClass} font-bold text-gray-900 dark:text-zinc-100 uppercase leading-snug`}>
+                        {item.nombre || emptyCell}
                       </td>
 
-                      {/* Categoría / Unidad */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
-                        <div className="font-bold text-gray-800 dark:text-zinc-200 text-[0.9em]">{item.categoria || 'Otros'}</div>
-                        <div className="text-[0.8em] font-semibold uppercase text-gray-500 dark:text-zinc-400">
-                          {item.unidad_id ? (item.unidades?.nombre || 'Unidad') : '⚜️ Grupal'}
-                        </div>
-                      </td>
-
-                      {/* Marca / Modelo / Serie */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle">
-                        {item.marca || item.modelo || item.numero_serie ? (
-                          <div className="space-y-0.5">
-                            {(item.marca || item.modelo) && (
-                              <div className="font-semibold text-gray-800 dark:text-zinc-200 leading-tight">
-                                {[item.marca, item.modelo].filter(Boolean).join(' • ')}
-                              </div>
-                            )}
-                            {item.numero_serie && (
-                              <div className="text-[0.8em] font-mono text-gray-500 dark:text-zinc-400">
-                                S/N: {item.numero_serie}
-                              </div>
-                            )}
-                          </div>
+                      {/* Descripción */}
+                      <td className={`${tdBaseClass} text-gray-600 dark:text-zinc-400 max-w-[220px]`}>
+                        {item.descripcion ? (
+                          <span className="line-clamp-2 text-[0.9em]" title={item.descripcion}>{item.descripcion}</span>
                         ) : (
-                          <span className="opacity-35">—</span>
+                          emptyCell
                         )}
+                      </td>
+
+                      {/* Categoría */}
+                      <td className={`${tdBaseClass} whitespace-nowrap font-semibold text-gray-800 dark:text-zinc-200`}>
+                        {item.categoria || emptyCell}
+                      </td>
+
+                      {/* Unidad */}
+                      <td className={`${tdBaseClass} whitespace-nowrap font-semibold uppercase text-[0.85em] text-gray-700 dark:text-zinc-300`}>
+                        {item.unidad_id ? (item.unidades?.nombre || 'Unidad') : '⚜️ Grupal'}
+                      </td>
+
+                      {/* Marca */}
+                      <td className={`${tdBaseClass} whitespace-nowrap font-semibold text-gray-800 dark:text-zinc-200`}>
+                        {item.marca || emptyCell}
+                      </td>
+
+                      {/* Modelo */}
+                      <td className={`${tdBaseClass} whitespace-nowrap font-semibold text-gray-800 dark:text-zinc-200`}>
+                        {item.modelo || emptyCell}
+                      </td>
+
+                      {/* N° Serie */}
+                      <td className={`${tdBaseClass} whitespace-nowrap font-mono text-[0.85em] text-gray-700 dark:text-zinc-300`}>
+                        {item.numero_serie || emptyCell}
                       </td>
 
                       {/* Cantidad */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle text-center font-black text-gray-900 dark:text-zinc-100">
-                        {item.cantidad}
+                      <td className={`${tdBaseClass} text-center font-black text-gray-900 dark:text-zinc-100 whitespace-nowrap`}>
+                        {item.cantidad ?? emptyCell}
                       </td>
 
                       {/* Ubicación */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle font-semibold text-gray-800 dark:text-zinc-200">
-                        {item.ubicacion || <span className="opacity-35 font-normal">Sin ubicación</span>}
+                      <td className={`${tdBaseClass} font-semibold text-gray-800 dark:text-zinc-200 whitespace-nowrap`}>
+                        {item.ubicacion || emptyCell}
                       </td>
 
-                      {/* Estado / Condición */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
-                        <span className={`inline-block px-2.5 py-0.5 rounded-full text-[0.8em] font-bold uppercase ${getEstadoColor(item.estado)}`}>
-                          {item.estado}
-                        </span>
-                        <div className="text-[0.8em] font-semibold text-gray-500 dark:text-zinc-400 mt-0.5">
-                          {item.condicion}
-                        </div>
-                      </td>
-
-                      {/* Origen / Adquisición / Caducidad */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
-                        <div className="font-semibold text-gray-800 dark:text-zinc-200">
-                          {item.origen || <span className="opacity-35">—</span>}
-                          {item.fecha_adquisicion && (
-                            <span className="text-[0.85em] text-gray-500 dark:text-zinc-400 ml-1">
-                              ({new Date(item.fecha_adquisicion + 'T00:00:00').toLocaleDateString('es-CL')})
-                            </span>
-                          )}
-                        </div>
-                        {item.fecha_caducidad && (
-                          <div className={`text-[0.8em] font-bold ${isCaducado ? 'text-red-600 dark:text-red-400' : 'text-amber-700 dark:text-amber-400'}`}>
-                            ⌛ Cad: {new Date(item.fecha_caducidad + 'T00:00:00').toLocaleDateString('es-CL')}
-                          </div>
+                      {/* Estado */}
+                      <td className={`${tdBaseClass} whitespace-nowrap`}>
+                        {item.estado ? (
+                          <span className={`inline-block px-2 py-0.5 rounded-full text-[0.8em] font-bold uppercase ${getEstadoColor(item.estado)}`}>
+                            {item.estado}
+                          </span>
+                        ) : (
+                          emptyCell
                         )}
                       </td>
 
-                      {/* Garantía / Boleta */}
-                      <td className="p-1 border-r border-gray-100 dark:border-zinc-800 align-middle whitespace-nowrap">
-                        {item.tiene_garantia ? (
-                          <div className="flex flex-col gap-1 items-start">
-                            <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[0.8em] font-bold">
-                              🛡️ {item.fecha_garantia ? new Date(item.fecha_garantia + 'T00:00:00').toLocaleDateString('es-CL') : 'Sí'}
-                            </span>
-                            {item.boleta_garantia_url && (
-                              <a
-                                href={item.boleta_garantia_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-block px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-600 hover:text-white text-[0.8em] font-bold transition-colors"
-                              >
-                                🧾 Ver Boleta
-                              </a>
-                            )}
-                          </div>
+                      {/* Condición */}
+                      <td className={`${tdBaseClass} whitespace-nowrap font-semibold text-gray-700 dark:text-zinc-300`}>
+                        {item.condicion || emptyCell}
+                      </td>
+
+                      {/* Origen */}
+                      <td className={`${tdBaseClass} whitespace-nowrap font-semibold text-gray-700 dark:text-zinc-300`}>
+                        {item.origen || emptyCell}
+                      </td>
+
+                      {/* Fecha Adquisición */}
+                      <td className={`${tdBaseClass} whitespace-nowrap text-gray-700 dark:text-zinc-300`}>
+                        {item.fecha_adquisicion
+                          ? new Date(item.fecha_adquisicion + 'T00:00:00').toLocaleDateString('es-CL')
+                          : emptyCell}
+                      </td>
+
+                      {/* Fecha Caducidad */}
+                      <td className={`${tdBaseClass} whitespace-nowrap`}>
+                        {item.fecha_caducidad ? (
+                          <span className={`font-bold ${isCaducado ? 'text-red-600 dark:text-red-400' : 'text-amber-700 dark:text-amber-400'}`}>
+                            {new Date(item.fecha_caducidad + 'T00:00:00').toLocaleDateString('es-CL')}
+                          </span>
                         ) : (
-                          <span className="opacity-35">—</span>
+                          emptyCell
+                        )}
+                      </td>
+
+                      {/* Garantía */}
+                      <td className={`${tdBaseClass} whitespace-nowrap`}>
+                        {item.tiene_garantia ? (
+                          <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[0.8em] font-bold">
+                            🛡️ {item.fecha_garantia ? new Date(item.fecha_garantia + 'T00:00:00').toLocaleDateString('es-CL') : 'Sí'}
+                          </span>
+                        ) : (
+                          emptyCell
+                        )}
+                      </td>
+
+                      {/* Boleta */}
+                      <td className={`${tdBaseClass} whitespace-nowrap text-center`}>
+                        {item.tiene_garantia && item.boleta_garantia_url ? (
+                          <a
+                            href={item.boleta_garantia_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-600 hover:text-white text-[0.8em] font-bold transition-colors"
+                            title="Ver boleta de garantía"
+                          >
+                            🧾 Ver
+                          </a>
+                        ) : (
+                          emptyCell
                         )}
                       </td>
 
