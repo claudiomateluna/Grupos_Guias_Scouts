@@ -519,7 +519,7 @@ export const DashCampamentosHub: React.FC = () => {
             <p className="text-[0.9em] text-pclr7 dark:text-pdclr7 max-w-md mx-auto">
               {esDirectivo
                 ? 'Comienza planificando un nuevo campamento desde cero. Podrás gestionar presupuesto global, menús por día, cotizaciones de buses e inspección técnica, terreno y cronogramas.'
-                : 'Aún no se han publicado costos o planificación de campamentos para este período por parte de la jefatura.'}
+                : 'Aún no se han publicado costos o planificación de campamentos para este período por parte de dirigentes y guiadoras.'}
             </p>
           </div>
           {esDirectivo && (
@@ -770,7 +770,7 @@ export const DashCampamentosHub: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 block mb-0.5">Jefatura</span>
+                    <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 block mb-0.5">Dirigentes / Guiadoras</span>
                     <input
                       type="number"
                       min="0"

@@ -131,7 +131,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
       es_dia_completo: false,
       titulo: '',
       descripcion: '',
-      responsable: 'Jefatura de Grupo',
+      responsable: 'Responsable de Grupo',
       lugar_recinto: 'Explanada central'
     })
   }
@@ -206,7 +206,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
       titulo: '',
       descripcion: '',
       objetivo_progresion: 'Corporalidad / Técnicas Scouts',
-      responsable: `Jefatura de ${ramaSeleccionada}`
+      responsable: `Responsable de ${ramaSeleccionada}`
     })
   }
 
@@ -635,7 +635,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                               <div className="flex justify-end gap-1.5 pt-1 border-t border-pclr13 dark:border-pdclr13">
                                 {esHitoGrupal ? (
                                   <span className="text-[0.75em] text-purple-600 dark:text-purple-400 font-semibold italic">
-                                    🔒 Fijado por Jefatura
+                                    🔒 Fijado por Responsable
                                   </span>
                                 ) : (
                                   <>
@@ -815,7 +815,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Responsable</label>
                 <input
                   type="text"
-                  placeholder="Ej: Jefatura de Grupo, Tropa, Clan"
+                  placeholder="Ej: Responsable de Grupo, Tropa, Clan"
                   value={editandoMomento.responsable}
                   onChange={e => setEditandoMomento({ ...editandoMomento, responsable: e.target.value })}
                   className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
@@ -1021,7 +1021,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Responsable</label>
                 <input
                   type="text"
-                  placeholder={`Ej: Jefe de ${editandoActividad.unidad_nombre}`}
+                  placeholder={`Ej: Responsable de ${editandoActividad.unidad_nombre}`}
                   value={editandoActividad.responsable}
                   onChange={e => setEditandoActividad({ ...editandoActividad, responsable: e.target.value })}
                   className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"

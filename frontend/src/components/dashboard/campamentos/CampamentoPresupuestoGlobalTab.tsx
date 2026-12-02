@@ -110,7 +110,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
             <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
               {readOnly 
                 ? 'Detalle de participantes proyectados y políticas de exención aplicadas al campamento.' 
-                : 'Configura la cantidad de asistentes por estamento y define si la jefatura y apoderados pagan o son exentos.'}
+                : 'Configura la cantidad de asistentes por estamento y define si dirigentes, guiadoras y apoderados pagan o son exentos.'}
             </p>
           </div>
           <button
@@ -163,7 +163,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                 Guiadoras y Dirigentes
               </span>
               <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
-                {campamento.asistentes_jefatura} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">jefatura</span>
+                {campamento.asistentes_jefatura} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">dirigentes/guiadoras</span>
               </p>
             </div>
 
@@ -253,7 +253,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                 </span>
                 <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
                   {campamento.eximir_jefatura
-                    ? 'La cuota de jefatura voluntaria se prorratea solidariamente entre los beneficiarios.'
+                    ? 'La cuota de dirigentes y guiadoras voluntarios se prorratea solidariamente entre los beneficiarios.'
                     : 'Cada dirigente abona su cuota individual de campamento.'}
                 </span>
               </div>
@@ -287,7 +287,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                   Eximir a Dirigentes y Guiadoras del pago
                 </span>
                 <span className="text-[0.8em] text-pclr7 dark:text-pdclr7">
-                  La cuota de jefatura voluntaria se prorratea solidariamente entre los beneficiarios.
+                  La cuota de dirigentes y guiadoras voluntarios se prorratea solidariamente entre los beneficiarios.
                 </span>
               </div>
             </label>
