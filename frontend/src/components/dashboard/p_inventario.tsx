@@ -100,6 +100,11 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                   <div className="text-[0.8em] space-y-2">
                     <div className="flex flex-wrap gap-2">
                       <span className="px-3 py-1 bg-pclr3 dark:bg-pdclr3 rounded-full font-bold uppercase text-[0.8em] opacity-70 border dark:border-pdclr13">✨ {item.condicion}</span>
+                      {item.etiqueta_inventario && (
+                        <span className="px-3 py-1 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 rounded-full font-bold uppercase text-[0.8em]">
+                          🏷️ {item.etiqueta_inventario}
+                        </span>
+                      )}
                       {item.tiene_garantia && (
                         <span className="px-3 py-1 bg-pclr6 text-pclr12 dark:bg-pdclr6 dark:text-pdclr12 border border-pclr6 rounded-full font-bold uppercase text-[0.8em]">
                           🛡️ Garantía{item.fecha_garantia ? ` (${new Date(item.fecha_garantia + 'T00:00:00').toLocaleDateString('es-CL')})` : ''}
@@ -118,6 +123,16 @@ export default function DashInventario({ items, isAdmin, onEdit, onDelete, onNue
                       )}
                     </div>
                     <div className="space-y-1 pl-1">
+                      {(item.marca || item.modelo) && (
+                        <p className="opacity-75 font-bold uppercase flex items-center gap-2">
+                          🔧 <span className="truncate">{[item.marca, item.modelo].filter(Boolean).join(' • ')}</span>
+                        </p>
+                      )}
+                      {item.numero_serie && (
+                        <p className="opacity-65 font-bold uppercase flex items-center gap-2">
+                          🔢 <span className="truncate">S/N: {item.numero_serie}</span>
+                        </p>
+                      )}
                       <p className="opacity-60 font-bold uppercase flex items-center gap-2">📍 <span className="truncate">{item.ubicacion || 'Sin ubicación'}</span></p>
                       {item.origen && <p className="opacity-60 font-bold uppercase flex items-center gap-2">📦 <span>{item.origen} {item.fecha_adquisicion && `(${new Date(item.fecha_adquisicion).getFullYear()})`}</span></p>}
                       {item.fecha_caducidad && (

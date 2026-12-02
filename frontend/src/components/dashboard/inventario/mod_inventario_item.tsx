@@ -35,6 +35,10 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
     categoria: 'Otros',
     estado: 'Disponible',
     condicion: 'Funcional',
+    marca: '',
+    modelo: '',
+    numero_serie: '',
+    etiqueta_inventario: '',
     origen: '',
     fecha_adquisicion: '',
     tiene_garantia: false,
@@ -55,6 +59,10 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
         categoria: editingItem.categoria || 'Otros',
         estado: editingItem.estado || 'Disponible',
         condicion: editingItem.condicion || 'Funcional',
+        marca: editingItem.marca || '',
+        modelo: editingItem.modelo || '',
+        numero_serie: editingItem.numero_serie || '',
+        etiqueta_inventario: editingItem.etiqueta_inventario || '',
         origen: editingItem.origen || '',
         ubicacion: editingItem.ubicacion || '',
         unidad_id: editingItem.unidad_id,
@@ -73,6 +81,10 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
         categoria: 'Otros',
         estado: 'Disponible',
         condicion: 'Funcional',
+        marca: '',
+        modelo: '',
+        numero_serie: '',
+        etiqueta_inventario: '',
         origen: '',
         fecha_adquisicion: '',
         tiene_garantia: false,
@@ -169,6 +181,10 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
         categoria: formData.categoria,
         estado: formData.estado,
         condicion: formData.condicion,
+        marca: formData.marca?.trim() || null,
+        modelo: formData.modelo?.trim() || null,
+        numero_serie: formData.numero_serie?.trim() || null,
+        etiqueta_inventario: formData.etiqueta_inventario?.trim() || null,
         origen: formData.origen || null,
         fecha_adquisicion: formData.fecha_adquisicion || null,
         tiene_garantia: formData.tiene_garantia,
@@ -229,6 +245,26 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
                 <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Cantidad</label>
                 <input type="number" min="1" value={formData.cantidad || 1} onChange={e => setFormData({...formData, cantidad: parseInt(e.target.value)})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold" />
               </div>
+            </div>
+          </div>
+
+          {/* Bloque 1B: Identificación Técnica (Opcional) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="space-y-1">
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Marca (Opcional)</label>
+              <input value={formData.marca || ''} onChange={e => setFormData({...formData, marca: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: Doite..." />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Modelo (Opcional)</label>
+              <input value={formData.modelo || ''} onChange={e => setFormData({...formData, modelo: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: Himalaya 4..." />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">N° de Serie (Opcional)</label>
+              <input value={formData.numero_serie || ''} onChange={e => setFormData({...formData, numero_serie: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: SN-123456..." />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Etiqueta Inv. (Opcional)</label>
+              <input value={formData.etiqueta_inventario || ''} onChange={e => setFormData({...formData, etiqueta_inventario: e.target.value})} className="w-full p-3 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]" placeholder="Ej: INV-001..." />
             </div>
           </div>
 
