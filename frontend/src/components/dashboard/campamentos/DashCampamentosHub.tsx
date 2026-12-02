@@ -618,9 +618,9 @@ export const DashCampamentosHub: React.FC = () => {
 
       {/* MODAL: Planificar Nuevo Campamento en Blanco (exclusivo directivos) */}
       {esDirectivo && modalNuevoCampAbierto && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-pclr13 dark:border-pdclr13 pb-3">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-2 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-[1rem] max-w-lg w-full p-2 shadow-2xl space-y-2">
+            <div className="flex items-center justify-between border-b border-pclr13 dark:border-pdclr13 pb-1">
               <div className="flex items-center gap-2">
                 <span className="text-2xl">🏕️</span>
                 <h3 className="text-lg font-bold font-display text-pclr4 dark:text-pdclr4">
@@ -636,7 +636,7 @@ export const DashCampamentosHub: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleConfirmarNuevoCampamento} className="space-y-4 text-[1em]">
+            <form onSubmit={handleConfirmarNuevoCampamento} className="space-y-2 text-[1em]">
               <div>
                 <label className="block font-bold text-pclr4 dark:text-pdclr4 mb-1">
                   Nombre del Campamento *
@@ -714,7 +714,7 @@ export const DashCampamentosHub: React.FC = () => {
               </div>
 
               {/* Fechas e Inferencia de Días */}
-              <div className="p-3.5 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-3">
+              <div className="p-2 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-pclr4 dark:text-pdclr4 mb-1">
