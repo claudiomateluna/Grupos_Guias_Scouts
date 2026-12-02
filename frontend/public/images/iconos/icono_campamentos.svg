@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="135" height="135" viewBox="0 0 100 100" fill="none">
+  <g stroke="#1d1d1d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Línea de suelo -->
+    <path d="M6 84 H94"/>
+    <!-- Carpa scout -->
+    <path d="M30 22 L36 31 L42 22"/>
+    <path d="M10 84 L36 31 L62 84"/>
+    <path d="M26 84 L36 56 L46 84"/>
+    <path d="M36 31 V56"/>
+    <!-- Árbol (pino) -->
+    <path d="M77 68 V84"/>
+    <path d="M62 68 L70 53 H64 L71 39 H66 L77 18 L88 39 H83 L90 53 H84 L92 68 Z"/>
+  </g>
+</svg>
