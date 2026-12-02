@@ -302,8 +302,8 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
             </div>
           </div>
 
-          {/* Bloque 2: Estado, Condición, Asignación y Ubicación */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {/* Bloque 2: Estado, Condición y Asignación */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1">
               <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">Estado Logístico</label>
               <select value={formData.estado || 'Disponible'} onChange={e => setFormData({...formData, estado: e.target.value})} className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold uppercase text-[0.9em]">
@@ -322,17 +322,6 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
                 <option value="grupal">⚜️ GRUPAL</option>
                 {unidades.map(u => <option key={u.id} value={u.id}>{u.nombre.toUpperCase()}</option>)}
               </select>
-            </div>
-            <div className="space-y-1">
-              <label className="text-[0.8em] font-bold uppercase opacity-40 ml-2">📍 Ubicación</label>
-              <CommaSeparatedAutocomplete
-                singleValue
-                value={formData.ubicacion || ''}
-                onChange={val => setFormData({ ...formData, ubicacion: val })}
-                suggestions={ubicacionSuggestions}
-                placeholder="Ej: Sede Grupo, Bodega, Casa Dirigente..."
-                className="w-full p-4 rounded-2xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]"
-              />
             </div>
           </div>
 
@@ -449,6 +438,18 @@ export default function DashModInventarioItem({ isOpen, onClose, onSuccess, edit
                 />
               </div>
             )}
+          </div>
+
+          <div className="space-y-1">
+            <label className="text-[0.8em] font-bold uppercase opacity-40 ml-1">📍 Ubicación</label>
+            <CommaSeparatedAutocomplete
+              singleValue
+              value={formData.ubicacion || ''}
+              onChange={val => setFormData({ ...formData, ubicacion: val })}
+              suggestions={ubicacionSuggestions}
+              placeholder="Ej: Sede Grupo, Bodega, Casa Dirigente..."
+              className="w-full p-3 rounded-xl border bg-pclr3 dark:bg-pdclr3 font-bold text-[0.95em]"
+            />
           </div>
 
           <div className="space-y-1">
