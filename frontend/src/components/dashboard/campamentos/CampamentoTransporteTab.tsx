@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import type {
+  AdjuntoCotizacionBus,
   CotizacionBusItem,
   InspeccionBusData,
   EvaluacionPuntoBus
@@ -53,14 +54,101 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
       incluye_combustible: true,
       incluye_viatico_chofer: true,
       observaciones: '',
+      adjuntos: [],
       adjudicada: cotizaciones.length === 0
     })
     setModalCotizacionAbierto(true)
   }
 
   const handleEditarCotizacion = (cot: CotizacionBusItem) => {
-    setCotizacionEditando({ ...cot })
+    setCotizacionEditando({
+      ...cot,
+      adjuntos: [...(cot.adjuntos || [])]
+    })
     setModalCotizacionAbierto(true)
+  }
+
+  const formatearTamano = (bytes: number) => {
+    if (bytes < 1024) return `${bytes} B`
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  }
+
+  const handleAdjuntarArchivos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!cotizacionEditando || files.length === 0) return
+
+    const MAX_BYTES = 10 * 1024 * 1024 // 10 MB por archivo
+    const nuevosAdjuntos: AdjuntoCotizacionBus[] = []
+
+    for (const file of files) {
+      if (file.size > MAX_BYTES) {
+        alert(`El archivo "${file.name}" supera el límite de 10 MB y no fue adjuntado.`)
+        continue
+      }
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result || ''))
+        reader.onerror = () => reject(reader.error)
+        reader.readAsDataURL(file)
+      })
+      nuevosAdjuntos.push({
+        id: `adj-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        nombre: file.name,
+        tipo_mime: file.type || 'application/octet-stream',
+        tamano_bytes: file.size,
+        data_url: dataUrl,
+        fecha_subida: new Date().toISOString()
+      })
+    }
+
+    if (nuevosAdjuntos.length > 0) {
+      setCotizacionEditando(prev =>
+        prev
+          ? { ...prev, adjuntos: [...(prev.adjuntos || []), ...nuevosAdjuntos] }
+          : prev
+      )
+    }
+  }
+
+  const handleEliminarAdjunto = (adjuntoId: string) => {
+    setCotizacionEditando(prev =>
+      prev
+        ? { ...prev, adjuntos: (prev.adjuntos || []).filter(a => a.id !== adjuntoId) }
+        : prev
+    )
+  }
+
+  const handleAbrirAdjunto = (adjunto: AdjuntoCotizacionBus) => {
+    try {
+      const [header, base64] = adjunto.data_url.split(',')
+      const mimeMatch = header?.match(/:(.*?);/)
+      const mime = adjunto.tipo_mime || mimeMatch?.[1] || 'application/octet-stream'
+      const binary = atob(base64 || '')
+      const bytes = new Uint8Array(binary.length)
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i)
+      }
+      const blob = new Blob([bytes], { type: mime })
+      const objectUrl = URL.createObjectURL(blob)
+
+      const esPrevisualizable = mime.startsWith('image/') || mime === 'application/pdf'
+      if (esPrevisualizable) {
+        window.open(objectUrl, '_blank', 'noopener,noreferrer')
+      } else {
+        const a = document.createElement('a')
+        a.href = objectUrl
+        a.download = adjunto.nombre
+        document.body.appendChild(a)
+        a.click()
+        document.body.removeChild(a)
+      }
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000)
+    } catch (err) {
+      console.error('Error abriendo adjunto:', err)
+      alert('No se pudo abrir el archivo adjunto.')
+    }
   }
 
   const handleGuardarCotizacion = (e: React.FormEvent) => {
@@ -311,6 +399,33 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                     {cot.telefono && <p className="text-pclr7 dark:text-pdclr7">{cot.telefono}</p>}
                   </div>
                 )}
+
+                {/* Documentación adjunta */}
+                {cot.adjuntos && cot.adjuntos.length > 0 && (
+                  <div className="pt-2 border-t border-pclr13 dark:border-pdclr13 space-y-1.5">
+                    <p className="text-[0.8em] font-semibold text-pclr7 dark:text-pdclr7">
+                      📎 Documentos adjuntos ({cot.adjuntos.length})
+                    </p>
+                    <div className="flex flex-col gap-1">
+                      {cot.adjuntos.map(adj => (
+                        <button
+                          key={adj.id}
+                          type="button"
+                          onClick={() => handleAbrirAdjunto(adj)}
+                          className="w-full text-left px-2.5 py-1.5 rounded-lg bg-pclr2 dark:bg-pdclr2 hover:bg-pclr3 dark:hover:bg-pdclr3 border border-pclr13 dark:border-pdclr13 text-[0.8em] flex items-center justify-between gap-2 transition"
+                          title={`Abrir o descargar ${adj.nombre}`}
+                        >
+                          <span className="truncate font-medium text-pclr4 dark:text-pdclr4">
+                            {adj.tipo_mime.startsWith('image/') ? '🖼️' : '📄'} {adj.nombre}
+                          </span>
+                          <span className="shrink-0 text-pclr7 dark:text-pdclr7">
+                            {formatearTamano(adj.tamano_bytes)}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Botones de acción */}
@@ -352,7 +467,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
       {/* MODAL: Cotización de Bus */}
       {modalCotizacionAbierto && cotizacionEditando && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl space-y-4">
             <h4 className="text-lg font-bold font-display text-pclr4 dark:text-pdclr4">
               {cotizaciones.some(c => c.id === cotizacionEditando.id) ? 'Editar Cotización' : 'Nueva Cotización de Bus'}
             </h4>
@@ -460,6 +575,59 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                   placeholder="Detalles de horarios, requisitos especiales, año del bus..."
                   className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-xl bg-pclr3 dark:bg-pdclr3"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block font-bold text-pclr4 dark:text-pdclr4">
+                    Documentación Oficial Adjunta
+                  </label>
+                  <label className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2 hover:bg-pclr3 dark:hover:bg-pdclr3 text-[0.85em] font-semibold text-pclr4 dark:text-pdclr4 cursor-pointer transition">
+                    <span>📎 Adjuntar archivo</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx"
+                      onChange={handleAdjuntarArchivos}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                  Adjunta cotizaciones en PDF, imágenes o documentos de respaldo (máx. 10 MB por archivo).
+                </p>
+
+                {cotizacionEditando.adjuntos && cotizacionEditando.adjuntos.length > 0 && (
+                  <div className="space-y-1.5 pt-1">
+                    {cotizacionEditando.adjuntos.map(adj => (
+                      <div
+                        key={adj.id}
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 text-[0.85em]"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleAbrirAdjunto(adj)}
+                          className="flex-1 min-w-0 text-left flex items-center gap-2 hover:underline text-pclr4 dark:text-pdclr4"
+                          title={`Abrir o descargar ${adj.nombre}`}
+                        >
+                          <span>{adj.tipo_mime.startsWith('image/') ? '🖼️' : '📄'}</span>
+                          <span className="truncate font-medium">{adj.nombre}</span>
+                          <span className="shrink-0 text-[0.85em] text-pclr7 dark:text-pdclr7">
+                            ({formatearTamano(adj.tamano_bytes)})
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEliminarAdjunto(adj.id)}
+                          className="shrink-0 px-2 py-0.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-md font-semibold text-[0.85em] transition"
+                          title="Quitar adjunto"
+                        >
+                          Quitar
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-2 pt-2 border-t border-pclr13 dark:border-pdclr13">

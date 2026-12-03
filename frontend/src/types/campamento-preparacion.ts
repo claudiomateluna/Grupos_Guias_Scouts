@@ -1,5 +1,14 @@
 import type { CampamentoProgramaData } from './campamento-programa'
 
+export interface AdjuntoCotizacionBus {
+  id: string
+  nombre: string
+  tipo_mime: string
+  tamano_bytes: number
+  data_url: string
+  fecha_subida: string
+}
+
 export interface CotizacionBusItem {
   id: string
   empresa_nombre: string
@@ -12,6 +21,7 @@ export interface CotizacionBusItem {
   incluye_combustible: boolean
   incluye_viatico_chofer: boolean
   observaciones?: string
+  adjuntos?: AdjuntoCotizacionBus[]
   adjudicada: boolean
   fecha_cotizacion?: string
 }
