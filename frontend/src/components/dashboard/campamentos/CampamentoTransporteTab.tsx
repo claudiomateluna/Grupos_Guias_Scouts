@@ -22,6 +22,19 @@ interface Props {
   onUpdateInspeccion: (nuevaInspeccion: InspeccionBusData) => void
 }
 
+const aplicarMascaraTelefono = (val: string) => {
+  let d = val.replace(/\D/g, '')
+  if (d.startsWith('56')) d = d.slice(2)
+  d = d.slice(0, 9)
+  if (d.length > 0) {
+    let f = '+56 ' + d.substring(0, 1)
+    if (d.length > 1) f += ' ' + d.substring(1, 5)
+    if (d.length > 5) f += ' ' + d.substring(5, 9)
+    return f
+  }
+  return ''
+}
+
 export const CampamentoTransporteTab: React.FC<Props> = ({
   cotizaciones = [],
   busAdjudicadoId,
@@ -499,9 +512,9 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                 <div>
                   <label className="block font-bold text-pclr4 dark:text-pdclr4 mb-1">Teléfono</label>
                   <input
-                    type="text"
+                    type="tel"
                     value={cotizacionEditando.telefono || ''}
-                    onChange={e => setCotizacionEditando({ ...cotizacionEditando, telefono: e.target.value })}
+                    onChange={e => setCotizacionEditando({ ...cotizacionEditando, telefono: aplicarMascaraTelefono(e.target.value) })}
                     placeholder="+56 9 8765 4321"
                     className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-xl bg-pclr3 dark:bg-pdclr3"
                   />
