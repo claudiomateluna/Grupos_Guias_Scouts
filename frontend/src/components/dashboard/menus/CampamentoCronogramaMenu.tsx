@@ -20,6 +20,7 @@ interface Props {
   onUpdateAllBloques?: (nuevosBloques: CampamentoMenuBloque[]) => void
   onOpenRecetasModal: () => void
   onOpenPlantillasModal: () => void
+  readOnly?: boolean
 }
 
 const UNIDADES_DISPONIBLES: ResponsableCocinaTipo[] = [
@@ -49,7 +50,8 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
   onUpdateBloque,
   onUpdateAllBloques,
   onOpenRecetasModal,
-  onOpenPlantillasModal
+  onOpenPlantillasModal,
+  readOnly = false
 }) => {
   const [bloqueEditando, setBloqueEditando] = useState<CampamentoMenuBloque | null>(null)
   const [diaSeleccionado, setDiaSeleccionado] = useState<number | 'todos'>('todos')
@@ -312,20 +314,22 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onOpenPlantillasModal}
-            className="px-3.5 py-1.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5 shadow-xs"
-          >
-            <span>🍱</span> Plantillas de Menú ({plantillas.length})
-          </button>
-          <button
-            onClick={onOpenRecetasModal}
-            className="px-3.5 py-1.5 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5"
-          >
-            <span>📖</span> Recetas Atómicas ({recetas.length})
-          </button>
-        </div>
+        {!readOnly && (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onOpenPlantillasModal}
+              className="px-3.5 py-1.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5 shadow-xs"
+            >
+              <span>🍱</span> Plantillas de Menú ({plantillas.length})
+            </button>
+            <button
+              onClick={onOpenRecetasModal}
+              className="px-3.5 py-1.5 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-medium rounded-lg text-[0.85em] transition flex items-center gap-1.5"
+            >
+              <span>📖</span> Recetas Atómicas ({recetas.length})
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Barra de Desplazamiento Horizontal Superior Sincronizada */}
@@ -398,13 +402,15 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setModalAgregarDia(d)}
-                      className="w-full py-1.5 bg-pclr3 dark:bg-pdclr3 hover:bg-pclr3 dark:bg-pdclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 rounded-lg text-[0.85em] font-medium transition flex items-center justify-center gap-1.5 border border-dashed border-pclr13 dark:border-pdclr13"
-                    >
-                      <span>➕</span> Agregar Comida al Día
-                    </button>
+                    {!readOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setModalAgregarDia(d)}
+                        className="w-full py-1.5 bg-pclr3 dark:bg-pdclr3 hover:bg-pclr3 dark:bg-pdclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 rounded-lg text-[0.85em] font-medium transition flex items-center justify-center gap-1.5 border border-dashed border-pclr13 dark:border-pdclr13"
+                      >
+                        <span>➕</span> Agregar Comida al Día
+                      </button>
+                    )}
                   </div>
 
                   {/* Lista Vertical de Comidas del Día */}
@@ -445,8 +451,8 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                       return (
                         <div
                           key={bloque.id}
-                          className={`rounded-xl border p-3 flex flex-col justify-between transition hover:shadow-md cursor-pointer relative group ${info.color}`}
-                          onClick={() => setBloqueEditando(bloque)}
+                          className={`rounded-xl border p-3 flex flex-col justify-between transition ${readOnly ? '' : 'hover:shadow-md cursor-pointer'} relative group ${info.color}`}
+                          onClick={() => !readOnly && setBloqueEditando(bloque)}
                         >
                           <div className="space-y-2">
                             {/* Cabecera de la tarjeta con reordenamiento y eliminación */}
@@ -456,37 +462,39 @@ export const CampamentoCronogramaMenu: React.FC<Props> = ({
                                 <span className="line-clamp-1">{tituloComida}</span>
                               </span>
 
-                              <div className="flex items-center gap-0.5" onClick={e => e.stopPropagation()}>
-                                {/* Botones de mover comida arriba/abajo */}
-                                <button
-                                  type="button"
-                                  disabled={index === 0}
-                                  onClick={() => moverComida(bloque, 'arriba')}
-                                  title="Mover antes"
-                                  className="w-5 h-5 rounded flex items-center justify-center text-[0.8em] text-pclr7 dark:text-pdclr7 hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
-                                >
-                                  ↑
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={index === bloquesDia.length - 1}
-                                  onClick={() => moverComida(bloque, 'abajo')}
-                                  title="Mover después"
-                                  className="w-5 h-5 rounded flex items-center justify-center text-[0.8em] text-pclr7 dark:text-pdclr7 hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
-                                >
-                                  ↓
-                                </button>
+                              {!readOnly && (
+                                <div className="flex items-center gap-0.5" onClick={e => e.stopPropagation()}>
+                                  {/* Botones de mover comida arriba/abajo */}
+                                  <button
+                                    type="button"
+                                    disabled={index === 0}
+                                    onClick={() => moverComida(bloque, 'arriba')}
+                                    title="Mover antes"
+                                    className="w-5 h-5 rounded flex items-center justify-center text-[0.8em] text-pclr7 dark:text-pdclr7 hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+                                  >
+                                    ↑
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={index === bloquesDia.length - 1}
+                                    onClick={() => moverComida(bloque, 'abajo')}
+                                    title="Mover después"
+                                    className="w-5 h-5 rounded flex items-center justify-center text-[0.8em] text-pclr7 dark:text-pdclr7 hover:bg-black/10 dark:hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent"
+                                  >
+                                    ↓
+                                  </button>
 
-                                {/* Botón eliminar cualquier comida del día */}
-                                <button
-                                  type="button"
-                                  onClick={e => handleEliminarComida(bloque, e)}
-                                  title={`Eliminar ${tituloComida} del Día ${bloque.numero_dia}`}
-                                  className="w-5 h-5 rounded flex items-center justify-center text-[0.85em] text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition"
-                                >
-                                  ✕
-                                </button>
-                              </div>
+                                  {/* Botón eliminar cualquier comida del día */}
+                                  <button
+                                    type="button"
+                                    onClick={e => handleEliminarComida(bloque, e)}
+                                    title={`Eliminar ${tituloComida} del Día ${bloque.numero_dia}`}
+                                    className="w-5 h-5 rounded flex items-center justify-center text-[0.85em] text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+                              )}
                             </div>
 
                           {/* Turno Cocina */}

@@ -21,6 +21,7 @@ interface Props {
   onOpenProveedoresModal?: () => void
   onRestaurarPrecios?: () => void
   onToggleComprado?: (index: number) => void
+  readOnly?: boolean
 }
 
 export const CampamentoListaCompras: React.FC<Props> = ({
@@ -36,7 +37,8 @@ export const CampamentoListaCompras: React.FC<Props> = ({
   onUpdateUrlItem,
   onUpdateModalidadItem,
   onOpenProveedoresModal,
-  onRestaurarPrecios
+  onRestaurarPrecios,
+  readOnly = false
 }) => {
   const [agrupacion, setAgrupacion] = useState<'proveedor' | 'categoria'>('proveedor')
   const [busqueda, setBusqueda] = useState('')
@@ -264,18 +266,30 @@ export const CampamentoListaCompras: React.FC<Props> = ({
                             </span>
 
                             {/* Badge Modalidad: Presencial vs Online */}
-                            <button
-                              type="button"
-                              onClick={() => setItemModalDetalle(it)}
-                              className={`px-2 py-0.5 rounded text-[0.78em] font-medium flex items-center gap-1 transition ${
-                                it.modalidad_compra === 'online' || it.url_compra
-                                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
-                                  : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 border border-pclr13 dark:border-pdclr13'
-                              }`}
-                              title="Click para cambiar modalidad o ver detalles de compra"
-                            >
-                              <span>{it.modalidad_compra === 'online' || it.url_compra ? '🌐 Online' : '🏪 Presencial'}</span>
-                            </button>
+                            {readOnly ? (
+                              <span
+                                className={`px-2 py-0.5 rounded text-[0.78em] font-medium flex items-center gap-1 ${
+                                  it.modalidad_compra === 'online' || it.url_compra
+                                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                                    : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 border border-pclr13 dark:border-pdclr13'
+                                }`}
+                              >
+                                <span>{it.modalidad_compra === 'online' || it.url_compra ? '🌐 Online' : '🏪 Presencial'}</span>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setItemModalDetalle(it)}
+                                className={`px-2 py-0.5 rounded text-[0.78em] font-medium flex items-center gap-1 transition ${
+                                  it.modalidad_compra === 'online' || it.url_compra
+                                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800'
+                                    : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 border border-pclr13 dark:border-pdclr13'
+                                }`}
+                                title="Click para cambiar modalidad o ver detalles de compra"
+                              >
+                                <span>{it.modalidad_compra === 'online' || it.url_compra ? '🌐 Online' : '🏪 Presencial'}</span>
+                              </button>
+                            )}
 
                             {/* Enlace directo a la tienda o botón para agregar URL */}
                             {it.url_compra ? (
@@ -292,25 +306,29 @@ export const CampamentoListaCompras: React.FC<Props> = ({
                                   <span className="hidden sm:inline">Ver producto</span>
                                   <span>↗</span>
                                 </a>
+                                {!readOnly && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setItemModalDetalle(it)}
+                                    className="text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:hover:text-pdclr4 p-0.5 rounded hover:bg-pclr3 dark:hover:bg-pdclr3 text-[0.8em]"
+                                    title="Editar URL o cotización"
+                                  >
+                                    ✏️
+                                  </button>
+                                )}
+                              </div>
+                            ) : (
+                              !readOnly && (
                                 <button
                                   type="button"
                                   onClick={() => setItemModalDetalle(it)}
-                                  className="text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 dark:hover:text-pdclr4 p-0.5 rounded hover:bg-pclr3 dark:hover:bg-pdclr3 text-[0.8em]"
-                                  title="Editar URL o cotización"
+                                  className="px-2 py-0.5 rounded text-[0.78em] font-medium text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4 border border-dashed border-pclr13 dark:border-pdclr13 hover:border-pclr13 dark:border-pdclr13 flex items-center gap-1 transition"
+                                  title="Agregar URL hacia la página del producto donde se comprará"
                                 >
-                                  ✏️
+                                  <span>+</span>
+                                  <span>URL</span>
                                 </button>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setItemModalDetalle(it)}
-                                className="px-2 py-0.5 rounded text-[0.78em] font-medium text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:text-pdclr4 dark:hover:text-pdclr4 border border-dashed border-pclr13 dark:border-pdclr13 hover:border-pclr13 dark:border-pdclr13 flex items-center gap-1 transition"
-                                title="Agregar URL hacia la página del producto donde se comprará"
-                              >
-                                <span>+</span>
-                                <span>URL</span>
-                              </button>
+                              )
                             )}
 
                             {onUpdateProveedorItem && proveedoresDisponibles.length > 0 ? (
@@ -374,21 +392,27 @@ export const CampamentoListaCompras: React.FC<Props> = ({
                         <div className="sm:text-right space-y-1">
                           <div className="flex items-center sm:justify-end gap-1.5">
                             <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 whitespace-nowrap">Precio c/u:</span>
-                            <div className="relative inline-flex items-center">
-                              <span className="absolute left-2 text-[0.85em] text-pclr7 dark:text-pdclr7 font-bold">$</span>
-                              <input
-                                type="number"
-                                min={0}
-                                step={50}
-                                value={it.precio_unitario_envase}
-                                onChange={e => {
-                                  const val = Math.max(0, parseInt(e.target.value, 10) || 0)
-                                  onUpdatePrecioItem?.(it.ingrediente_nombre, val)
-                                }}
-                                className="w-24 pl-5 pr-2 py-0.5 text-right font-bold text-[0.85em] border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 focus:border-pclr8 dark:focus:border-pdclr8 focus:ring-1 focus:ring-[#001558] outline-hidden shadow-2xs"
-                                title="Editar precio del envase cotizado en mercado local"
-                              />
-                            </div>
+                            {readOnly ? (
+                              <span className="font-bold text-[0.85em] text-pclr4 dark:text-pdclr4">
+                                ${it.precio_unitario_envase.toLocaleString('es-CL')}
+                              </span>
+                            ) : (
+                              <div className="relative inline-flex items-center">
+                                <span className="absolute left-2 text-[0.85em] text-pclr7 dark:text-pdclr7 font-bold">$</span>
+                                <input
+                                  type="number"
+                                  min={0}
+                                  step={50}
+                                  value={it.precio_unitario_envase}
+                                  onChange={e => {
+                                    const val = Math.max(0, parseInt(e.target.value, 10) || 0)
+                                    onUpdatePrecioItem?.(it.ingrediente_nombre, val)
+                                  }}
+                                  className="w-24 pl-5 pr-2 py-0.5 text-right font-bold text-[0.85em] border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 focus:border-pclr8 dark:focus:border-pdclr8 focus:ring-1 focus:ring-[#001558] outline-hidden shadow-2xs"
+                                  title="Editar precio del envase cotizado en mercado local"
+                                />
+                              </div>
+                            )}
                           </div>
 
                           <div className="flex items-center sm:justify-end gap-1.5">

@@ -34,13 +34,15 @@ interface Props {
   diasCampamento?: number
   personasCampamento?: number
   onCostoChange?: (costoTotal: number) => void
+  readOnly?: boolean
 }
 
 export const DashCampamentoMenuManager: React.FC<Props> = ({
   actividadIdInicial,
   diasCampamento = 4,
   personasCampamento = 40,
-  onCostoChange
+  onCostoChange,
+  readOnly = false
 }) => {
   const [activeTab, setActiveTab] = useState<'cronograma' | 'compras' | 'presupuesto'>('cronograma')
   const [menu, setMenu] = useState<CampamentoMenu>(() =>
@@ -222,6 +224,7 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
 
   // Auto-guardado en Dexie
   const persistirMenu = async (nuevoMenu: CampamentoMenu) => {
+    if (readOnly) return
     try {
       const calculoActualizado = calcularPresupuestoYCompras(
         nuevoMenu,
@@ -514,13 +517,19 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-3">
               <span className="text-[1.3em]">🍲</span>
-              <input
-                type="text"
-                value={menu.nombre}
-                onChange={e => handleUpdateConfig({ nombre: e.target.value })}
-                className="text-[1.25em] font-bold text-pclr4 dark:text-pdclr4 bg-transparent border-b border-transparent hover:border-pclr13 dark:hover:border-pdclr13 focus:border-pclr8 dark:focus:border-pdclr8 outline-hidden px-1"
-                placeholder="Nombre del Menú..."
-              />
+              {readOnly ? (
+                <h3 className="text-[1.25em] font-bold text-pclr4 dark:text-pdclr4 px-1">
+                  {menu.nombre}
+                </h3>
+              ) : (
+                <input
+                  type="text"
+                  value={menu.nombre}
+                  onChange={e => handleUpdateConfig({ nombre: e.target.value })}
+                  className="text-[1.25em] font-bold text-pclr4 dark:text-pdclr4 bg-transparent border-b border-transparent hover:border-pclr13 dark:hover:border-pdclr13 focus:border-pclr8 dark:focus:border-pdclr8 outline-hidden px-1"
+                  placeholder="Nombre del Menú..."
+                />
+              )}
             </div>
             <p className="text-[0.85em] text-pclr7 dark:text-pdclr7">
               {menu.numero_personas} comensales • {menu.dias_totales} días de campamento • Panadería y mayoristas chilenos
@@ -528,32 +537,34 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
           </div>
 
           {/* Plantillas y Estado Offline */}
-          <div className="flex flex-wrap items-center gap-2">
-            {guardadoStatus && (
-              <span className="text-[0.85em] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                {guardadoStatus}
-              </span>
-            )}
+          {!readOnly && (
+            <div className="flex flex-wrap items-center gap-2">
+              {guardadoStatus && (
+                <span className="text-[0.85em] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+                  {guardadoStatus}
+                </span>
+              )}
 
-            <div className="flex gap-1.5">
-              <button
-                onClick={() => cargarPreset(4, 'Callejones (4 Días)')}
-                className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.85em] font-medium transition"
-              >
-                🏕️ Preset 4 Días
-              </button>
-              <button
-                onClick={() => cargarPreset(9, 'Coñaripe (9 Días)')}
-                className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.85em] font-medium transition"
-              >
-                🏔️ Preset 9 Días
-              </button>
+              <div className="flex gap-1.5">
+                <button
+                  onClick={() => cargarPreset(4, 'Callejones (4 Días)')}
+                  className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.85em] font-medium transition"
+                >
+                  🏕️ Preset 4 Días
+                </button>
+                <button
+                  onClick={() => cargarPreset(9, 'Coñaripe (9 Días)')}
+                  className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.85em] font-medium transition"
+                >
+                  🏔️ Preset 9 Días
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Asociación con Actividad Oficial si existe */}
-        {actividades.length > 0 && (
+        {!readOnly && actividades.length > 0 && (
           <div className="flex items-center gap-2 pt-2 border-t border-pclr13 dark:border-pdclr13 text-[0.9em]">
             <span className="text-pclr7 dark:text-pdclr7 font-medium">Vincular a Campamento Oficial:</span>
             <select
@@ -623,6 +634,7 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
           onUpdateAllBloques={handleUpdateAllBloques}
           onOpenRecetasModal={() => setIsRecetasModalOpen(true)}
           onOpenPlantillasModal={() => setIsPlantillasModalOpen(true)}
+          readOnly={readOnly}
         />
       )}
 
@@ -635,12 +647,13 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
           preciosPersonalizados={menu.precios_personalizados}
           urlsPersonalizadas={menu.urls_personalizadas}
           modalidadesCompra={menu.modalidades_compra}
-          onUpdatePrecioItem={handleUpdatePrecioItem}
-          onUpdateProveedorItem={handleUpdateProveedorItem}
-          onUpdateUrlItem={handleUpdateUrlItem}
-          onUpdateModalidadItem={handleUpdateModalidadItem}
-          onOpenProveedoresModal={() => setIsProveedoresModalOpen(true)}
-          onRestaurarPrecios={handleRestaurarPrecios}
+          onUpdatePrecioItem={readOnly ? undefined : handleUpdatePrecioItem}
+          onUpdateProveedorItem={readOnly ? undefined : handleUpdateProveedorItem}
+          onUpdateUrlItem={readOnly ? undefined : handleUpdateUrlItem}
+          onUpdateModalidadItem={readOnly ? undefined : handleUpdateModalidadItem}
+          onOpenProveedoresModal={readOnly ? undefined : () => setIsProveedoresModalOpen(true)}
+          onRestaurarPrecios={readOnly ? undefined : handleRestaurarPrecios}
+          readOnly={readOnly}
         />
       )}
 
@@ -650,6 +663,7 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
           recetas={recetas}
           calculoResultado={calculoResultado}
           onUpdateMenuConfig={handleUpdateConfig}
+          readOnly={readOnly}
         />
       )}
 

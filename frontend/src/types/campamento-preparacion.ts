@@ -22,6 +22,8 @@ export interface CotizacionBusItem {
   incluye_viatico_chofer: boolean
   observaciones?: string
   adjuntos?: AdjuntoCotizacionBus[]
+  creado_por_id?: string
+  creado_por_nombre?: string
   adjudicada: boolean
   fecha_cotizacion?: string
 }
@@ -85,6 +87,8 @@ export interface CotizacionLugarItem {
   tiene_luz_electrica: boolean
   cercania_posta_km?: number
   observaciones?: string
+  creado_por_id?: string
+  creado_por_nombre?: string
   adjudicada: boolean
 }
 

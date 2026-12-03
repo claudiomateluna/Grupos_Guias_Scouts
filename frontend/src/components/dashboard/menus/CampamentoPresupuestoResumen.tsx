@@ -9,13 +9,15 @@ interface Props {
   recetas: CampamentoReceta[]
   calculoResultado: CalculoMenuResultado
   onUpdateMenuConfig: (cambios: Partial<CampamentoMenu>) => void
+  readOnly?: boolean
 }
 
 export const CampamentoPresupuestoResumen: React.FC<Props> = ({
   menu,
   recetas,
   calculoResultado,
-  onUpdateMenuConfig
+  onUpdateMenuConfig,
+  readOnly = false
 }) => {
   const [modoImpresion, setModoImpresion] = useState(false)
 
@@ -105,9 +107,10 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
               type="number"
               min={1}
               max={250}
+              disabled={readOnly}
               value={menu.numero_personas}
-              onChange={e => onUpdateMenuConfig({ numero_personas: Math.max(1, Number(e.target.value) || 1) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold"
+              onChange={e => !readOnly && onUpdateMenuConfig({ numero_personas: Math.max(1, Number(e.target.value) || 1) })}
+              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -119,9 +122,10 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
               type="number"
               min={1}
               max={15}
+              disabled={readOnly}
               value={menu.dias_totales}
-              onChange={e => onUpdateMenuConfig({ dias_totales: Math.max(1, Number(e.target.value) || 1) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold"
+              onChange={e => !readOnly && onUpdateMenuConfig({ dias_totales: Math.max(1, Number(e.target.value) || 1) })}
+              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -133,9 +137,10 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
               type="number"
               min={0}
               max={30}
+              disabled={readOnly}
               value={menu.margen_seguridad_pct}
-              onChange={e => onUpdateMenuConfig({ margen_seguridad_pct: Math.max(0, Number(e.target.value) || 0) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold"
+              onChange={e => !readOnly && onUpdateMenuConfig({ margen_seguridad_pct: Math.max(0, Number(e.target.value) || 0) })}
+              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -148,9 +153,10 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
               min={50}
               max={500}
               step={10}
+              disabled={readOnly}
               value={menu.precio_pan_unitario}
-              onChange={e => onUpdateMenuConfig({ precio_pan_unitario: Math.max(1, Number(e.target.value) || 1) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold"
+              onChange={e => !readOnly && onUpdateMenuConfig({ precio_pan_unitario: Math.max(1, Number(e.target.value) || 1) })}
+              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
             />
           </div>
 
@@ -162,9 +168,10 @@ export const CampamentoPresupuestoResumen: React.FC<Props> = ({
               type="number"
               min={1}
               max={5}
+              disabled={readOnly}
               value={menu.consumo_pan_diario}
-              onChange={e => onUpdateMenuConfig({ consumo_pan_diario: Math.max(1, Number(e.target.value) || 1) })}
-              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold"
+              onChange={e => !readOnly && onUpdateMenuConfig({ consumo_pan_diario: Math.max(1, Number(e.target.value) || 1) })}
+              className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1em] font-semibold disabled:opacity-75 disabled:cursor-not-allowed"
             />
           </div>
         </div>

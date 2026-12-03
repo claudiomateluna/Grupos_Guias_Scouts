@@ -9,6 +9,10 @@ interface Props {
   totalAsistentes: number
   diasTotales: number
   onUpdateCotizaciones: (cotizaciones: CotizacionLugarItem[], adjudicadoId?: string) => void
+  readOnly?: boolean
+  puedeAportarCotizaciones?: boolean
+  currentUserId?: string
+  currentUserNombre?: string
 }
 
 export const CampamentoEstadiaTab: React.FC<Props> = ({
@@ -16,11 +20,20 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
   lugarAdjudicadoId,
   totalAsistentes,
   diasTotales,
-  onUpdateCotizaciones
+  onUpdateCotizaciones,
+  readOnly = false,
+  puedeAportarCotizaciones = false,
+  currentUserId,
+  currentUserNombre
 }) => {
+  const puedeCrearCotizacion = !readOnly || puedeAportarCotizaciones
+  const puedeGestionarCotizacion = (lugar: CotizacionLugarItem) =>
+    !readOnly || (puedeAportarCotizaciones && !!currentUserId && lugar.creado_por_id === currentUserId)
+
   const [editandoLugar, setEditandoLugar] = useState<CotizacionLugarItem | null>(null)
 
   const adjudicarLugar = (id: string) => {
+    if (readOnly) return
     const actualizadas = cotizaciones.map(l => ({
       ...l,
       adjudicada: l.id === id
@@ -32,18 +45,34 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     e.preventDefault()
     if (!editandoLugar) return
 
+    const index = cotizaciones.findIndex(l => l.id === editandoLugar.id)
+    if (index >= 0) {
+      if (!puedeGestionarCotizacion(cotizaciones[index])) return
+    } else if (!puedeCrearCotizacion) {
+      return
+    }
+
     // Calcular monto total estimado
     let montoTotal = editandoLugar.valor_unitario_clp
     if (editandoLugar.modalidad_cobro === 'por_persona_dia') {
       montoTotal = totalAsistentes * Math.max(1, diasTotales) * editandoLugar.valor_unitario_clp
     }
 
-    const lugarListo: CotizacionLugarItem = {
-      ...editandoLugar,
-      monto_total_calculado_clp: montoTotal
-    }
+    const lugarListo: CotizacionLugarItem =
+      index >= 0
+        ? {
+            ...editandoLugar,
+            adjudicada: readOnly ? cotizaciones[index].adjudicada : editandoLugar.adjudicada,
+            monto_total_calculado_clp: montoTotal
+          }
+        : {
+            ...editandoLugar,
+            creado_por_id: editandoLugar.creado_por_id || currentUserId,
+            creado_por_nombre: editandoLugar.creado_por_nombre || currentUserNombre,
+            adjudicada: readOnly ? false : editandoLugar.adjudicada,
+            monto_total_calculado_clp: montoTotal
+          }
 
-    const index = cotizaciones.findIndex(l => l.id === lugarListo.id)
     let nuevas: CotizacionLugarItem[]
     if (index >= 0) {
       nuevas = [...cotizaciones]
@@ -52,11 +81,13 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
       nuevas = [...cotizaciones, lugarListo]
     }
 
-    onUpdateCotizaciones(nuevas, lugarListo.adjudicada ? lugarListo.id : lugarAdjudicadoId)
+    onUpdateCotizaciones(nuevas, !readOnly && lugarListo.adjudicada ? lugarListo.id : lugarAdjudicadoId)
     setEditandoLugar(null)
   }
 
   const eliminarLugar = (id: string) => {
+    const objetivo = cotizaciones.find(l => l.id === id)
+    if (!objetivo || !puedeGestionarCotizacion(objetivo)) return
     if (confirm('¿Eliminar esta cotización de terreno?')) {
       const nuevas = cotizaciones.filter(l => l.id !== id)
       const nuevoAdjudicadoId = lugarAdjudicadoId === id ? undefined : lugarAdjudicadoId
@@ -76,28 +107,32 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
           </p>
         </div>
 
-        <button
-          onClick={() =>
-            setEditandoLugar({
-              id: `lug-${Date.now()}`,
-              nombre_lugar: '',
-              comuna_region: '',
-              contacto_nombre: '',
-              telefono: '',
-              modalidad_cobro: 'por_persona_dia',
-              valor_unitario_clp: 2500,
-              monto_total_calculado_clp: 0,
-              tiene_agua_potable: true,
-              tiene_banos_letrinas: true,
-              tiene_luz_electrica: false,
-              cercania_posta_km: 5,
-              adjudicada: cotizaciones.length === 0
-            })
-          }
-          className="px-4 py-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl font-medium text-[0.9em] transition hover:opacity-90"
-        >
-          + Nueva Cotización de Terreno
-        </button>
+        {puedeCrearCotizacion && (
+          <button
+            onClick={() =>
+              setEditandoLugar({
+                id: `lug-${Date.now()}`,
+                nombre_lugar: '',
+                comuna_region: '',
+                contacto_nombre: '',
+                telefono: '',
+                modalidad_cobro: 'por_persona_dia',
+                valor_unitario_clp: 2500,
+                monto_total_calculado_clp: 0,
+                tiene_agua_potable: true,
+                tiene_banos_letrinas: true,
+                tiene_luz_electrica: false,
+                cercania_posta_km: 5,
+                creado_por_id: currentUserId,
+                creado_por_nombre: currentUserNombre,
+                adjudicada: !readOnly && cotizaciones.length === 0
+              })
+            }
+            className="px-4 py-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl font-medium text-[0.9em] transition hover:opacity-90"
+          >
+            + Nueva Cotización de Terreno
+          </button>
+        )}
       </div>
 
       {cotizaciones.length === 0 ? (
@@ -149,24 +184,31 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                           Contacto: {l.contacto_nombre} {l.telefono ? `(${l.telefono})` : ''}
                         </p>
                       )}
+                      {l.creado_por_nombre && (
+                        <p className="text-[0.8em] text-pclr7 dark:text-pdclr7 mt-0.5">
+                          👤 Aportada por <strong className="text-pclr4 dark:text-pdclr4">{l.creado_por_nombre}</strong>
+                        </p>
+                      )}
                     </div>
 
-                    <div className="flex gap-1">
-                      <button
-                        onClick={() => setEditandoLugar(l)}
-                        className="p-1.5 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-pclr7 dark:text-pdclr7 text-[0.9em]"
-                        title="Editar"
-                      >
-                        ✏️
-                      </button>
-                      <button
-                        onClick={() => eliminarLugar(l.id)}
-                        className="p-1.5 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-red-500 text-[0.9em]"
-                        title="Eliminar"
-                      >
-                        🗑️
-                      </button>
-                    </div>
+                    {puedeGestionarCotizacion(l) && (
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => setEditandoLugar(l)}
+                          className="p-1.5 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-pclr7 dark:text-pdclr7 text-[0.9em]"
+                          title="Editar"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={() => eliminarLugar(l.id)}
+                          className="p-1.5 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-red-500 text-[0.9em]"
+                          title="Eliminar"
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   {/* Resumen de costos */}
@@ -212,21 +254,23 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-pclr13 dark:border-pdclr13 mt-3">
-                  {esAdjudicado ? (
-                    <div className="text-center py-2 bg-emerald-600 text-white font-bold rounded-xl text-[0.9em] flex items-center justify-center gap-2">
-                      <span>✓</span> Terreno Definitivo Seleccionado
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => adjudicarLugar(l.id)}
-                      className="w-full py-2 bg-pclr3 dark:bg-pdclr3 hover:bg-emerald-600 hover:text-white text-pclr4 dark:text-pdclr4 font-semibold rounded-xl text-[0.9em] transition flex items-center justify-center gap-2"
-                    >
-                      <span>⭐</span> Marcar como Terreno Definitivo
-                    </button>
-                  )}
-                </div>
+                {(esAdjudicado || !readOnly) && (
+                  <div className="pt-4 border-t border-pclr13 dark:border-pdclr13 mt-3">
+                    {esAdjudicado ? (
+                      <div className="text-center py-2 bg-emerald-600 text-white font-bold rounded-xl text-[0.9em] flex items-center justify-center gap-2">
+                        <span>✓</span> Terreno Definitivo Seleccionado
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => adjudicarLugar(l.id)}
+                        className="w-full py-2 bg-pclr3 dark:bg-pdclr3 hover:bg-emerald-600 hover:text-white text-pclr4 dark:text-pdclr4 font-semibold rounded-xl text-[0.9em] transition flex items-center justify-center gap-2"
+                      >
+                        <span>⭐</span> Marcar como Terreno Definitivo
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             )
           })}

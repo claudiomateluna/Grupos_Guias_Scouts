@@ -14,7 +14,7 @@ import {
 import { db } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import { useDashboardContext } from '@/contexts/DashboardContext'
-import { isAdmin, isDirectivo } from '@/lib/roles'
+import { Rol, hasRole, isAdmin, isDirectivaPadres, isDirectivo } from '@/lib/roles'
 import { CampamentoPresupuestoGlobalTab } from './CampamentoPresupuestoGlobalTab'
 import { CampamentoTransporteTab } from './CampamentoTransporteTab'
 import { CampamentoEstadiaTab } from './CampamentoEstadiaTab'
@@ -45,6 +45,10 @@ export const DashCampamentosHub: React.FC = () => {
   const { perfil, directivo } = useDashboardContext()
   const esAdmin = !!perfil && isAdmin(perfil)
   const esDirectivo = directivo || (!!perfil && isDirectivo(perfil))
+  const esApoderado = !!perfil && !esDirectivo && (isDirectivaPadres(perfil) || hasRole(perfil, Rol.Apoderado))
+  const puedeVerTodasLasPestanas = esDirectivo || esApoderado
+  const currentUserId = perfil?.id
+  const currentUserNombre = perfil ? `${perfil.nombres || ''} ${perfil.apellidos || ''}`.trim() : undefined
 
   const [campamentos, setCampamentos] = useState<CampamentoPreparacion[]>([])
   const [selectedCampId, setSelectedCampId] = useState<string>('')
@@ -52,12 +56,12 @@ export const DashCampamentosHub: React.FC = () => {
   const [guardadoStatus, setGuardadoStatus] = useState<string | null>(null)
   const [costoAlimentacion, setCostoAlimentacion] = useState<number>(0)
 
-  // Asegurar que usuarios no directivos siempre se mantengan en la vista de presupuesto/costos
+  // Asegurar que usuarios sin acceso completo (ej: NNJ) siempre se mantengan en la vista de presupuesto/costos
   useEffect(() => {
-    if (!esDirectivo && activeTab !== 'presupuesto') {
+    if (!puedeVerTodasLasPestanas && activeTab !== 'presupuesto') {
       setActiveTab('presupuesto')
     }
-  }, [esDirectivo, activeTab])
+  }, [puedeVerTodasLasPestanas, activeTab])
 
   // Estado para el modal de Nuevo Campamento
   const [modalNuevoCampAbierto, setModalNuevoCampAbierto] = useState(false)
@@ -480,7 +484,7 @@ export const DashCampamentosHub: React.FC = () => {
 
         {/* Pestañas de Navegación del Campamento Activo (solo si hay campamento seleccionado) */}
         {campamentoActivo && (
-          esDirectivo ? (
+          puedeVerTodasLasPestanas ? (
             <div className="flex border-b border-pclr13 dark:border-pdclr13 pt-2 gap-2 overflow-x-auto max-w-full">
               <button
                 onClick={() => setActiveTab('presupuesto')}
@@ -618,16 +622,17 @@ export const DashCampamentosHub: React.FC = () => {
             />
           )}
 
-          {esDirectivo && activeTab === 'menu' && resultadoPresupuesto && (
+          {puedeVerTodasLasPestanas && activeTab === 'menu' && resultadoPresupuesto && (
             <DashCampamentoMenuManager
               actividadIdInicial={campamentoActivo.id}
               diasCampamento={campamentoActivo.dias_totales}
               personasCampamento={resultadoPresupuesto.totalAsistentes}
               onCostoChange={setCostoAlimentacion}
+              readOnly={!esDirectivo}
             />
           )}
 
-          {esDirectivo && activeTab === 'transporte' && resultadoPresupuesto && (
+          {puedeVerTodasLasPestanas && activeTab === 'transporte' && resultadoPresupuesto && (
             <CampamentoTransporteTab
               cotizaciones={campamentoActivo.cotizaciones_bus || []}
               busAdjudicadoId={campamentoActivo.bus_adjudicado_id}
@@ -635,24 +640,33 @@ export const DashCampamentosHub: React.FC = () => {
               totalAsistentes={resultadoPresupuesto.totalAsistentes}
               onUpdateCotizaciones={handleUpdateBuses}
               onUpdateInspeccion={handleUpdateInspeccion}
+              readOnly={!esDirectivo}
+              puedeAportarCotizaciones={esDirectivo || esApoderado}
+              currentUserId={currentUserId}
+              currentUserNombre={currentUserNombre}
             />
           )}
 
-          {esDirectivo && activeTab === 'estadia' && resultadoPresupuesto && (
+          {puedeVerTodasLasPestanas && activeTab === 'estadia' && resultadoPresupuesto && (
             <CampamentoEstadiaTab
               cotizaciones={campamentoActivo.cotizaciones_lugar || []}
               lugarAdjudicadoId={campamentoActivo.lugar_adjudicado_id}
               totalAsistentes={resultadoPresupuesto.totalAsistentes}
               diasTotales={campamentoActivo.dias_totales}
               onUpdateCotizaciones={handleUpdateLugares}
+              readOnly={!esDirectivo}
+              puedeAportarCotizaciones={esDirectivo || esApoderado}
+              currentUserId={currentUserId}
+              currentUserNombre={currentUserNombre}
             />
           )}
 
-          {esDirectivo && activeTab === 'programa' && (
+          {puedeVerTodasLasPestanas && activeTab === 'programa' && (
             <CampamentoProgramaTab
               programa={campamentoActivo.programa || { momentos_grupales: generarMomentosGrupalesPredeterminados(campamentoActivo.dias_totales), actividades_unidades: [] }}
               diasTotales={campamentoActivo.dias_totales}
               onUpdatePrograma={(nuevoPrograma) => handleUpdateCampamento({ programa: nuevoPrograma })}
+              readOnly={!esDirectivo}
             />
           )}
         </>

@@ -16,6 +16,7 @@ interface Props {
   programa?: CampamentoProgramaData
   diasTotales: number
   onUpdatePrograma: (nuevoPrograma: CampamentoProgramaData) => void
+  readOnly?: boolean
 }
 
 const RAMAS_DISPONIBLES: { id: RamaUnidadTipo; label: string; emoji: string }[] = [
@@ -29,7 +30,8 @@ const RAMAS_DISPONIBLES: { id: RamaUnidadTipo; label: string; emoji: string }[] 
 export const CampamentoProgramaTab: React.FC<Props> = ({
   programa = { momentos_grupales: [], actividades_unidades: [] },
   diasTotales,
-  onUpdatePrograma
+  onUpdatePrograma,
+  readOnly = false
 }) => {
   const [subTab, setSubTab] = useState<'grupales' | 'unidades'>('grupales')
   const [diaSeleccionado, setDiaSeleccionado] = useState<number | 'todos'>('todos')
@@ -299,28 +301,32 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
         </div>
 
         {subTab === 'grupales' ? (
-          <div className="flex gap-2">
-            <button
-              onClick={handleCargarPlantilla}
-              className="px-3 py-1.5 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded-xl font-medium text-[0.8em] transition"
-            >
-              ⚡ Cargar Plantilla Tradicional
-            </button>
-            <button
-              onClick={() => abrirNuevoMomento(diaActualParaNuevo)}
-              className="px-4 py-1.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 rounded-xl font-medium text-[0.8em] shadow-sm transition"
-            >
-              + Nuevo Momento Grupal
-            </button>
-          </div>
+          !readOnly && (
+            <div className="flex gap-2">
+              <button
+                onClick={handleCargarPlantilla}
+                className="px-3 py-1.5 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded-xl font-medium text-[0.8em] transition"
+              >
+                ⚡ Cargar Plantilla Tradicional
+              </button>
+              <button
+                onClick={() => abrirNuevoMomento(diaActualParaNuevo)}
+                className="px-4 py-1.5 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 rounded-xl font-medium text-[0.8em] shadow-sm transition"
+              >
+                + Nuevo Momento Grupal
+              </button>
+            </div>
+          )
         ) : (
           <div className="flex gap-2 items-center">
-            <button
-              onClick={() => abrirNuevaActividad(diaActualParaNuevo)}
-              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[0.8em] font-bold shadow-xs transition"
-            >
-              + Agregar Actividad de {ramaSeleccionada}
-            </button>
+            {!readOnly && (
+              <button
+                onClick={() => abrirNuevaActividad(diaActualParaNuevo)}
+                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[0.8em] font-bold shadow-xs transition"
+              >
+                + Agregar Actividad de {ramaSeleccionada}
+              </button>
+            )}
             <button
               onClick={() => window.print()}
               className="px-3 py-1.5 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded-xl font-medium text-[0.8em] flex items-center gap-1.5 transition print:hidden"
@@ -467,13 +473,15 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => abrirNuevoMomento(d)}
-                        className="w-full py-1.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/30 dark:hover:bg-purple-900/40 text-purple-800 dark:text-purple-200 rounded-lg text-[0.8em] font-medium transition flex items-center justify-center gap-1.5 border border-dashed border-purple-300 dark:border-purple-800"
-                      >
-                        <span>➕</span> Agregar Momento Grupal
-                      </button>
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          onClick={() => abrirNuevoMomento(d)}
+                          className="w-full py-1.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/30 dark:hover:bg-purple-900/40 text-purple-800 dark:text-purple-200 rounded-lg text-[0.8em] font-medium transition flex items-center justify-center gap-1.5 border border-dashed border-purple-300 dark:border-purple-800"
+                        >
+                          <span>➕</span> Agregar Momento Grupal
+                        </button>
+                      )}
                     </div>
 
                     {/* Lista Vertical de Momentos del Día */}
@@ -515,20 +523,22 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                               </div>
                             </div>
 
-                            <div className="flex justify-end gap-1.5 pt-1 border-t border-purple-200/50 dark:border-purple-900/30">
-                              <button
-                                onClick={() => abrirEditarMomento(mg)}
-                                className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 border border-pclr13 dark:border-pdclr13 rounded-md text-pclr4 dark:text-pdclr4 text-[0.75em] font-medium hover:bg-pclr2 dark:bg-pdclr2"
-                              >
-                                ✏️ Editar
-                              </button>
-                              <button
-                                onClick={() => handleEliminarMomento(mg.id)}
-                                className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 border border-pclr13 dark:border-pdclr13 rounded-md text-red-500 text-[0.75em] hover:bg-red-50"
-                              >
-                                🗑️
-                              </button>
-                            </div>
+                            {!readOnly && (
+                              <div className="flex justify-end gap-1.5 pt-1 border-t border-purple-200/50 dark:border-purple-900/30">
+                                <button
+                                  onClick={() => abrirEditarMomento(mg)}
+                                  className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 border border-pclr13 dark:border-pdclr13 rounded-md text-pclr4 dark:text-pdclr4 text-[0.75em] font-medium hover:bg-pclr2 dark:bg-pdclr2"
+                                >
+                                  ✏️ Editar
+                                </button>
+                                <button
+                                  onClick={() => handleEliminarMomento(mg.id)}
+                                  className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 border border-pclr13 dark:border-pdclr13 rounded-md text-red-500 text-[0.75em] hover:bg-red-50"
+                                >
+                                  🗑️
+                                </button>
+                              </div>
+                            )}
                           </div>
                         ))
                       )}
@@ -562,13 +572,15 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => abrirNuevaActividad(d)}
-                        className="w-full py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 rounded-lg text-[0.8em] font-medium transition flex items-center justify-center gap-1.5 border border-dashed border-emerald-300 dark:border-emerald-700"
-                      >
-                        <span>➕</span> Agregar Actividad de {ramaSeleccionada}
-                      </button>
+                      {!readOnly && (
+                        <button
+                          type="button"
+                          onClick={() => abrirNuevaActividad(d)}
+                          className="w-full py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 rounded-lg text-[0.8em] font-medium transition flex items-center justify-center gap-1.5 border border-dashed border-emerald-300 dark:border-emerald-700"
+                        >
+                          <span>➕</span> Agregar Actividad de {ramaSeleccionada}
+                        </button>
+                      )}
                     </div>
 
                     {/* Lista Vertical de Actividades e Hitos del Día */}
@@ -632,31 +644,33 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                                 </div>
                               </div>
 
-                              <div className="flex justify-end gap-1.5 pt-1 border-t border-pclr13 dark:border-pdclr13">
-                                {esHitoGrupal ? (
-                                  <span className="text-[0.75em] text-purple-600 dark:text-purple-400 font-semibold italic">
-                                    🔒 Fijado por Responsable
-                                  </span>
-                                ) : (
-                                  <>
-                                    <button
-                                      onClick={() => {
-                                        const actOriginal = (programa.actividades_unidades || []).find(a => a.id === item.id)
-                                        if (actOriginal) abrirEditarActividad(actOriginal)
-                                      }}
-                                      className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 rounded-md text-pclr4 dark:text-pdclr4 text-[0.75em] hover:bg-pclr3 dark:hover:bg-pdclr3"
-                                    >
-                                      ✏️ Editar
-                                    </button>
-                                    <button
-                                      onClick={() => handleEliminarActividad(item.id)}
-                                      className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 rounded-md text-red-500 text-[0.75em] hover:bg-red-50"
-                                    >
-                                      🗑️
-                                    </button>
-                                  </>
-                                )}
-                              </div>
+                              {(esHitoGrupal || !readOnly) && (
+                                <div className="flex justify-end gap-1.5 pt-1 border-t border-pclr13 dark:border-pdclr13">
+                                  {esHitoGrupal ? (
+                                    <span className="text-[0.75em] text-purple-600 dark:text-purple-400 font-semibold italic">
+                                      🔒 Fijado por Responsable
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <button
+                                        onClick={() => {
+                                          const actOriginal = (programa.actividades_unidades || []).find(a => a.id === item.id)
+                                          if (actOriginal) abrirEditarActividad(actOriginal)
+                                        }}
+                                        className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 rounded-md text-pclr4 dark:text-pdclr4 text-[0.75em] hover:bg-pclr3 dark:hover:bg-pdclr3"
+                                      >
+                                        ✏️ Editar
+                                      </button>
+                                      <button
+                                        onClick={() => handleEliminarActividad(item.id)}
+                                        className="px-2 py-1 bg-pclr3 dark:bg-pdclr3 rounded-md text-red-500 text-[0.75em] hover:bg-red-50"
+                                      >
+                                        🗑️
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           )
                         })

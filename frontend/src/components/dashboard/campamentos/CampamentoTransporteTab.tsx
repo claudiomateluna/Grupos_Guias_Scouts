@@ -20,6 +20,10 @@ interface Props {
   totalAsistentes: number
   onUpdateCotizaciones: (nuevas: CotizacionBusItem[], adjudicadoId?: string) => void
   onUpdateInspeccion: (nuevaInspeccion: InspeccionBusData) => void
+  readOnly?: boolean
+  puedeAportarCotizaciones?: boolean
+  currentUserId?: string
+  currentUserNombre?: string
 }
 
 const aplicarMascaraTelefono = (val: string) => {
@@ -41,8 +45,16 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
   inspeccion,
   totalAsistentes,
   onUpdateCotizaciones,
-  onUpdateInspeccion
+  onUpdateInspeccion,
+  readOnly = false,
+  puedeAportarCotizaciones = false,
+  currentUserId,
+  currentUserNombre
 }) => {
+  const puedeCrearCotizacion = !readOnly || puedeAportarCotizaciones
+  const puedeGestionarCotizacion = (cot: CotizacionBusItem) =>
+    !readOnly || (puedeAportarCotizaciones && !!currentUserId && cot.creado_por_id === currentUserId)
+
   // Estado para modal de cotización
   const [modalCotizacionAbierto, setModalCotizacionAbierto] = useState(false)
   const [cotizacionEditando, setCotizacionEditando] = useState<CotizacionBusItem | null>(null)
@@ -55,6 +67,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
 
   // Formulario rápido de cotización
   const handleAbrirModalNuevaCot = () => {
+    if (!puedeCrearCotizacion) return
     setCotizacionEditando({
       id: `bus-cot-${Date.now()}`,
       empresa_nombre: '',
@@ -68,12 +81,15 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
       incluye_viatico_chofer: true,
       observaciones: '',
       adjuntos: [],
-      adjudicada: cotizaciones.length === 0
+      creado_por_id: currentUserId,
+      creado_por_nombre: currentUserNombre,
+      adjudicada: !readOnly && cotizaciones.length === 0
     })
     setModalCotizacionAbierto(true)
   }
 
   const handleEditarCotizacion = (cot: CotizacionBusItem) => {
+    if (!puedeGestionarCotizacion(cot)) return
     setCotizacionEditando({
       ...cot,
       adjuntos: [...(cot.adjuntos || [])]
@@ -169,21 +185,42 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
     if (!cotizacionEditando || !cotizacionEditando.empresa_nombre.trim()) return
 
     const index = cotizaciones.findIndex(c => c.id === cotizacionEditando.id)
+    if (index >= 0) {
+      if (!puedeGestionarCotizacion(cotizaciones[index])) return
+    } else if (!puedeCrearCotizacion) {
+      return
+    }
+
+    const cotizacionFinal: CotizacionBusItem =
+      index >= 0
+        ? {
+            ...cotizacionEditando,
+            adjudicada: readOnly ? cotizaciones[index].adjudicada : cotizacionEditando.adjudicada
+          }
+        : {
+            ...cotizacionEditando,
+            creado_por_id: cotizacionEditando.creado_por_id || currentUserId,
+            creado_por_nombre: cotizacionEditando.creado_por_nombre || currentUserNombre,
+            adjudicada: readOnly ? false : cotizacionEditando.adjudicada
+          }
+
     let nuevas: CotizacionBusItem[]
     if (index >= 0) {
       nuevas = [...cotizaciones]
-      nuevas[index] = cotizacionEditando
+      nuevas[index] = cotizacionFinal
     } else {
-      nuevas = [...cotizaciones, cotizacionEditando]
+      nuevas = [...cotizaciones, cotizacionFinal]
     }
 
-    const nuevoAdjudicadoId = cotizacionEditando.adjudicada ? cotizacionEditando.id : busAdjudicadoId
+    const nuevoAdjudicadoId = !readOnly && cotizacionFinal.adjudicada ? cotizacionFinal.id : busAdjudicadoId
     onUpdateCotizaciones(nuevas, nuevoAdjudicadoId)
     setModalCotizacionAbierto(false)
     setCotizacionEditando(null)
   }
 
   const handleEliminarCotizacion = (id: string) => {
+    const objetivo = cotizaciones.find(c => c.id === id)
+    if (!objetivo || !puedeGestionarCotizacion(objetivo)) return
     if (confirm('¿Eliminar esta cotización de bus?')) {
       const nuevas = cotizaciones.filter(c => c.id !== id)
       const nuevoAdjudicadoId = busAdjudicadoId === id ? undefined : busAdjudicadoId
@@ -192,6 +229,7 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
   }
 
   const handleSeleccionarAdjudicada = (id: string) => {
+    if (readOnly) return
     const nuevoAdjudicadoId = busAdjudicadoId === id ? undefined : id
     const actualizadas = cotizaciones.map(c => ({
       ...c,
@@ -296,18 +334,22 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleAbrirInspeccion()}
-              className="px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 transition"
-            >
-              <span>📋</span> {inspeccion ? 'Ver / Editar Inspección' : 'Realizar Inspección Técnica'}
-            </button>
-            <button
-              onClick={handleAbrirModalNuevaCot}
-              className="px-4 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 shadow-sm transition"
-            >
-              <span>➕</span> Nueva Cotización
-            </button>
+            {!readOnly && (
+              <button
+                onClick={() => handleAbrirInspeccion()}
+                className="px-4 py-2 border border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/30 font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 transition"
+              >
+                <span>📋</span> {inspeccion ? 'Ver / Editar Inspección' : 'Realizar Inspección Técnica'}
+              </button>
+            )}
+            {puedeCrearCotizacion && (
+              <button
+                onClick={handleAbrirModalNuevaCot}
+                className="px-4 py-2 bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-bold rounded-xl text-[0.9em] flex items-center gap-1.5 shadow-sm transition"
+              >
+                <span>➕</span> Nueva Cotización
+              </button>
+            )}
           </div>
         </div>
 
@@ -369,17 +411,31 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
                       {cot.empresa_nombre}
                     </h4>
                   </div>
-                  <button
-                    onClick={() => handleSeleccionarAdjudicada(cot.id)}
-                    className={`px-2.5 py-1 rounded-full text-[0.8em] font-bold transition flex items-center gap-1 ${
-                      esAdjudicada
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-emerald-50 hover:text-emerald-600'
-                    }`}
-                  >
-                    {esAdjudicada ? '✓ Seleccionada' : 'Elegir'}
-                  </button>
+                  {!readOnly ? (
+                    <button
+                      onClick={() => handleSeleccionarAdjudicada(cot.id)}
+                      className={`px-2.5 py-1 rounded-full text-[0.8em] font-bold transition flex items-center gap-1 ${
+                        esAdjudicada
+                          ? 'bg-emerald-600 text-white shadow-sm'
+                          : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 hover:bg-emerald-50 hover:text-emerald-600'
+                      }`}
+                    >
+                      {esAdjudicada ? '✓ Seleccionada' : 'Elegir'}
+                    </button>
+                  ) : (
+                    esAdjudicada && (
+                      <span className="px-2.5 py-1 rounded-full text-[0.8em] font-bold bg-emerald-600 text-white shadow-sm flex items-center gap-1">
+                        ✓ Seleccionada
+                      </span>
+                    )
+                  )}
                 </div>
+
+                {cot.creado_por_nombre && (
+                  <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                    👤 Aportada por <strong className="text-pclr4 dark:text-pdclr4">{cot.creado_por_nombre}</strong>
+                  </p>
+                )}
 
                 {/* Precios */}
                 <div className="p-3 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13">
@@ -442,28 +498,36 @@ export const CampamentoTransporteTab: React.FC<Props> = ({
               </div>
 
               {/* Botones de acción */}
-              <div className="flex items-center justify-between pt-4 mt-4 border-t border-pclr13 dark:border-pdclr13">
-                <button
-                  onClick={() => handleAbrirInspeccion(cot)}
-                  className="text-[0.8em] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1"
-                >
-                  <span>📋</span> Inspeccionar
-                </button>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleEditarCotizacion(cot)}
-                    className="text-[0.8em] font-medium text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 text-pclr7 dark:text-pdclr7 dark:hover:text-pdclr4"
-                  >
-                    Editar
-                  </button>
-                  <button
-                    onClick={() => handleEliminarCotizacion(cot.id)}
-                    className="text-[0.8em] font-medium text-red-600 hover:text-red-700"
-                  >
-                    Eliminar
-                  </button>
+              {(!readOnly || puedeGestionarCotizacion(cot)) && (
+                <div className="flex items-center justify-between pt-4 mt-4 border-t border-pclr13 dark:border-pdclr13">
+                  <div>
+                    {!readOnly && (
+                      <button
+                        onClick={() => handleAbrirInspeccion(cot)}
+                        className="text-[0.8em] font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                      >
+                        <span>📋</span> Inspeccionar
+                      </button>
+                    )}
+                  </div>
+                  {puedeGestionarCotizacion(cot) && (
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleEditarCotizacion(cot)}
+                        className="text-[0.8em] font-medium text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => handleEliminarCotizacion(cot.id)}
+                        className="text-[0.8em] font-medium text-red-600 hover:text-red-700"
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
+              )}
             </div>
           )
         })}
