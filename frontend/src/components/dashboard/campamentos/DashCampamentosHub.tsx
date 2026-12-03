@@ -21,7 +21,13 @@ import { CampamentoEstadiaTab } from './CampamentoEstadiaTab'
 import { CampamentoProgramaTab } from './CampamentoProgramaTab'
 import { DashCampamentoMenuManager } from '../menus/DashCampamentoMenuManager'
 import { generarMomentosGrupalesPredeterminados } from '@/utils/campamento-programa-presets'
-import { generarMenuEnBlanco } from '@/lib/campamento-menu-presets'
+import {
+  DEFAULT_INSUMOS_CATALOGO,
+  DEFAULT_PLANTILLAS,
+  DEFAULT_RECETAS,
+  generarMenuEnBlanco
+} from '@/lib/campamento-menu-presets'
+import { calcularPresupuestoYCompras } from '@/utils/campamento-menu-calculator'
 
 export interface JefaturaResponsable {
   id: string
@@ -163,17 +169,52 @@ export const DashCampamentosHub: React.FC = () => {
     return campamentos.find(c => c.id === selectedCampId) || campamentos[0] || null
   }, [campamentos, selectedCampId])
 
-  // Obtener costo de alimentación desde el menú guardado
+  // Obtener costo de alimentación desde el menú guardado (y recalcular si está desactualizado)
   useEffect(() => {
     async function cargarCostoMenu() {
-      if (!campamentoActivo?.menu_id) {
+      if (!campamentoActivo) {
         setCostoAlimentacion(0)
         return
       }
       try {
-        const menuGuardado = await db.campamento_menus.get(campamentoActivo.menu_id)
-        if (menuGuardado?.costo_total_estimado) {
-          setCostoAlimentacion(menuGuardado.costo_total_estimado)
+        let menuGuardado = campamentoActivo.menu_id
+          ? await db.campamento_menus.get(campamentoActivo.menu_id)
+          : undefined
+
+        if (!menuGuardado) {
+          menuGuardado = await db.campamento_menus
+            .where('actividad_id')
+            .equals(campamentoActivo.id)
+            .first()
+        }
+
+        if (!menuGuardado) {
+          menuGuardado = await db.campamento_menus.get(`menu-${campamentoActivo.id}`)
+        }
+
+        if (menuGuardado) {
+          const [recetasGuardadas, plantillasGuardadas] = await Promise.all([
+            db.campamento_recetas.toArray(),
+            db.campamento_plantillas.toArray()
+          ])
+          const recetas = recetasGuardadas.length > 0 ? recetasGuardadas : DEFAULT_RECETAS
+          const plantillas = plantillasGuardadas.length > 0 ? plantillasGuardadas : DEFAULT_PLANTILLAS
+          const calculo = calcularPresupuestoYCompras(
+            menuGuardado,
+            recetas,
+            DEFAULT_INSUMOS_CATALOGO,
+            plantillas
+          )
+          setCostoAlimentacion(calculo.costoTotal)
+          if (
+            menuGuardado.costo_total_estimado !== calculo.costoTotal ||
+            menuGuardado.costo_por_persona !== calculo.costoPorPersona
+          ) {
+            await db.campamento_menus.update(menuGuardado.id, {
+              costo_total_estimado: calculo.costoTotal,
+              costo_por_persona: calculo.costoPorPersona
+            })
+          }
         } else {
           setCostoAlimentacion(0)
         }
@@ -183,7 +224,7 @@ export const DashCampamentosHub: React.FC = () => {
       }
     }
     cargarCostoMenu()
-  }, [campamentoActivo])
+  }, [campamentoActivo, activeTab])
 
   // Cálculo presupuestario consolidado en tiempo real
   const resultadoPresupuesto = useMemo(() => {
@@ -582,6 +623,7 @@ export const DashCampamentosHub: React.FC = () => {
               actividadIdInicial={campamentoActivo.id}
               diasCampamento={campamentoActivo.dias_totales}
               personasCampamento={resultadoPresupuesto.totalAsistentes}
+              onCostoChange={setCostoAlimentacion}
             />
           )}
 

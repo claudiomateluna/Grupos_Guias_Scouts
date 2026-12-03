@@ -33,12 +33,14 @@ interface Props {
   unidadId?: number | null
   diasCampamento?: number
   personasCampamento?: number
+  onCostoChange?: (costoTotal: number) => void
 }
 
 export const DashCampamentoMenuManager: React.FC<Props> = ({
   actividadIdInicial,
   diasCampamento = 4,
-  personasCampamento = 40
+  personasCampamento = 40,
+  onCostoChange
 }) => {
   const [activeTab, setActiveTab] = useState<'cronograma' | 'compras' | 'presupuesto'>('cronograma')
   const [menu, setMenu] = useState<CampamentoMenu>(() =>
@@ -201,16 +203,40 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
     return calcularPresupuestoYCompras(menu, recetas, DEFAULT_INSUMOS_CATALOGO, plantillas)
   }, [menu, recetas, plantillas])
 
+  // Sincronizar costo calculado con el contenedor padre y auto-reparar registros desactualizados en Dexie
+  useEffect(() => {
+    onCostoChange?.(calculoResultado.costoTotal)
+    if (
+      menu.id &&
+      (menu.costo_total_estimado !== calculoResultado.costoTotal ||
+        menu.costo_por_persona !== calculoResultado.costoPorPersona)
+    ) {
+      db.campamento_menus
+        .update(menu.id, {
+          costo_total_estimado: calculoResultado.costoTotal,
+          costo_por_persona: calculoResultado.costoPorPersona
+        })
+        .catch(err => console.warn('Error sincronizando costo de menú en Dexie:', err))
+    }
+  }, [calculoResultado.costoTotal, calculoResultado.costoPorPersona, menu.id, menu.costo_total_estimado, menu.costo_por_persona, onCostoChange])
+
   // Auto-guardado en Dexie
   const persistirMenu = async (nuevoMenu: CampamentoMenu) => {
     try {
+      const calculoActualizado = calcularPresupuestoYCompras(
+        nuevoMenu,
+        recetas,
+        DEFAULT_INSUMOS_CATALOGO,
+        plantillas
+      )
       const menuConFecha = {
         ...nuevoMenu,
-        costo_total_estimado: calculoResultado.costoTotal,
-        costo_por_persona: calculoResultado.costoPorPersona,
+        costo_total_estimado: calculoActualizado.costoTotal,
+        costo_por_persona: calculoActualizado.costoPorPersona,
         updated_at: new Date().toISOString()
       }
       setMenu(menuConFecha)
+      onCostoChange?.(calculoActualizado.costoTotal)
       await db.campamento_menus.put(menuConFecha)
       setGuardadoStatus('Guardado offline ✓')
       setTimeout(() => setGuardadoStatus(null), 2500)
@@ -256,8 +282,10 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
   // Cargar preset de 4 días (Callejones) o 9 días (Coñaripe)
   const cargarPreset = (dias: number, nombre: string) => {
     if (confirm(`¿Cargar plantilla predeterminada de ${dias} días (${nombre})? Se reiniciará el cronograma de comidas.`)) {
-      const nuevo = generarMenuPredeterminado(`menu-${Date.now()}`, dias, menu.numero_personas)
+      const menuId = menu.id || (actividadIdInicial ? `menu-${actividadIdInicial}` : `menu-${Date.now()}`)
+      const nuevo = generarMenuPredeterminado(menuId, dias, menu.numero_personas)
       nuevo.nombre = `Menú de Campamento: ${nombre}`
+      nuevo.actividad_id = menu.actividad_id || actividadIdInicial || undefined
       persistirMenu(nuevo)
     }
   }
