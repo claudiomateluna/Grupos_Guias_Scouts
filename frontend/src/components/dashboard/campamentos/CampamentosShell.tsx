@@ -46,6 +46,7 @@ export function CampamentosShell({ children }: { children: React.ReactNode }) {
   const [nuevoResponsableId, setNuevoResponsableId] = useState<string>('')
   const [nuevoResponsableNombre, setNuevoResponsableNombre] = useState<string>('')
   const [nuevoResponsableRol, setNuevoResponsableRol] = useState<'Dirigente' | 'Guiadora'>('Dirigente')
+  const [crearRecaudacionTesoreria, setCrearRecaudacionTesoreria] = useState(true)
 
   // Asegurar que usuarios sin acceso completo (ej: NNJ) siempre se mantengan en /presupuesto
   useEffect(() => {
@@ -109,7 +110,8 @@ export function CampamentosShell({ children }: { children: React.ReactNode }) {
       responsable_rol: nuevoResponsableRol,
       asistentes_nnj: nuevoNnj,
       asistentes_jefatura: nuevoJefatura,
-      asistentes_apoderados: nuevoApoderados
+      asistentes_apoderados: nuevoApoderados,
+      crear_recaudacion_tesoreria: crearRecaudacionTesoreria
     })
     setModalNuevoCampAbierto(false)
   }
@@ -484,6 +486,21 @@ export function CampamentosShell({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
               </div>
+
+              <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={crearRecaudacionTesoreria}
+                  onChange={e => setCrearRecaudacionTesoreria(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded text-[#001558] focus:ring-[#001558]"
+                />
+                <span className="text-[0.85em] leading-snug">
+                  <strong className="block text-pclr4 dark:text-pdclr4">Crear recaudación asociada en Tesorería</strong>
+                  <span className="text-pclr7 dark:text-pdclr7">
+                    Permite recibir comprobantes de pago y sincronizar los descuentos individuales con la pestaña Recaudaciones.
+                  </span>
+                </span>
+              </label>
 
               <p className="text-[0.8em] text-pclr7 dark:text-pdclr7 italic">
                 ℹ️ Toda la información (presupuesto, cotizaciones de buses, terrenos, momentos grupales y menú) se creará en blanco lista para planificar desde cero.

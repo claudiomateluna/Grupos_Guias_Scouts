@@ -155,6 +155,8 @@ export interface CampamentoPreparacion {
 
   // Módulos integrados
   menu_id: string
+  recaudacion_id?: string
+  recaudacion_nombre?: string
   cotizaciones_bus: CotizacionBusItem[]
   bus_adjudicado_id?: string
   inspeccion_bus?: InspeccionBusData

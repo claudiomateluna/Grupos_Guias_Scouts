@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
+import Link from 'next/link'
 import type {
   CampamentoPreparacion,
   OtroCostoCampamentoItem,
@@ -42,6 +43,164 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
   const [cargandoNnj, setCargandoNnj] = useState(false)
   const [busquedaNnj, setBusquedaNnj] = useState('')
   const [filtroUnidadNnj, setFiltroUnidadNnj] = useState('todas')
+
+  // Integración con Tesorería -> Recaudaciones
+  const [pagosPorUsuario, setPagosPorUsuario] = useState<Record<string, number>>({})
+  const [totalRecaudadoTesoreria, setTotalRecaudadoTesoreria] = useState<number>(0)
+  const [recaudacionesDisponibles, setRecaudacionesDisponibles] = useState<Array<{ id: string; nombre: string; estado: string }>>([])
+  const [vinculandoRecaudacion, setVinculandoRecaudacion] = useState(false)
+
+  // Cargar datos de la recaudación vinculada (comprobantes validados) o lista de recaudaciones abiertas para vincular
+  useEffect(() => {
+    let cancelado = false
+    async function cargarTesoreria() {
+      try {
+        if (campamento.recaudacion_id) {
+          const { data: comps, error: cErr } = await supabase
+            .from('tesoreria_recaudaciones_comprobantes')
+            .select('id, monto, estado')
+            .eq('recaudacion_id', campamento.recaudacion_id)
+            .eq('estado', 'validado')
+
+          if (!cErr && comps && comps.length > 0) {
+            const compIds = comps.map(c => c.id)
+            const { data: cUsers } = await supabase
+              .from('tesoreria_recaudaciones_comprobantes_usuarios')
+              .select('comprobante_id, usuario_id')
+              .in('comprobante_id', compIds)
+
+            const usuariosPorComp = new Map<string, string[]>()
+            ;(cUsers || []).forEach((cu: any) => {
+              const lista = usuariosPorComp.get(cu.comprobante_id) || []
+              lista.push(cu.usuario_id)
+              usuariosPorComp.set(cu.comprobante_id, lista)
+            })
+
+            const mapaPagos: Record<string, number> = {}
+            let totalVal = 0
+            comps.forEach((c: any) => {
+              const monto = Number(c.monto) || 0
+              totalVal += monto
+              const usuarios = usuariosPorComp.get(c.id) || []
+              if (usuarios.length > 0) {
+                const porUsuario = Math.round(monto / usuarios.length)
+                usuarios.forEach(uid => {
+                  mapaPagos[uid] = (mapaPagos[uid] || 0) + porUsuario
+                })
+              }
+            })
+
+            if (!cancelado) {
+              setPagosPorUsuario(mapaPagos)
+              setTotalRecaudadoTesoreria(totalVal)
+            }
+          } else if (!cancelado) {
+            setPagosPorUsuario({})
+            setTotalRecaudadoTesoreria(0)
+          }
+        } else if (!readOnly) {
+          const { data: recs } = await supabase
+            .from('tesoreria_recaudaciones')
+            .select('id, nombre, estado')
+            .eq('estado', 'abierta')
+            .order('created_at', { ascending: false })
+          if (!cancelado) {
+            setRecaudacionesDisponibles((recs || []) as Array<{ id: string; nombre: string; estado: string }>)
+            setPagosPorUsuario({})
+            setTotalRecaudadoTesoreria(0)
+          }
+        }
+      } catch (err) {
+        console.warn('Error sincronizando recaudación de Tesorería:', err)
+      }
+    }
+
+    cargarTesoreria()
+    return () => {
+      cancelado = true
+    }
+  }, [campamento.recaudacion_id, readOnly])
+
+  const crearYVincularRecaudacion = async () => {
+    if (readOnly || !perfil) return
+    setVinculandoRecaudacion(true)
+    try {
+      const hoy = new Date().toISOString().split('T')[0]
+      const nombreRec = `Campamento: ${campamento.nombre}`
+      const payload: Record<string, any> = {
+        nombre: nombreRec,
+        fecha_inicio: hoy,
+        plazo_maximo: campamento.fecha_inicio || hoy,
+        unidad: 'Grupal',
+        creado_por: perfil.id,
+        estado: 'abierta'
+      }
+      const grupoId = (perfil as any)?.grupo_id
+      if (grupoId) payload.grupo_id = grupoId
+
+      const { data, error } = await supabase
+        .from('tesoreria_recaudaciones')
+        .insert(payload)
+        .select('id, nombre')
+        .single()
+
+      if (error) throw error
+      if (data?.id) {
+        onUpdateCampamento({
+          recaudacion_id: data.id,
+          recaudacion_nombre: data.nombre || nombreRec
+        })
+
+        // Sincronizar descuentos individuales ya existentes hacia la nueva recaudación
+        const descuentosExistentes = (campamento.participantes_nnj || []).filter(
+          p => (p.descuento_individual_clp || 0) > 0
+        )
+        if (descuentosExistentes.length > 0) {
+          await supabase.from('tesoreria_recaudaciones_descuentos').upsert(
+            descuentosExistentes.map(p => ({
+              recaudacion_id: data.id,
+              usuario_id: p.perfil_id,
+              descuento: p.descuento_individual_clp,
+              motivo: 'Aporte campañas económicas (Campamento)',
+              registrado_por: perfil.id
+            })),
+            { onConflict: 'recaudacion_id,usuario_id' }
+          )
+        }
+      }
+    } catch (err) {
+      console.error('Error creando recaudación en Tesorería:', err)
+      alert('No se pudo crear la recaudación en Tesorería. Verifica tu conexión o permisos.')
+    } finally {
+      setVinculandoRecaudacion(false)
+    }
+  }
+
+  const sincronizarDescuentoEnTesoreria = async (usuarioId: string, descuento: number) => {
+    if (readOnly || !campamento.recaudacion_id || !perfil) return
+    try {
+      if (descuento <= 0) {
+        await supabase
+          .from('tesoreria_recaudaciones_descuentos')
+          .delete()
+          .eq('recaudacion_id', campamento.recaudacion_id)
+          .eq('usuario_id', usuarioId)
+      } else {
+        await supabase.from('tesoreria_recaudaciones_descuentos').upsert(
+          {
+            recaudacion_id: campamento.recaudacion_id,
+            usuario_id: usuarioId,
+            descuento,
+            motivo: 'Aporte campañas económicas (Campamento)',
+            registrado_por: perfil.id
+          },
+          { onConflict: 'recaudacion_id,usuario_id' }
+        )
+      }
+    } catch (err) {
+      console.warn('Error sincronizando descuento individual en Tesorería:', err)
+    }
+  }
 
   useEffect(() => {
     let cancelado = false
@@ -352,136 +511,143 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
           </div>
         )}
 
-        {/* Conteo de asistentes */}
+        {/* Conteo de asistentes y ajustes financieros (Grilla balanceada 3 + 2) */}
         {readOnly ? (
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
-              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
-                Lobatos / Scouts / Guías (NNJ)
-              </span>
-              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
-                {campamento.asistentes_nnj} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">participantes</span>
-              </p>
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+                <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                  Lobatos / Scouts / Guías (NNJ)
+                </span>
+                <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                  {campamento.asistentes_nnj} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">participantes</span>
+                </p>
+              </div>
+
+              <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+                <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                  Guiadoras y Dirigentes
+                </span>
+                <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                  {campamento.asistentes_jefatura} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">dirigentes/guiadoras</span>
+                </p>
+              </div>
+
+              <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+                <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                  Apoderados de Apoyo / Cocina
+                </span>
+                <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                  {campamento.asistentes_apoderados} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">apoyo</span>
+                </p>
+              </div>
             </div>
 
-            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
-              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
-                Guiadoras y Dirigentes
-              </span>
-              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
-                {campamento.asistentes_jefatura} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">dirigentes/guiadoras</span>
-              </p>
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
+                <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
+                  Margen de Imprevistos
+                </span>
+                <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
+                  {campamento.margen_imprevistos_pct}% <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">contingencia</span>
+                </p>
+              </div>
 
-            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
-              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
-                Apoderados de Apoyo / Cocina
-              </span>
-              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
-                {campamento.asistentes_apoderados} <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">apoyo</span>
-              </p>
-            </div>
-
-            <div className="bg-pclr2 dark:bg-pdclr2 p-3.5 rounded-xl border border-pclr13 dark:border-pdclr13">
-              <span className="block text-[0.85em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">
-                Margen de Imprevistos
-              </span>
-              <p className="text-[1.4em] font-black text-pclr4 dark:text-pdclr4">
-                {campamento.margen_imprevistos_pct}% <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">contingencia</span>
-              </p>
+              <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60">
+                <span className="block text-[0.85em] font-semibold text-emerald-800 dark:text-emerald-300 mb-1">
+                  💰 Aporte general por campañas económicas
+                </span>
+                <p className="text-[1.4em] font-black text-emerald-700 dark:text-emerald-400">
+                  -${(campamento.aporte_campanas_economicas_clp || 0).toLocaleString('es-CL')}{' '}
+                  <span className="text-[0.55em] font-normal text-pclr7 dark:text-pdclr7">descontado del total</span>
+                </p>
+              </div>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-                Lobatos / Scouts / Guías (NNJ)
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={campamento.asistentes_nnj}
-                onChange={e => onUpdateCampamento({ asistentes_nnj: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-              />
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                  Lobatos / Scouts / Guías (NNJ)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  value={campamento.asistentes_nnj}
+                  onChange={e => onUpdateCampamento({ asistentes_nnj: Math.max(0, Number(e.target.value) || 0) })}
+                  className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.15em] font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                  Guiadoras y Dirigentes
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={campamento.asistentes_jefatura}
+                  onChange={e => onUpdateCampamento({ asistentes_jefatura: Math.max(0, Number(e.target.value) || 0) })}
+                  className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.15em] font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                  Apoderados de Apoyo / Cocina
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={campamento.asistentes_apoderados}
+                  onChange={e => onUpdateCampamento({ asistentes_apoderados: Math.max(0, Number(e.target.value) || 0) })}
+                  className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.15em] font-bold"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-                Guiadoras y Dirigentes
-              </label>
-              <input
-                type="number"
-                min={0}
-                value={campamento.asistentes_jefatura}
-                onChange={e => onUpdateCampamento({ asistentes_jefatura: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-              />
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
+                  Margen de Imprevistos (%)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={25}
+                  value={campamento.margen_imprevistos_pct}
+                  onChange={e => onUpdateCampamento({ margen_imprevistos_pct: Math.max(0, Number(e.target.value) || 0) })}
+                  className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.15em] font-bold"
+                />
+              </div>
 
-            <div>
-              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-                Apoderados de Apoyo / Cocina
-              </label>
-              <input
-                type="number"
-                min={0}
-                value={campamento.asistentes_apoderados}
-                onChange={e => onUpdateCampamento({ asistentes_apoderados: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4 mb-1">
-                Margen de Imprevistos (%)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={25}
-                value={campamento.margen_imprevistos_pct}
-                onChange={e => onUpdateCampamento({ margen_imprevistos_pct: Math.max(0, Number(e.target.value) || 0) })}
-                className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.2em] font-bold"
-              />
+              <div>
+                <label className="block text-[0.9em] font-semibold text-emerald-700 dark:text-emerald-400 mb-1">
+                  💰 Aporte general por campañas económicas ($ CLP)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 dark:text-emerald-400 font-bold">-$</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={10000}
+                    value={campamento.aporte_campanas_economicas_clp || 0}
+                    onChange={e =>
+                      onUpdateCampamento({
+                        aporte_campanas_economicas_clp: Math.max(0, Number(e.target.value) || 0)
+                      })
+                    }
+                    className="w-full pl-9 pr-3 py-2 border border-emerald-300 dark:border-emerald-800 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.15em] font-bold text-emerald-700 dark:text-emerald-400"
+                  />
+                </div>
+                <p className="text-[0.8em] text-pclr7 dark:text-pdclr7 mt-1">
+                  Fondos reunidos durante el año que se descuentan del costo total del campamento.
+                </p>
+              </div>
             </div>
           </div>
         )}
-
-        {/* Aporte general por campañas económicas */}
-        <div className="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="font-semibold text-pclr4 dark:text-pdclr4 text-[0.95em] flex items-center gap-1.5">
-              <span>💰</span> Aporte general por campañas económicas ($ CLP)
-            </span>
-            <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
-              Fondos reunidos durante el año en actividades económicas del grupo. Se descuentan directamente del costo total del campamento.
-            </p>
-          </div>
-          {readOnly ? (
-            <div className="shrink-0 text-right">
-              <span className="text-[1.3em] font-black text-emerald-700 dark:text-emerald-400">
-                -${(campamento.aporte_campanas_economicas_clp || 0).toLocaleString('es-CL')}
-              </span>
-            </div>
-          ) : (
-            <div className="relative w-full sm:w-52 shrink-0">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 dark:text-emerald-400 font-bold">-$</span>
-              <input
-                type="number"
-                min={0}
-                step={10000}
-                value={campamento.aporte_campanas_economicas_clp || 0}
-                onChange={e =>
-                  onUpdateCampamento({
-                    aporte_campanas_economicas_clp: Math.max(0, Number(e.target.value) || 0)
-                  })
-                }
-                className="w-full pl-9 pr-3 py-2 border border-emerald-300 dark:border-emerald-800 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.1em] font-bold text-emerald-700 dark:text-emerald-400 text-right"
-              />
-            </div>
-          )}
-        </div>
 
         {/* Toggles o estado de exención */}
         {readOnly ? (
@@ -737,6 +903,82 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
           )}
         </div>
 
+        {/* Vínculo con Recaudación de Tesorería */}
+        <div className="p-3 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-[0.85em]">
+          {campamento.recaudacion_id ? (
+            <>
+              <div className="space-y-0.5">
+                <p className="font-semibold text-pclr4 dark:text-pdclr4 flex items-center gap-1.5">
+                  <span>🏦</span> Recaudación vinculada en Tesorería:{' '}
+                  <span className="text-emerald-700 dark:text-emerald-400">
+                    {campamento.recaudacion_nombre || 'Recaudación de Campamento'}
+                  </span>
+                </p>
+                <p className="text-[0.9em] text-pclr7 dark:text-pdclr7">
+                  Total recaudado validado:{' '}
+                  <strong className="text-pclr4 dark:text-pdclr4">
+                    ${totalRecaudadoTesoreria.toLocaleString('es-CL')}
+                  </strong>
+                  {!readOnly && ' • Los descuentos individuales se sincronizan automáticamente con Tesorería.'}
+                </p>
+              </div>
+              <Link
+                href="/panel/tesoreria/recaudaciones"
+                className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-semibold transition whitespace-nowrap self-start sm:self-auto"
+              >
+                {readOnly ? 'Subir comprobante en Tesorería ↗' : 'Ver en Tesorería ↗'}
+              </Link>
+            </>
+          ) : !readOnly ? (
+            <>
+              <div>
+                <p className="font-semibold text-pclr4 dark:text-pdclr4">
+                  🏦 Este campamento aún no tiene una recaudación vinculada en Tesorería
+                </p>
+                <p className="text-[0.9em] text-pclr7 dark:text-pdclr7">
+                  Crea una recaudación automática o vincula una existente para recibir pagos y sincronizar descuentos.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {recaudacionesDisponibles.length > 0 && (
+                  <select
+                    defaultValue=""
+                    onChange={e => {
+                      const sel = recaudacionesDisponibles.find(r => r.id === e.target.value)
+                      if (sel) {
+                        onUpdateCampamento({
+                          recaudacion_id: sel.id,
+                          recaudacion_nombre: sel.nombre
+                        })
+                      }
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 text-[0.95em]"
+                  >
+                    <option value="" disabled>Vincular existente...</option>
+                    {recaudacionesDisponibles.map(r => (
+                      <option key={r.id} value={r.id}>
+                        {r.nombre}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  disabled={vinculandoRecaudacion}
+                  onClick={crearYVincularRecaudacion}
+                  className="px-3 py-1.5 rounded-lg bg-[#cb3327] hover:bg-[#b02920] disabled:opacity-60 text-white font-semibold transition whitespace-nowrap"
+                >
+                  {vinculandoRecaudacion ? 'Creando...' : '+ Crear Recaudación'}
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="text-pclr7 dark:text-pdclr7">
+              🏦 Aún no se ha habilitado una recaudación de Tesorería para este campamento.
+            </p>
+          )}
+        </div>
+
         {cargandoNnj ? (
           <p className="text-[0.85em] text-pclr7 dark:text-pdclr7 italic py-4 text-center">
             Cargando listado de NNJ...
@@ -752,6 +994,8 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
               {listaNnjCombinada.map(p => {
                 const descuento = Math.max(0, p.descuento_individual_clp || 0)
                 const cuotaFinal = Math.max(0, resultado.cuotaPorPersona - descuento)
+                const pagado = pagosPorUsuario[p.perfil_id] || 0
+                const saldoPendiente = Math.max(0, cuotaFinal - pagado)
                 return (
                   <div
                     key={p.perfil_id}
@@ -777,7 +1021,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2 text-center pt-2 border-t border-pclr13 dark:border-pdclr13">
+                    <div className={`grid ${campamento.recaudacion_id ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'} gap-2 text-center pt-2 border-t border-pclr13 dark:border-pdclr13`}>
                       <div>
                         <span className="block text-[0.8em] text-pclr7 dark:text-pdclr7">Cuota Base</span>
                         <span className="font-bold text-pclr4 dark:text-pdclr4">
@@ -790,10 +1034,20 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                           -${descuento.toLocaleString('es-CL')}
                         </span>
                       </div>
+                      {campamento.recaudacion_id && (
+                        <div>
+                          <span className="block text-[0.8em] text-pclr7 dark:text-pdclr7">Pagado</span>
+                          <span className="font-bold text-blue-600 dark:text-blue-400">
+                            ${pagado.toLocaleString('es-CL')}
+                          </span>
+                        </div>
+                      )}
                       <div>
-                        <span className="block text-[0.8em] text-pclr7 dark:text-pdclr7">Total a Pagar</span>
+                        <span className="block text-[0.8em] text-pclr7 dark:text-pdclr7">
+                          {campamento.recaudacion_id ? 'Saldo Pendiente' : 'Total a Pagar'}
+                        </span>
                         <span className="font-black text-[1.1em] text-[#001558]">
-                          ${cuotaFinal.toLocaleString('es-CL')}
+                          ${(campamento.recaudacion_id ? saldoPendiente : cuotaFinal).toLocaleString('es-CL')}
                         </span>
                       </div>
                     </div>
@@ -844,12 +1098,20 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                       <th className="px-3 py-2 text-right">Cuota Base</th>
                       <th className="px-3 py-2 text-right">Descuento Individual ($ CLP)</th>
                       <th className="px-3 py-2 text-right">Cuota Final</th>
+                      {campamento.recaudacion_id && (
+                        <>
+                          <th className="px-3 py-2 text-right">Pagado (Tesorería)</th>
+                          <th className="px-3 py-2 text-right">Saldo Pendiente</th>
+                        </>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-pclr13 dark:divide-pdclr13">
                     {listaNnjFiltrada.map(p => {
                       const descuento = Math.max(0, p.descuento_individual_clp || 0)
                       const cuotaFinal = Math.max(0, resultado.cuotaPorPersona - descuento)
+                      const pagado = pagosPorUsuario[p.perfil_id] || 0
+                      const saldoPendiente = Math.max(0, cuotaFinal - pagado)
                       return (
                         <tr
                           key={p.perfil_id}
@@ -889,6 +1151,12 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                                     descuento_individual_clp: Math.max(0, Number(e.target.value) || 0)
                                   })
                                 }
+                                onBlur={e =>
+                                  sincronizarDescuentoEnTesoreria(
+                                    p.perfil_id,
+                                    Math.max(0, Number(e.target.value) || 0)
+                                  )
+                                }
                                 className="w-28 pl-7 pr-2 py-1 text-right font-bold border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-emerald-700 dark:text-emerald-400"
                               />
                             </div>
@@ -896,6 +1164,16 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                           <td className="px-3 py-2 text-right font-bold text-pclr4 dark:text-pdclr4 whitespace-nowrap">
                             {p.asiste ? `$${cuotaFinal.toLocaleString('es-CL')}` : '—'}
                           </td>
+                          {campamento.recaudacion_id && (
+                            <>
+                              <td className="px-3 py-2 text-right font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                                {p.asiste ? `$${pagado.toLocaleString('es-CL')}` : '—'}
+                              </td>
+                              <td className="px-3 py-2 text-right font-bold text-[#001558] whitespace-nowrap">
+                                {p.asiste ? `$${saldoPendiente.toLocaleString('es-CL')}` : '—'}
+                              </td>
+                            </>
+                          )}
                         </tr>
                       )
                     })}
@@ -912,7 +1190,7 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                         <td className="px-3 py-2 text-right text-emerald-700 dark:text-emerald-400">
                           -${resultado.totalDescuentosIndividuales.toLocaleString('es-CL')}
                         </td>
-                        <td className="px-3 py-2 text-right text-[#001558]">
+                        <td className="px-3 py-2 text-right">
                           $
                           {listaNnjCombinada
                             .filter(p => p.asiste)
@@ -922,6 +1200,27 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                             )
                             .toLocaleString('es-CL')}
                         </td>
+                        {campamento.recaudacion_id && (
+                          <>
+                            <td className="px-3 py-2 text-right text-blue-600 dark:text-blue-400">
+                              $
+                              {listaNnjCombinada
+                                .filter(p => p.asiste)
+                                .reduce((sum, p) => sum + (pagosPorUsuario[p.perfil_id] || 0), 0)
+                                .toLocaleString('es-CL')}
+                            </td>
+                            <td className="px-3 py-2 text-right text-[#001558]">
+                              $
+                              {listaNnjCombinada
+                                .filter(p => p.asiste)
+                                .reduce((sum, p) => {
+                                  const cuotaF = Math.max(0, resultado.cuotaPorPersona - Math.max(0, p.descuento_individual_clp || 0))
+                                  return sum + Math.max(0, cuotaF - (pagosPorUsuario[p.perfil_id] || 0))
+                                }, 0)
+                                .toLocaleString('es-CL')}
+                            </td>
+                          </>
+                        )}
                       </tr>
                     </tfoot>
                   )}

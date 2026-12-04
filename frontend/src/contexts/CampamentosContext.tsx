@@ -39,6 +39,7 @@ export interface NuevoCampamentoInput {
   asistentes_nnj: number
   asistentes_jefatura: number
   asistentes_apoderados: number
+  crear_recaudacion_tesoreria?: boolean
 }
 
 interface CampamentosContextValue {
@@ -349,6 +350,38 @@ export function CampamentosProvider({ children }: { children: React.ReactNode })
       updated_at: new Date().toISOString()
     }
 
+    // Crear recaudación asociada en Tesorería si está habilitado
+    if (input.crear_recaudacion_tesoreria !== false && currentUserId) {
+      try {
+        const hoy = new Date().toISOString().split('T')[0]
+        const nombreRec = `Campamento: ${nuevo.nombre}`
+        const payload: Record<string, any> = {
+          nombre: nombreRec,
+          fecha_inicio: hoy,
+          plazo_maximo: nuevo.fecha_inicio || hoy,
+          unidad: 'Grupal',
+          creado_por: currentUserId,
+          estado: 'abierta'
+        }
+        const grupoId = (perfil as any)?.grupo_id
+        if (grupoId) {
+          payload.grupo_id = grupoId
+        }
+        const { data: recCreada, error: recErr } = await supabase
+          .from('tesoreria_recaudaciones')
+          .insert(payload)
+          .select('id, nombre')
+          .single()
+
+        if (!recErr && recCreada?.id) {
+          nuevo.recaudacion_id = recCreada.id
+          nuevo.recaudacion_nombre = recCreada.nombre || nombreRec
+        }
+      } catch (err) {
+        console.warn('No se pudo crear la recaudación asociada en Tesorería (se puede vincular luego):', err)
+      }
+    }
+
     // Importar dinámicamente generarMenuEnBlanco solo al crear un nuevo campamento
     const { generarMenuEnBlanco } = await import('@/lib/campamento-menu-presets')
     const totalComensales = nuevo.asistentes_nnj + nuevo.asistentes_jefatura + nuevo.asistentes_apoderados
@@ -362,9 +395,13 @@ export function CampamentosProvider({ children }: { children: React.ReactNode })
     setCampamentos(prev => [nuevo, ...prev])
     setSelectedCampId(nuevo.id)
     setCostoAlimentacion(0)
-    setGuardadoStatus('¡Nuevo campamento en blanco creado! ✓')
+    setGuardadoStatus(
+      nuevo.recaudacion_id
+        ? '¡Campamento y recaudación en Tesorería creados! ✓'
+        : '¡Nuevo campamento en blanco creado! ✓'
+    )
     setTimeout(() => setGuardadoStatus(null), 3000)
-  }, [])
+  }, [currentUserId, perfil])
 
   const handleEliminarCampamento = useCallback(async (campId: string) => {
     if (!esAdmin) {
