@@ -922,12 +922,35 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
                   {!readOnly && ' • Los descuentos individuales se sincronizan automáticamente con Tesorería.'}
                 </p>
               </div>
-              <Link
-                href="/panel/tesoreria/recaudaciones"
-                className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-semibold transition whitespace-nowrap self-start sm:self-auto"
-              >
-                {readOnly ? 'Subir comprobante en Tesorería ↗' : 'Ver en Tesorería ↗'}
-              </Link>
+              <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+                <Link
+                  href="/panel/tesoreria/recaudaciones"
+                  className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr1 dark:bg-pdclr1 hover:bg-pclr3 dark:hover:bg-pdclr3 text-pclr4 dark:text-pdclr4 font-semibold transition whitespace-nowrap"
+                >
+                  {readOnly ? 'Subir comprobante en Tesorería ↗' : 'Ver en Tesorería ↗'}
+                </Link>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        confirm(
+                          `¿Desvincular la recaudación "${campamento.recaudacion_nombre || 'actual'}" de este campamento?\n\nLa recaudación y sus pagos seguirán existiendo en Tesorería sin borrarse.`
+                        )
+                      ) {
+                        onUpdateCampamento({
+                          recaudacion_id: undefined,
+                          recaudacion_nombre: undefined
+                        })
+                      }
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 font-semibold transition whitespace-nowrap"
+                    title="Deshacer vinculación con esta recaudación (no elimina los datos de Tesorería)"
+                  >
+                    Desvincular
+                  </button>
+                )}
+              </div>
             </>
           ) : !readOnly ? (
             <>
