@@ -93,8 +93,14 @@ export interface CotizacionLugarItem {
   monto_total_calculado_clp: number
   tiene_agua_potable: boolean
   tiene_banos_letrinas: boolean
+  tiene_banos?: boolean
+  tiene_letrinas?: boolean
   tiene_luz_electrica: boolean
+  tiene_duchas?: boolean
+  tiene_agua_caliente?: boolean
+  permite_fogatas?: boolean
   es_uso_exclusivo?: boolean
+  fecha_cotizacion?: string
   cercania_posta_km?: number
   observaciones?: string
   fotos?: FotoCotizacionLugar[]

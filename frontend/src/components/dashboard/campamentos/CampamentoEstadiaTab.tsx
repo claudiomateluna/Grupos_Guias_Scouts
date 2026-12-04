@@ -1,7 +1,17 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import type { CotizacionLugarItem, FotoCotizacionLugar } from '@/types/campamento-preparacion'
+import { db } from '@/lib/db'
+import { formatearFechaDDMMYYYY } from '@/utils/campamento-presupuesto-global'
+
+const hoyISO = () => new Date().toISOString().split('T')[0]
+
+const tieneBanos = (l: CotizacionLugarItem) => l.tiene_banos ?? l.tiene_banos_letrinas ?? false
+const tieneLetrinas = (l: CotizacionLugarItem) => l.tiene_letrinas ?? false
+
+const claveLugar = (l: Pick<CotizacionLugarItem, 'nombre_lugar' | 'comuna_region'>) =>
+  `${(l.nombre_lugar || '').trim().toLowerCase()}|${(l.comuna_region || '').trim().toLowerCase()}`
 
 const aplicarMascaraTelefono = (val: string) => {
   let d = val.replace(/\D/g, '')
@@ -53,6 +63,113 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     !readOnly || (puedeAportarCotizaciones && !!currentUserId && lugar.creado_por_id === currentUserId)
 
   const [editandoLugar, setEditandoLugar] = useState<CotizacionLugarItem | null>(null)
+  const [lugaresHistoricos, setLugaresHistoricos] = useState<CotizacionLugarItem[]>([])
+  const [filtroHistorico, setFiltroHistorico] = useState('')
+  const [ordenColumna, setOrdenColumna] = useState<'fecha_cotizacion' | 'nombre_lugar' | 'comuna_region' | 'valor_unitario_clp'>('fecha_cotizacion')
+  const [ordenAsc, setOrdenAsc] = useState(false)
+
+  // Cargar histórico persistente de lugares cotizados (Dexie histórico + todos los campamentos)
+  useEffect(() => {
+    let cancelado = false
+    async function cargarHistorico() {
+      try {
+        const [guardados, campamentos] = await Promise.all([
+          db.campamento_lugares_historico.toArray(),
+          db.campamento_preparaciones.toArray()
+        ])
+        const todos: CotizacionLugarItem[] = [...guardados]
+        campamentos.forEach(c => {
+          ;(c.cotizaciones_lugar || []).forEach(l => todos.push(l))
+        })
+
+        // Deduplicar por nombre + comuna conservando la cotización más reciente
+        const mapa = new Map<string, CotizacionLugarItem>()
+        for (const item of todos) {
+          if (!item.nombre_lugar?.trim()) continue
+          const clave = claveLugar(item)
+          const existente = mapa.get(clave)
+          if (!existente) {
+            mapa.set(clave, item)
+          } else {
+            const fechaItem = item.fecha_cotizacion || ''
+            const fechaExistente = existente.fecha_cotizacion || ''
+            if (fechaItem >= fechaExistente) {
+              mapa.set(clave, item)
+            }
+          }
+        }
+
+        if (!cancelado) {
+          setLugaresHistoricos(Array.from(mapa.values()))
+        }
+      } catch (err) {
+        console.warn('Error cargando histórico de lugares:', err)
+      }
+    }
+    cargarHistorico()
+    return () => {
+      cancelado = true
+    }
+  }, [cotizaciones])
+
+  const clavesEnCampamentoActual = useMemo(() => {
+    return new Set(cotizaciones.map(l => claveLugar(l)))
+  }, [cotizaciones])
+
+  const historicoFiltradoYOrdenado = useMemo(() => {
+    const q = filtroHistorico.trim().toLowerCase()
+    const filtrados = lugaresHistoricos.filter(l => {
+      if (!q) return true
+      return (
+        (l.nombre_lugar || '').toLowerCase().includes(q) ||
+        (l.comuna_region || '').toLowerCase().includes(q) ||
+        (l.contacto_nombre || '').toLowerCase().includes(q)
+      )
+    })
+
+    return [...filtrados].sort((a, b) => {
+      let cmp = 0
+      if (ordenColumna === 'valor_unitario_clp') {
+        cmp = (a.valor_unitario_clp || 0) - (b.valor_unitario_clp || 0)
+      } else {
+        const va = String(a[ordenColumna] || '').toLowerCase()
+        const vb = String(b[ordenColumna] || '').toLowerCase()
+        cmp = va.localeCompare(vb, 'es')
+      }
+      return ordenAsc ? cmp : -cmp
+    })
+  }, [lugaresHistoricos, filtroHistorico, ordenColumna, ordenAsc])
+
+  const toggleOrden = (col: typeof ordenColumna) => {
+    if (ordenColumna === col) {
+      setOrdenAsc(prev => !prev)
+    } else {
+      setOrdenColumna(col)
+      setOrdenAsc(col !== 'fecha_cotizacion')
+    }
+  }
+
+  const incluirDesdeHistorico = (lugar: CotizacionLugarItem) => {
+    if (!puedeCrearCotizacion) return
+    if (clavesEnCampamentoActual.has(claveLugar(lugar))) return
+
+    const montoTotal =
+      lugar.modalidad_cobro === 'por_persona_dia'
+        ? totalAsistentes * Math.max(1, diasTotales) * lugar.valor_unitario_clp
+        : lugar.valor_unitario_clp
+
+    const copia: CotizacionLugarItem = {
+      ...lugar,
+      id: `lug-${Date.now()}`,
+      adjudicada: false,
+      monto_total_calculado_clp: montoTotal,
+      fotos: [...(lugar.fotos || [])],
+      creado_por_id: currentUserId || lugar.creado_por_id,
+      creado_por_nombre: currentUserNombre || lugar.creado_por_nombre
+    }
+
+    onUpdateCotizaciones([...cotizaciones, copia], lugarAdjudicadoId)
+  }
 
   const handleAdjuntarFotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
@@ -150,20 +267,36 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
       montoTotal = totalAsistentes * Math.max(1, diasTotales) * editandoLugar.valor_unitario_clp
     }
 
+    const banos = editandoLugar.tiene_banos ?? editandoLugar.tiene_banos_letrinas ?? false
+    const letrinas = editandoLugar.tiene_letrinas ?? false
+
     const lugarListo: CotizacionLugarItem =
       index >= 0
         ? {
             ...editandoLugar,
+            tiene_banos: banos,
+            tiene_letrinas: letrinas,
+            tiene_banos_letrinas: banos || letrinas,
+            fecha_cotizacion: editandoLugar.fecha_cotizacion || hoyISO(),
             adjudicada: readOnly ? cotizaciones[index].adjudicada : editandoLugar.adjudicada,
             monto_total_calculado_clp: montoTotal
           }
         : {
             ...editandoLugar,
+            tiene_banos: banos,
+            tiene_letrinas: letrinas,
+            tiene_banos_letrinas: banos || letrinas,
+            fecha_cotizacion: editandoLugar.fecha_cotizacion || hoyISO(),
             creado_por_id: editandoLugar.creado_por_id || currentUserId,
             creado_por_nombre: editandoLugar.creado_por_nombre || currentUserNombre,
             adjudicada: readOnly ? false : editandoLugar.adjudicada,
             monto_total_calculado_clp: montoTotal
           }
+
+    // Persistir también en el catálogo histórico global de lugares
+    db.campamento_lugares_historico
+      .put({ ...lugarListo, adjudicada: false })
+      .catch(err => console.warn('Error guardando lugar en histórico:', err))
 
     let nuevas: CotizacionLugarItem[]
     if (index >= 0) {
@@ -180,7 +313,11 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
   const eliminarLugar = (id: string) => {
     const objetivo = cotizaciones.find(l => l.id === id)
     if (!objetivo || !puedeGestionarCotizacion(objetivo)) return
-    if (confirm('¿Eliminar esta cotización de terreno?')) {
+    if (confirm('¿Quitar esta cotización del campamento actual? (El lugar permanecerá en el histórico inferior)')) {
+      // Asegurar que permanezca en el histórico antes de quitarlo del campamento actual
+      db.campamento_lugares_historico
+        .put({ ...objetivo, adjudicada: false })
+        .catch(err => console.warn('Error respaldando lugar en histórico:', err))
       const nuevas = cotizaciones.filter(l => l.id !== id)
       const nuevoAdjudicadoId = lugarAdjudicadoId === id ? undefined : lugarAdjudicadoId
       onUpdateCotizaciones(nuevas, nuevoAdjudicadoId)
@@ -213,8 +350,14 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 monto_total_calculado_clp: 0,
                 tiene_agua_potable: true,
                 tiene_banos_letrinas: true,
+                tiene_banos: true,
+                tiene_letrinas: false,
                 tiene_luz_electrica: false,
+                tiene_duchas: false,
+                tiene_agua_caliente: false,
+                permite_fogatas: false,
                 es_uso_exclusivo: false,
+                fecha_cotizacion: hoyISO(),
                 cercania_posta_km: 5,
                 fotos: [],
                 redes_sociales: '',
@@ -275,6 +418,11 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                       <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
                         📍 {l.comuna_region || 'Ubicación no especificada'}
                       </p>
+                      {l.fecha_cotizacion && (
+                        <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                          📅 Cotizado el <strong className="text-pclr4 dark:text-pdclr4">{formatearFechaDDMMYYYY(l.fecha_cotizacion)}</strong>
+                        </p>
+                      )}
                       {(l.contacto_nombre || l.telefono) && (
                         <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
                           Contacto: {l.contacto_nombre} {l.telefono ? `(${l.telefono})` : ''}
@@ -290,7 +438,15 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     {puedeGestionarCotizacion(l) && (
                       <div className="flex gap-1">
                         <button
-                          onClick={() => setEditandoLugar({ ...l, fotos: [...(l.fotos || [])] })}
+                          onClick={() =>
+                            setEditandoLugar({
+                              ...l,
+                              tiene_banos: tieneBanos(l),
+                              tiene_letrinas: tieneLetrinas(l),
+                              fecha_cotizacion: l.fecha_cotizacion || hoyISO(),
+                              fotos: [...(l.fotos || [])]
+                            })
+                          }
                           className="p-1.5 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-pclr7 dark:text-pdclr7 text-[0.9em]"
                           title="Editar"
                         >
@@ -332,12 +488,32 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     <span className={`px-2 py-0.5 rounded-full ${l.tiene_agua_potable ? 'bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300' : 'bg-red-100 text-red-700'}`}>
                       {l.tiene_agua_potable ? '💧 Agua Potable' : '⚠️ Sin Agua Potable'}
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full ${l.tiene_banos_letrinas ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-red-100 text-red-700'}`}>
-                      {l.tiene_banos_letrinas ? '🚻 Baños / Letrinas' : '⚠️ Sin Baños'}
+                    <span className={`px-2 py-0.5 rounded-full ${tieneBanos(l) ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7'}`}>
+                      {tieneBanos(l) ? '🚻 Tiene Baños' : 'Sin Baños'}
                     </span>
+                    {tieneLetrinas(l) && (
+                      <span className="px-2 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300">
+                        🚽 Tiene Letrinas
+                      </span>
+                    )}
                     <span className={`px-2 py-0.5 rounded-full ${l.tiene_luz_electrica ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300' : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7'}`}>
-                      {l.tiene_luz_electrica ? '⚡ Luz Eléctrica' : 'Sin Luz (Rústico)'}
+                      {l.tiene_luz_electrica ? '⚡ Electricidad' : 'Sin Electricidad'}
                     </span>
+                    {l.tiene_duchas && (
+                      <span className="px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300">
+                        🚿 Duchas
+                      </span>
+                    )}
+                    {l.tiene_agua_caliente && (
+                      <span className="px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300">
+                        🌡️ Agua Caliente
+                      </span>
+                    )}
+                    {l.permite_fogatas && (
+                      <span className="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300">
+                        🔥 Permite Fogatas
+                      </span>
+                    )}
                     {l.es_uso_exclusivo && (
                       <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-semibold">
                         🔒 Uso Exclusivo
@@ -436,6 +612,151 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
         </div>
       )}
 
+      {/* Histórico de Lugares Cotizados (Vista tipo Excel) */}
+      {lugaresHistoricos.length > 0 && (
+        <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-5 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pclr13 dark:border-pdclr13 pb-3">
+            <div>
+              <h4 className="font-semibold text-[1.1em] text-pclr4 dark:text-pdclr4 flex items-center gap-2">
+                <span>📋</span> Histórico de Lugares Cotizados ({lugaresHistoricos.length})
+              </h4>
+              <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                Registro permanente de terrenos cotizados anteriormente. Puedes incluir cualquiera en la cotización de este campamento.
+              </p>
+            </div>
+            <input
+              type="text"
+              value={filtroHistorico}
+              onChange={e => setFiltroHistorico(e.target.value)}
+              placeholder="Buscar lugar, comuna o contacto..."
+              className="w-full sm:w-64 px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.85em]"
+            />
+          </div>
+
+          <div className="overflow-x-auto border border-pclr13 dark:border-pdclr13 rounded-xl">
+            <table className="w-full text-left border-collapse text-[0.85em]">
+              <thead>
+                <tr className="bg-pclr2 dark:bg-pdclr2 border-b border-pclr13 dark:border-pdclr13 text-pclr7 dark:text-pdclr7 font-semibold whitespace-nowrap">
+                  <th
+                    onClick={() => toggleOrden('fecha_cotizacion')}
+                    className="px-3 py-2 cursor-pointer hover:text-pclr4 dark:hover:text-pdclr4 select-none"
+                  >
+                    Fecha Cotiz. {ordenColumna === 'fecha_cotizacion' ? (ordenAsc ? '▲' : '▼') : ''}
+                  </th>
+                  <th
+                    onClick={() => toggleOrden('nombre_lugar')}
+                    className="px-3 py-2 cursor-pointer hover:text-pclr4 dark:hover:text-pdclr4 select-none"
+                  >
+                    Lugar {ordenColumna === 'nombre_lugar' ? (ordenAsc ? '▲' : '▼') : ''}
+                  </th>
+                  <th
+                    onClick={() => toggleOrden('comuna_region')}
+                    className="px-3 py-2 cursor-pointer hover:text-pclr4 dark:hover:text-pdclr4 select-none"
+                  >
+                    Comuna / Región {ordenColumna === 'comuna_region' ? (ordenAsc ? '▲' : '▼') : ''}
+                  </th>
+                  <th
+                    onClick={() => toggleOrden('valor_unitario_clp')}
+                    className="px-3 py-2 cursor-pointer hover:text-pclr4 dark:hover:text-pdclr4 select-none text-right"
+                  >
+                    Tarifa {ordenColumna === 'valor_unitario_clp' ? (ordenAsc ? '▲' : '▼') : ''}
+                  </th>
+                  <th className="px-3 py-2">Contacto</th>
+                  <th className="px-3 py-2">Teléfono</th>
+                  <th className="px-2 py-2 text-center">Agua Pot.</th>
+                  <th className="px-2 py-2 text-center">Baños</th>
+                  <th className="px-2 py-2 text-center">Letrinas</th>
+                  <th className="px-2 py-2 text-center">Electr.</th>
+                  <th className="px-2 py-2 text-center">Duchas</th>
+                  <th className="px-2 py-2 text-center">Agua Cal.</th>
+                  <th className="px-2 py-2 text-center">Fogatas</th>
+                  <th className="px-2 py-2 text-center">Exclusivo</th>
+                  <th className="px-3 py-2 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-pclr13 dark:divide-pdclr13">
+                {historicoFiltradoYOrdenado.map(l => {
+                  const yaIncluido = clavesEnCampamentoActual.has(claveLugar(l))
+                  return (
+                    <tr key={`${l.id}-${claveLugar(l)}`} className="hover:bg-pclr2/60 dark:hover:bg-pdclr2/60 transition">
+                      <td className="px-3 py-2 whitespace-nowrap text-pclr7 dark:text-pdclr7">
+                        {l.fecha_cotizacion ? formatearFechaDDMMYYYY(l.fecha_cotizacion) : '—'}
+                      </td>
+                      <td className="px-3 py-2 font-semibold text-pclr4 dark:text-pdclr4 whitespace-nowrap">
+                        {l.nombre_lugar}
+                      </td>
+                      <td className="px-3 py-2 text-pclr7 dark:text-pdclr7 whitespace-nowrap">
+                        {l.comuna_region || '—'}
+                      </td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap font-medium text-pclr4 dark:text-pdclr4">
+                        ${(l.valor_unitario_clp || 0).toLocaleString('es-CL')}{' '}
+                        <span className="text-pclr7 dark:text-pdclr7 font-normal">
+                          {l.modalidad_cobro === 'por_persona_dia' ? '/p/d' : 'global'}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-pclr7 dark:text-pdclr7 whitespace-nowrap">
+                        {l.contacto_nombre || '—'}
+                      </td>
+                      <td className="px-3 py-2 text-pclr7 dark:text-pdclr7 whitespace-nowrap">
+                        {l.telefono || '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {l.tiene_agua_potable ? <span className="text-emerald-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {tieneBanos(l) ? <span className="text-emerald-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {tieneLetrinas(l) ? <span className="text-emerald-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {l.tiene_luz_electrica ? <span className="text-emerald-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {l.tiene_duchas ? <span className="text-emerald-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {l.tiene_agua_caliente ? <span className="text-emerald-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {l.permite_fogatas ? <span className="text-emerald-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center">
+                        {l.es_uso_exclusivo ? <span className="text-purple-600 font-bold">✓</span> : '—'}
+                      </td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap">
+                        {yaIncluido ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.9em]">
+                            ✓ En este campamento
+                          </span>
+                        ) : puedeCrearCotizacion ? (
+                          <button
+                            type="button"
+                            onClick={() => incluirDesdeHistorico(l)}
+                            className="px-2.5 py-1 rounded-lg bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-semibold text-[0.9em] transition shadow-2xs"
+                          >
+                            + Incluir
+                          </button>
+                        ) : (
+                          <span className="text-pclr7 dark:text-pdclr7">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+                {historicoFiltradoYOrdenado.length === 0 && (
+                  <tr>
+                    <td colSpan={15} className="px-4 py-6 text-center text-pclr7 dark:text-pdclr7">
+                      No se encontraron lugares que coincidan con "{filtroHistorico}".
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Modal de Edición de Terreno */}
       {editandoLugar && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
@@ -464,17 +785,31 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 />
               </div>
 
-              <div>
-                <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
-                  Comuna y Región
-                </label>
-                <input
-                  type="text"
-                  placeholder="Ej: Coñaripe, Panguipulli, Región de Los Ríos"
-                  value={editandoLugar.comuna_region}
-                  onChange={e => setEditandoLugar({ ...editandoLugar, comuna_region: e.target.value })}
-                  className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.95em]"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
+                    Comuna y Región
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ej: Coñaripe, Panguipulli, Región de Los Ríos"
+                    value={editandoLugar.comuna_region}
+                    onChange={e => setEditandoLugar({ ...editandoLugar, comuna_region: e.target.value })}
+                    className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.95em]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
+                    Fecha de Cotización
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={editandoLugar.fecha_cotizacion || hoyISO()}
+                    onChange={e => setEditandoLugar({ ...editandoLugar, fecha_cotizacion: e.target.value })}
+                    className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.95em]"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -560,36 +895,87 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="pt-2 flex flex-col gap-2">
-                <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
-                  <input
-                    type="checkbox"
-                    checked={editandoLugar.tiene_agua_potable}
-                    onChange={e => setEditandoLugar({ ...editandoLugar, tiene_agua_potable: e.target.checked })}
-                    className="rounded text-[#001558]"
-                  />
-                  <span>Tiene agua potable certificada</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
-                  <input
-                    type="checkbox"
-                    checked={editandoLugar.tiene_banos_letrinas}
-                    onChange={e => setEditandoLugar({ ...editandoLugar, tiene_banos_letrinas: e.target.checked })}
-                    className="rounded text-[#001558]"
-                  />
-                  <span>Tiene baños o letrinas habilitadas</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
-                  <input
-                    type="checkbox"
-                    checked={editandoLugar.tiene_luz_electrica}
-                    onChange={e => setEditandoLugar({ ...editandoLugar, tiene_luz_electrica: e.target.checked })}
-                    className="rounded text-[#001558]"
-                  />
-                  <span>Tiene electricidad o generador</span>
-                </label>
-                <div className="pt-1">
-                  <label className="flex items-start gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+              <div className="pt-2 space-y-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={editandoLugar.tiene_agua_potable}
+                      onChange={e => setEditandoLugar({ ...editandoLugar, tiene_agua_potable: e.target.checked })}
+                      className="rounded text-[#001558]"
+                    />
+                    <span>Agua Potable</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={tieneBanos(editandoLugar)}
+                      onChange={e =>
+                        setEditandoLugar({
+                          ...editandoLugar,
+                          tiene_banos: e.target.checked,
+                          tiene_banos_letrinas: e.target.checked || tieneLetrinas(editandoLugar)
+                        })
+                      }
+                      className="rounded text-[#001558]"
+                    />
+                    <span>Tiene Baños</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={tieneLetrinas(editandoLugar)}
+                      onChange={e =>
+                        setEditandoLugar({
+                          ...editandoLugar,
+                          tiene_letrinas: e.target.checked,
+                          tiene_banos_letrinas: tieneBanos(editandoLugar) || e.target.checked
+                        })
+                      }
+                      className="rounded text-[#001558]"
+                    />
+                    <span>Tiene Letrinas</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={editandoLugar.tiene_luz_electrica}
+                      onChange={e => setEditandoLugar({ ...editandoLugar, tiene_luz_electrica: e.target.checked })}
+                      className="rounded text-[#001558]"
+                    />
+                    <span>Electricidad</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={!!editandoLugar.tiene_duchas}
+                      onChange={e => setEditandoLugar({ ...editandoLugar, tiene_duchas: e.target.checked })}
+                      className="rounded text-[#001558]"
+                    />
+                    <span>Duchas</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={!!editandoLugar.tiene_agua_caliente}
+                      onChange={e => setEditandoLugar({ ...editandoLugar, tiene_agua_caliente: e.target.checked })}
+                      className="rounded text-[#001558]"
+                    />
+                    <span>Agua Caliente</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={!!editandoLugar.permite_fogatas}
+                      onChange={e => setEditandoLugar({ ...editandoLugar, permite_fogatas: e.target.checked })}
+                      className="rounded text-[#001558]"
+                    />
+                    <span>Permite Fogatas</span>
+                  </label>
+                </div>
+
+                <div className="pt-1 border-t border-pclr13 dark:border-pdclr13">
+                  <label className="flex items-start gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4 pt-2">
                     <input
                       type="checkbox"
                       checked={!!editandoLugar.es_uso_exclusivo}
