@@ -14,7 +14,10 @@ export interface CalculoPresupuestoGlobalResultado {
   costoOtros: number
   subtotal: number
   montoImprevistos: number
+  granTotalBruto: number
+  aporteCampanasEconomicas: number
   granTotal: number
+  totalDescuentosIndividuales: number
   cuotaPorPersona: number
   cuotaSiTodosPagaran: number
   subsidioVoluntariosPorPersona: number
@@ -77,22 +80,28 @@ export function calcularPresupuestoGlobal(
     0
   )
 
-  // 4. Subtotal y Gran Total
+  // 4. Subtotal, Aporte por Campañas Económicas y Gran Total
   const subtotal = costoAlimentacion + costoTransporte + costoEstadia + costoOtros
   const pctImprevistos = Math.max(0, campamento.margen_imprevistos_pct || 0)
   const montoImprevistos = Math.round(subtotal * (pctImprevistos / 100))
-  const granTotal = subtotal + montoImprevistos
+  const granTotalBruto = subtotal + montoImprevistos
+  const aporteCampanasEconomicas = Math.max(0, campamento.aporte_campanas_economicas_clp || 0)
+  const granTotal = Math.max(0, granTotalBruto - aporteCampanasEconomicas)
+
+  const totalDescuentosIndividuales = (campamento.participantes_nnj || [])
+    .filter(p => p.asiste)
+    .reduce((sum, p) => sum + Math.max(0, p.descuento_individual_clp || 0), 0)
 
   // 5. Cuotas
   const cuotaPorPersona = Math.round(granTotal / totalPagantes)
   const cuotaSiTodosPagaran = Math.round(granTotal / totalAsistentes)
   const subsidioVoluntariosPorPersona = Math.max(0, cuotaPorPersona - cuotaSiTodosPagaran)
 
-  // 6. Porcentajes de distribución
-  const pctAlim = granTotal > 0 ? Number(((costoAlimentacion / granTotal) * 100).toFixed(1)) : 0
-  const pctTrans = granTotal > 0 ? Number(((costoTransporte / granTotal) * 100).toFixed(1)) : 0
-  const pctEstad = granTotal > 0 ? Number(((costoEstadia / granTotal) * 100).toFixed(1)) : 0
-  const pctOtr = granTotal > 0 ? Number((((costoOtros + montoImprevistos) / granTotal) * 100).toFixed(1)) : 0
+  // 6. Porcentajes de distribución (sobre el total bruto de costos)
+  const pctAlim = granTotalBruto > 0 ? Number(((costoAlimentacion / granTotalBruto) * 100).toFixed(1)) : 0
+  const pctTrans = granTotalBruto > 0 ? Number(((costoTransporte / granTotalBruto) * 100).toFixed(1)) : 0
+  const pctEstad = granTotalBruto > 0 ? Number(((costoEstadia / granTotalBruto) * 100).toFixed(1)) : 0
+  const pctOtr = granTotalBruto > 0 ? Number((((costoOtros + montoImprevistos) / granTotalBruto) * 100).toFixed(1)) : 0
 
   return {
     totalAsistentes,
@@ -103,7 +112,10 @@ export function calcularPresupuestoGlobal(
     costoOtros,
     subtotal,
     montoImprevistos,
+    granTotalBruto,
+    aporteCampanasEconomicas,
     granTotal,
+    totalDescuentosIndividuales,
     cuotaPorPersona,
     cuotaSiTodosPagaran,
     subsidioVoluntariosPorPersona,

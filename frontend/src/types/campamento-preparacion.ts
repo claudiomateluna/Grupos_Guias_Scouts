@@ -119,6 +119,14 @@ export interface OtroCostoCampamentoItem {
   monto_clp: number
 }
 
+export interface ParticipanteCampamentoNNJ {
+  perfil_id: string
+  nombre_completo: string
+  unidad_nombre?: string
+  asiste: boolean
+  descuento_individual_clp: number
+}
+
 export interface CampamentoPreparacion {
   id: string
   nombre: string
@@ -142,6 +150,8 @@ export interface CampamentoPreparacion {
   eximir_jefatura: boolean
   eximir_apoderados: boolean
   margen_imprevistos_pct: number
+  aporte_campanas_economicas_clp?: number
+  participantes_nnj?: ParticipanteCampamentoNNJ[]
 
   // Módulos integrados
   menu_id: string

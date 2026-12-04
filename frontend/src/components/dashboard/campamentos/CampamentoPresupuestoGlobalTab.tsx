@@ -1,11 +1,18 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import type {
   CampamentoPreparacion,
-  OtroCostoCampamentoItem
+  OtroCostoCampamentoItem,
+  ParticipanteCampamentoNNJ
 } from '@/types/campamento-preparacion'
 import type { CalculoPresupuestoGlobalResultado } from '@/utils/campamento-presupuesto-global'
+import { useDashboardContext } from '@/contexts/DashboardContext'
+import { supabase } from '@/lib/supabase'
+import { db } from '@/lib/db'
+import { Rol, hasRole, isDirectivaPadres, isNNJ } from '@/lib/roles'
+
+const ROLES_NNJ = [Rol.NNJ1, Rol.NNJ2, Rol.NNJ3, Rol.NNJ4, Rol.NNJ5, Rol.NNJ6]
 
 interface Props {
   campamento: CampamentoPreparacion
@@ -20,11 +27,204 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
   onUpdateCampamento,
   readOnly = false
 }) => {
+  const { perfil } = useDashboardContext()
+  const esUsuarioNNJ = !!perfil && isNNJ(perfil)
+  const esUsuarioApoderado = !!perfil && readOnly && (isDirectivaPadres(perfil) || hasRole(perfil, Rol.Apoderado))
+
   const [nuevoGasto, setNuevoGasto] = useState<Partial<OtroCostoCampamentoItem>>({
     descripcion: '',
     categoria: 'materiales',
     monto_clp: 50000
   })
+
+  // Lista de NNJ cargados desde perfiles (para directivos: todo el grupo; para apoderados: solo sus pupilos; para NNJ: solo sí mismo)
+  const [nnjPerfiles, setNnjPerfiles] = useState<Array<{ id: string; nombre_completo: string; unidad_nombre?: string }>>([])
+  const [cargandoNnj, setCargandoNnj] = useState(false)
+  const [busquedaNnj, setBusquedaNnj] = useState('')
+  const [filtroUnidadNnj, setFiltroUnidadNnj] = useState('todas')
+
+  useEffect(() => {
+    let cancelado = false
+
+    async function cargarNnjPermitidos() {
+      if (!perfil) {
+        setNnjPerfiles([])
+        return
+      }
+      setCargandoNnj(true)
+      try {
+        // Caso 1: Directivo / Admin -> todos los NNJ activos del grupo
+        if (!readOnly) {
+          let query = supabase
+            .from('perfiles')
+            .select('id, nombres, apellidos, rol_id, unidades(nombre)')
+            .in('rol_id', ROLES_NNJ)
+            .order('nombres')
+
+          const grupoId = (perfil as any)?.grupo_id
+          if (grupoId) {
+            query = query.eq('grupo_id', grupoId)
+          }
+
+          const { data, error } = await query
+          if (!error && data && data.length > 0) {
+            if (!cancelado) {
+              setNnjPerfiles(
+                data.map((p: any) => ({
+                  id: p.id,
+                  nombre_completo: `${p.nombres || ''} ${p.apellidos || ''}`.trim() || 'Sin nombre',
+                  unidad_nombre: p.unidades?.nombre || undefined
+                }))
+              )
+            }
+            return
+          }
+
+          // Fallback offline en Dexie
+          const locales = await db.perfiles.filter(p => ROLES_NNJ.includes(p.rol_id as Rol)).toArray()
+          if (!cancelado) {
+            setNnjPerfiles(
+              locales.map(p => ({
+                id: p.id,
+                nombre_completo: `${p.nombres || ''} ${p.apellidos || ''}`.trim() || 'Sin nombre',
+                unidad_nombre: p.unidades?.nombre || undefined
+              }))
+            )
+          }
+          return
+        }
+
+        // Caso 2: NNJ -> SOLO sí mismo
+        if (esUsuarioNNJ) {
+          if (!cancelado) {
+            setNnjPerfiles([
+              {
+                id: perfil.id,
+                nombre_completo: `${perfil.nombres || ''} ${perfil.apellidos || ''}`.trim() || 'Mi Perfil',
+                unidad_nombre: perfil.unidades?.nombre || undefined
+              }
+            ])
+          }
+          return
+        }
+
+        // Caso 3: Apoderado -> SOLO sus pupilos vinculados (apoderado_id === perfil.id)
+        if (esUsuarioApoderado) {
+          const { data, error } = await supabase
+            .from('perfiles')
+            .select('id, nombres, apellidos, rol_id, unidades(nombre)')
+            .eq('apoderado_id', perfil.id)
+            .order('nombres')
+
+          if (!error && data) {
+            if (!cancelado) {
+              setNnjPerfiles(
+                data.map((p: any) => ({
+                  id: p.id,
+                  nombre_completo: `${p.nombres || ''} ${p.apellidos || ''}`.trim() || 'Sin nombre',
+                  unidad_nombre: p.unidades?.nombre || undefined
+                }))
+              )
+            }
+          } else if (!cancelado) {
+            setNnjPerfiles([])
+          }
+          return
+        }
+
+        if (!cancelado) setNnjPerfiles([])
+      } catch (err) {
+        console.warn('Error cargando lista de NNJ para presupuesto:', err)
+        if (!cancelado) setNnjPerfiles([])
+      } finally {
+        if (!cancelado) setCargandoNnj(false)
+      }
+    }
+
+    cargarNnjPermitidos()
+    return () => {
+      cancelado = true
+    }
+  }, [perfil, readOnly, esUsuarioNNJ, esUsuarioApoderado])
+
+  // Combinar perfiles permitidos con el estado guardado en `campamento.participantes_nnj`
+  const listaNnjCombinada = useMemo<ParticipanteCampamentoNNJ[]>(() => {
+    const guardadosMap = new Map<string, ParticipanteCampamentoNNJ>()
+    ;(campamento.participantes_nnj || []).forEach(p => {
+      guardadosMap.set(p.perfil_id, p)
+    })
+
+    const resultadoLista: ParticipanteCampamentoNNJ[] = nnjPerfiles.map(p => {
+      const guardado = guardadosMap.get(p.id)
+      return {
+        perfil_id: p.id,
+        nombre_completo: p.nombre_completo,
+        unidad_nombre: p.unidad_nombre || guardado?.unidad_nombre,
+        asiste: guardado?.asiste ?? false,
+        descuento_individual_clp: guardado?.descuento_individual_clp ?? 0
+      }
+    })
+
+    // Solo para directivos: incluir también registros guardados que ya no estén en el listado cargado
+    if (!readOnly) {
+      const idsCargados = new Set(nnjPerfiles.map(p => p.id))
+      ;(campamento.participantes_nnj || []).forEach(g => {
+        if (!idsCargados.has(g.perfil_id)) {
+          resultadoLista.push(g)
+        }
+      })
+    }
+
+    return resultadoLista.sort((a, b) => a.nombre_completo.localeCompare(b.nombre_completo, 'es'))
+  }, [nnjPerfiles, campamento.participantes_nnj, readOnly])
+
+  const unidadesDisponiblesNnj = useMemo(() => {
+    const set = new Set<string>()
+    listaNnjCombinada.forEach(p => {
+      if (p.unidad_nombre) set.add(p.unidad_nombre)
+    })
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'es'))
+  }, [listaNnjCombinada])
+
+  const listaNnjFiltrada = useMemo(() => {
+    const q = busquedaNnj.trim().toLowerCase()
+    return listaNnjCombinada.filter(p => {
+      if (filtroUnidadNnj !== 'todas' && (p.unidad_nombre || '') !== filtroUnidadNnj) return false
+      if (!q) return true
+      return (
+        p.nombre_completo.toLowerCase().includes(q) ||
+        (p.unidad_nombre || '').toLowerCase().includes(q)
+      )
+    })
+  }, [listaNnjCombinada, busquedaNnj, filtroUnidadNnj])
+
+  const totalNnjMarcados = useMemo(
+    () => listaNnjCombinada.filter(p => p.asiste).length,
+    [listaNnjCombinada]
+  )
+
+  const actualizarParticipanteNnj = (
+    participante: ParticipanteCampamentoNNJ,
+    cambios: Partial<Pick<ParticipanteCampamentoNNJ, 'asiste' | 'descuento_individual_clp'>>
+  ) => {
+    if (readOnly) return
+    const actuales = campamento.participantes_nnj || []
+    const idx = actuales.findIndex(p => p.perfil_id === participante.perfil_id)
+    const actualizado: ParticipanteCampamentoNNJ = {
+      ...participante,
+      ...cambios
+    }
+
+    let nuevos: ParticipanteCampamentoNNJ[]
+    if (idx >= 0) {
+      nuevos = [...actuales]
+      nuevos[idx] = actualizado
+    } else {
+      nuevos = [...actuales, actualizado]
+    }
+
+    onUpdateCampamento({ participantes_nnj: nuevos })
+  }
 
   const agregarOtroGasto = (e: React.FormEvent) => {
     e.preventDefault()
@@ -58,9 +258,15 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
           <p className="text-[1.8em] font-black text-[#001558] tracking-tight">
             ${resultado.granTotal.toLocaleString('es-CL')}
           </p>
-          <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 block">
-            Alimentación + Bus + Terreno + Gastos
-          </span>
+          {resultado.aporteCampanasEconomicas > 0 ? (
+            <span className="text-[0.8em] text-emerald-600 dark:text-emerald-400 font-semibold block">
+              Campañas: -${resultado.aporteCampanasEconomicas.toLocaleString('es-CL')} (Bruto: ${resultado.granTotalBruto.toLocaleString('es-CL')})
+            </span>
+          ) : (
+            <span className="text-[0.8em] text-pclr7 dark:text-pdclr7 block">
+              Alimentación + Bus + Terreno + Gastos
+            </span>
+          )}
         </div>
 
         <div className="bg-pclr1 dark:bg-pdclr1 text-center border border-pclr13 dark:border-pdclr13 rounded-2xl p-2 shadow-sm space-y-1">
@@ -241,6 +447,41 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
             </div>
           </div>
         )}
+
+        {/* Aporte general por campañas económicas */}
+        <div className="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="font-semibold text-pclr4 dark:text-pdclr4 text-[0.95em] flex items-center gap-1.5">
+              <span>💰</span> Aporte general por campañas económicas ($ CLP)
+            </span>
+            <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+              Fondos reunidos durante el año en actividades económicas del grupo. Se descuentan directamente del costo total del campamento.
+            </p>
+          </div>
+          {readOnly ? (
+            <div className="shrink-0 text-right">
+              <span className="text-[1.3em] font-black text-emerald-700 dark:text-emerald-400">
+                -${(campamento.aporte_campanas_economicas_clp || 0).toLocaleString('es-CL')}
+              </span>
+            </div>
+          ) : (
+            <div className="relative w-full sm:w-52 shrink-0">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 dark:text-emerald-400 font-bold">-$</span>
+              <input
+                type="number"
+                min={0}
+                step={10000}
+                value={campamento.aporte_campanas_economicas_clp || 0}
+                onChange={e =>
+                  onUpdateCampamento({
+                    aporte_campanas_economicas_clp: Math.max(0, Number(e.target.value) || 0)
+                  })
+                }
+                className="w-full pl-9 pr-3 py-2 border border-emerald-300 dark:border-emerald-800 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[1.1em] font-bold text-emerald-700 dark:text-emerald-400 text-right"
+              />
+            </div>
+          )}
+        </div>
 
         {/* Toggles o estado de exención */}
         {readOnly ? (
@@ -456,6 +697,239 @@ export const CampamentoPresupuestoGlobalTab: React.FC<Props> = ({
             </form>
           )}
         </div>
+      </div>
+
+      {/* Lista de NNJ Asistentes y Descuentos Individuales */}
+      <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-pclr13 dark:border-pdclr13 pb-2.5">
+          <div>
+            <h4 className="font-bold text-[1.15em] text-pclr4 dark:text-pdclr4 flex items-center gap-2">
+              <span>{readOnly ? '💳' : '📋'}</span>
+              {readOnly
+                ? esUsuarioNNJ
+                  ? 'Mi Cuota y Descuento Individual'
+                  : 'Cuota y Descuento Individual de mis Pupilos'
+                : 'Asistencia de NNJ y Descuentos Individuales'}
+            </h4>
+            <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+              {readOnly
+                ? 'Detalle privado de tu cuota de campamento y descuento por aportes individuales realizados durante el año.'
+                : 'Marca los NNJ que asisten e ingresa el descuento individual de cada uno según sus aportes económicos del año.'}
+            </p>
+          </div>
+
+          {!readOnly && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 text-[0.8em] font-semibold text-pclr4 dark:text-pdclr4">
+                ✓ {totalNnjMarcados} asistentes marcados
+              </span>
+              {totalNnjMarcados > 0 && totalNnjMarcados !== campamento.asistentes_nnj && (
+                <button
+                  type="button"
+                  onClick={() => onUpdateCampamento({ asistentes_nnj: totalNnjMarcados })}
+                  className="px-3 py-1 rounded-lg bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 text-[0.8em] font-semibold transition shadow-2xs"
+                  title="Actualizar el conteo proyectado de NNJ con los asistentes marcados"
+                >
+                  Usar como conteo NNJ ({totalNnjMarcados})
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {cargandoNnj ? (
+          <p className="text-[0.85em] text-pclr7 dark:text-pdclr7 italic py-4 text-center">
+            Cargando listado de NNJ...
+          </p>
+        ) : readOnly ? (
+          /* Vista PRIVADA para NNJ o Apoderado: SOLO muestra sus propios NNJ */
+          listaNnjCombinada.length === 0 ? (
+            <p className="text-[0.85em] text-pclr7 dark:text-pdclr7 italic py-4 text-center">
+              No hay beneficiarios vinculados a tu cuenta para mostrar en este campamento.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {listaNnjCombinada.map(p => {
+                const descuento = Math.max(0, p.descuento_individual_clp || 0)
+                const cuotaFinal = Math.max(0, resultado.cuotaPorPersona - descuento)
+                return (
+                  <div
+                    key={p.perfil_id}
+                    className="p-4 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-[1.05em] text-pclr4 dark:text-pdclr4">
+                          {p.nombre_completo}
+                        </p>
+                        {p.unidad_nombre && (
+                          <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">{p.unidad_nombre}</p>
+                        )}
+                      </div>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[0.8em] font-semibold ${
+                          p.asiste
+                            ? 'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                            : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7'
+                        }`}
+                      >
+                        {p.asiste ? '✓ Asiste' : 'Sin confirmar'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 text-center pt-2 border-t border-pclr13 dark:border-pdclr13">
+                      <div>
+                        <span className="block text-[0.8em] text-pclr7 dark:text-pdclr7">Cuota Base</span>
+                        <span className="font-bold text-pclr4 dark:text-pdclr4">
+                          ${resultado.cuotaPorPersona.toLocaleString('es-CL')}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[0.8em] text-pclr7 dark:text-pdclr7">Descuento Ind.</span>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                          -${descuento.toLocaleString('es-CL')}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[0.8em] text-pclr7 dark:text-pdclr7">Total a Pagar</span>
+                        <span className="font-black text-[1.1em] text-[#001558]">
+                          ${cuotaFinal.toLocaleString('es-CL')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )
+        ) : (
+          /* Vista de GESTIÓN para Dirigentes / Guiadoras / Admin */
+          <>
+            <div className="flex flex-col sm:flex-row gap-2 justify-between">
+              <input
+                type="text"
+                value={busquedaNnj}
+                onChange={e => setBusquedaNnj(e.target.value)}
+                placeholder="Buscar NNJ por nombre o unidad..."
+                className="w-full sm:w-72 px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.85em]"
+              />
+              {unidadesDisponiblesNnj.length > 1 && (
+                <select
+                  value={filtroUnidadNnj}
+                  onChange={e => setFiltroUnidadNnj(e.target.value)}
+                  className="w-full sm:w-52 px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.85em]"
+                >
+                  <option value="todas">Todas las unidades</option>
+                  {unidadesDisponiblesNnj.map(u => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {listaNnjFiltrada.length === 0 ? (
+              <p className="text-[0.85em] text-pclr7 dark:text-pdclr7 italic py-4 text-center">
+                No se encontraron NNJ registrados.
+              </p>
+            ) : (
+              <div className="overflow-x-auto border border-pclr13 dark:border-pdclr13 rounded-xl">
+                <table className="w-full text-left border-collapse text-[0.85em]">
+                  <thead>
+                    <tr className="bg-pclr2 dark:bg-pdclr2 border-b border-pclr13 dark:border-pdclr13 text-pclr7 dark:text-pdclr7 font-semibold whitespace-nowrap">
+                      <th className="px-3 py-2 text-center w-16">Asiste</th>
+                      <th className="px-3 py-2">NNJ</th>
+                      <th className="px-3 py-2">Unidad</th>
+                      <th className="px-3 py-2 text-right">Cuota Base</th>
+                      <th className="px-3 py-2 text-right">Descuento Individual ($ CLP)</th>
+                      <th className="px-3 py-2 text-right">Cuota Final</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-pclr13 dark:divide-pdclr13">
+                    {listaNnjFiltrada.map(p => {
+                      const descuento = Math.max(0, p.descuento_individual_clp || 0)
+                      const cuotaFinal = Math.max(0, resultado.cuotaPorPersona - descuento)
+                      return (
+                        <tr
+                          key={p.perfil_id}
+                          className={`transition ${
+                            p.asiste
+                              ? 'bg-emerald-50/30 dark:bg-emerald-950/10'
+                              : 'hover:bg-pclr2/50 dark:hover:bg-pdclr2/50'
+                          }`}
+                        >
+                          <td className="px-3 py-2 text-center">
+                            <input
+                              type="checkbox"
+                              checked={p.asiste}
+                              onChange={e => actualizarParticipanteNnj(p, { asiste: e.target.checked })}
+                              className="w-4 h-4 rounded border-pclr13 dark:border-pdclr13 text-[#001558] focus:ring-[#001558] cursor-pointer"
+                            />
+                          </td>
+                          <td className="px-3 py-2 font-semibold text-pclr4 dark:text-pdclr4 whitespace-nowrap">
+                            {p.nombre_completo}
+                          </td>
+                          <td className="px-3 py-2 text-pclr7 dark:text-pdclr7 whitespace-nowrap">
+                            {p.unidad_nombre || '—'}
+                          </td>
+                          <td className="px-3 py-2 text-right text-pclr7 dark:text-pdclr7 whitespace-nowrap">
+                            ${resultado.cuotaPorPersona.toLocaleString('es-CL')}
+                          </td>
+                          <td className="px-3 py-2 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center relative">
+                              <span className="absolute left-2 text-emerald-700 dark:text-emerald-400 font-bold">-$</span>
+                              <input
+                                type="number"
+                                min={0}
+                                step={1000}
+                                value={p.descuento_individual_clp || 0}
+                                onChange={e =>
+                                  actualizarParticipanteNnj(p, {
+                                    descuento_individual_clp: Math.max(0, Number(e.target.value) || 0)
+                                  })
+                                }
+                                className="w-28 pl-7 pr-2 py-1 text-right font-bold border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-emerald-700 dark:text-emerald-400"
+                              />
+                            </div>
+                          </td>
+                          <td className="px-3 py-2 text-right font-bold text-pclr4 dark:text-pdclr4 whitespace-nowrap">
+                            {p.asiste ? `$${cuotaFinal.toLocaleString('es-CL')}` : '—'}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                  {totalNnjMarcados > 0 && (
+                    <tfoot>
+                      <tr className="bg-pclr2 dark:bg-pdclr2 border-t border-pclr13 dark:border-pdclr13 font-bold text-pclr4 dark:text-pdclr4">
+                        <td colSpan={3} className="px-3 py-2">
+                          Totales ({totalNnjMarcados} NNJ asistentes)
+                        </td>
+                        <td className="px-3 py-2 text-right">
+                          ${(totalNnjMarcados * resultado.cuotaPorPersona).toLocaleString('es-CL')}
+                        </td>
+                        <td className="px-3 py-2 text-right text-emerald-700 dark:text-emerald-400">
+                          -${resultado.totalDescuentosIndividuales.toLocaleString('es-CL')}
+                        </td>
+                        <td className="px-3 py-2 text-right text-[#001558]">
+                          $
+                          {listaNnjCombinada
+                            .filter(p => p.asiste)
+                            .reduce(
+                              (sum, p) => sum + Math.max(0, resultado.cuotaPorPersona - Math.max(0, p.descuento_individual_clp || 0)),
+                              0
+                            )
+                            .toLocaleString('es-CL')}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  )}
+                </table>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   )
