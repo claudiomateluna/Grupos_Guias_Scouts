@@ -102,6 +102,7 @@ export interface CotizacionLugarItem {
   es_uso_exclusivo?: boolean
   fecha_cotizacion?: string
   cercania_posta_km?: number
+  cercania_carabineros_km?: number
   observaciones?: string
   fotos?: FotoCotizacionLugar[]
   redes_sociales?: string

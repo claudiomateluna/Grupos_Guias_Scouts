@@ -409,7 +409,8 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 permite_fogatas: false,
                 es_uso_exclusivo: false,
                 fecha_cotizacion: hoyISO(),
-                cercania_posta_km: 5,
+                cercania_posta_km: undefined,
+                cercania_carabineros_km: undefined,
                 fotos: [],
                 redes_sociales: '',
                 sitio_web: '',
@@ -572,7 +573,12 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     )}
                     {l.cercania_posta_km !== undefined && (
                       <span className="px-2 py-0.5 rounded-full bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7">
-                        🏥 Posta a {l.cercania_posta_km} km
+                        🏥 Centro de salud a {l.cercania_posta_km} km
+                      </span>
+                    )}
+                    {l.cercania_carabineros_km !== undefined && (
+                      <span className="px-2 py-0.5 rounded-full bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7">
+                        🚓 Carabineros a {l.cercania_carabineros_km} km
                       </span>
                     )}
                   </div>
@@ -722,6 +728,8 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                   <th className="px-2 py-2 text-center">Agua Cal.</th>
                   <th className="px-2 py-2 text-center">Fogatas</th>
                   <th className="px-2 py-2 text-center">Exclusivo</th>
+                  <th className="px-2 py-2 text-center">C. Salud</th>
+                  <th className="px-2 py-2 text-center">Carabineros</th>
                   <th className="px-3 py-2 text-right">Acción</th>
                 </tr>
               </thead>
@@ -775,6 +783,12 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                       <td className="px-2 py-2 text-center">
                         {l.es_uso_exclusivo ? <span className="text-purple-600 font-bold">✓</span> : '—'}
                       </td>
+                      <td className="px-2 py-2 text-center whitespace-nowrap text-pclr7 dark:text-pdclr7">
+                        {l.cercania_posta_km !== undefined ? `${l.cercania_posta_km} km` : '—'}
+                      </td>
+                      <td className="px-2 py-2 text-center whitespace-nowrap text-pclr7 dark:text-pdclr7">
+                        {l.cercania_carabineros_km !== undefined ? `${l.cercania_carabineros_km} km` : '—'}
+                      </td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">
                         {yaIncluido ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.9em]">
@@ -797,7 +811,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 })}
                 {historicoFiltradoYOrdenado.length === 0 && (
                   <tr>
-                    <td colSpan={15} className="px-4 py-6 text-center text-pclr7 dark:text-pdclr7">
+                    <td colSpan={17} className="px-4 py-6 text-center text-pclr7 dark:text-pdclr7">
                       No se encontraron lugares que coincidan con "{filtroHistorico}".
                     </td>
                   </tr>
@@ -941,6 +955,47 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     placeholder="Ej: @campingloscoigues o URL Instagram"
                     value={editandoLugar.redes_sociales || ''}
                     onChange={e => setEditandoLugar({ ...editandoLugar, redes_sociales: e.target.value })}
+                    className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
+                    Distancia a Centro de Salud (km) <span className="text-[0.85em] text-pclr7 dark:text-pdclr7 font-normal">(opcional)</span>
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.1"
+                    placeholder="Ej: 5"
+                    value={editandoLugar.cercania_posta_km ?? ''}
+                    onChange={e =>
+                      setEditandoLugar({
+                        ...editandoLugar,
+                        cercania_posta_km: e.target.value === '' ? undefined : Math.max(0, Number(e.target.value))
+                      })
+                    }
+                    className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
+                    Distancia a Retén de Carabineros (km) <span className="text-[0.85em] text-pclr7 dark:text-pdclr7 font-normal">(opcional)</span>
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.1"
+                    placeholder="Ej: 8"
+                    value={editandoLugar.cercania_carabineros_km ?? ''}
+                    onChange={e =>
+                      setEditandoLugar({
+                        ...editandoLugar,
+                        cercania_carabineros_km: e.target.value === '' ? undefined : Math.max(0, Number(e.target.value))
+                      })
+                    }
                     className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
                   />
                 </div>
