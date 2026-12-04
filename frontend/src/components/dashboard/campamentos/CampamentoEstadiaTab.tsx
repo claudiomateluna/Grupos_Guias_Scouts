@@ -68,6 +68,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     !readOnly || (puedeAportarCotizaciones && !!currentUserId && lugar.creado_por_id === currentUserId)
 
   const [editandoLugar, setEditandoLugar] = useState<CotizacionLugarItem | null>(null)
+  const [editandoDesdeHistorico, setEditandoDesdeHistorico] = useState(false)
   const [fotosCache, setFotosCache] = useState<Record<string, string>>({})
   const [lugaresHistoricos, setLugaresHistoricos] = useState<CotizacionLugarItem[]>([])
   const [filtroHistorico, setFiltroHistorico] = useState('')
@@ -301,12 +302,62 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     onUpdateCotizaciones(actualizadas, id)
   }
 
+  const abrirEditarHistorico = (lugar: CotizacionLugarItem) => {
+    if (!puedeGestionarCotizacion(lugar)) return
+    setEditandoDesdeHistorico(true)
+    setEditandoLugar({
+      ...lugar,
+      tiene_banos: tieneBanos(lugar),
+      tiene_letrinas: tieneLetrinas(lugar),
+      fecha_cotizacion: lugar.fecha_cotizacion || hoyISO(),
+      fotos: [...(lugar.fotos || [])]
+    })
+  }
+
+  const eliminarHistorico = async (lugar: CotizacionLugarItem) => {
+    if (!puedeGestionarCotizacion(lugar)) return
+    const claveObjetivo = claveLugar(lugar)
+    const estaEnActual = clavesEnCampamentoActual.has(claveObjetivo)
+    const msg = estaEnActual
+      ? `¿Eliminar permanentemente "${lugar.nombre_lugar}" del histórico y también del campamento actual?`
+      : `¿Eliminar permanentemente "${lugar.nombre_lugar}" del histórico de lugares?`
+    if (!confirm(msg)) return
+
+    try {
+      // Eliminar de la tabla histórica (por id y por clave equivalente)
+      const todosHist = await db.campamento_lugares_historico.toArray()
+      const idsABorrar = todosHist
+        .filter(h => h.id === lugar.id || claveLugar(h) === claveObjetivo)
+        .map(h => h.id)
+      if (idsABorrar.length > 0) {
+        await db.campamento_lugares_historico.bulkDelete(idsABorrar)
+      }
+
+      // Quitar también del estado local del histórico
+      setLugaresHistoricos(prev => prev.filter(h => h.id !== lugar.id && claveLugar(h) !== claveObjetivo))
+
+      // Si también estaba en el campamento actual, quitarlo
+      if (estaEnActual) {
+        const nuevas = cotizaciones.filter(c => c.id !== lugar.id && claveLugar(c) !== claveObjetivo)
+        const adjudicadoEliminado = cotizaciones.some(
+          c => c.id === lugarAdjudicadoId && (c.id === lugar.id || claveLugar(c) === claveObjetivo)
+        )
+        onUpdateCotizaciones(nuevas, adjudicadoEliminado ? undefined : lugarAdjudicadoId)
+      }
+    } catch (err) {
+      console.error('Error eliminando lugar del histórico:', err)
+      alert('No se pudo eliminar el lugar del histórico.')
+    }
+  }
+
   const guardarLugar = (e: React.FormEvent) => {
     e.preventDefault()
     if (!editandoLugar) return
 
     const index = cotizaciones.findIndex(l => l.id === editandoLugar.id)
-    if (index >= 0) {
+    if (editandoDesdeHistorico) {
+      if (!puedeGestionarCotizacion(editandoLugar)) return
+    } else if (index >= 0) {
       if (!puedeGestionarCotizacion(cotizaciones[index])) return
     } else if (!puedeCrearCotizacion) {
       return
@@ -345,9 +396,40 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
           }
 
     // Persistir también en el catálogo histórico global de lugares
+    const registroHistorico = { ...lugarListo, adjudicada: false }
     db.campamento_lugares_historico
-      .put({ ...lugarListo, adjudicada: false })
+      .put(registroHistorico)
       .catch(err => console.warn('Error guardando lugar en histórico:', err))
+
+    if (editandoDesdeHistorico) {
+      setLugaresHistoricos(prev => {
+        const existeIdx = prev.findIndex(h => h.id === registroHistorico.id)
+        if (existeIdx >= 0) {
+          const copia = [...prev]
+          copia[existeIdx] = registroHistorico
+          return copia
+        }
+        return [registroHistorico, ...prev]
+      })
+
+      // Si también estaba incluido en el campamento actual, sincronizarlo sin duplicarlo
+      const matchActualIdx = cotizaciones.findIndex(
+        c => c.id === lugarListo.id || claveLugar(c) === claveLugar(lugarListo)
+      )
+      if (matchActualIdx >= 0) {
+        const nuevas = [...cotizaciones]
+        nuevas[matchActualIdx] = {
+          ...lugarListo,
+          id: cotizaciones[matchActualIdx].id,
+          adjudicada: cotizaciones[matchActualIdx].adjudicada
+        }
+        onUpdateCotizaciones(nuevas, lugarAdjudicadoId)
+      }
+
+      setEditandoLugar(null)
+      setEditandoDesdeHistorico(false)
+      return
+    }
 
     let nuevas: CotizacionLugarItem[]
     if (index >= 0) {
@@ -359,6 +441,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
 
     onUpdateCotizaciones(nuevas, !readOnly && lugarListo.adjudicada ? lugarListo.id : lugarAdjudicadoId)
     setEditandoLugar(null)
+    setEditandoDesdeHistorico(false)
   }
 
   const eliminarLugar = (id: string) => {
@@ -389,7 +472,8 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
 
         {puedeCrearCotizacion && (
           <button
-            onClick={() =>
+            onClick={() => {
+              setEditandoDesdeHistorico(false)
               setEditandoLugar({
                 id: `lug-${Date.now()}`,
                 nombre_lugar: '',
@@ -418,7 +502,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 creado_por_nombre: currentUserNombre,
                 adjudicada: !readOnly && cotizaciones.length === 0
               })
-            }
+            }}
             className="px-4 py-2 bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 rounded-xl font-medium text-[0.9em] transition hover:opacity-90"
           >
             + Nueva Cotización de Terreno
@@ -490,7 +574,8 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     {puedeGestionarCotizacion(l) && (
                       <div className="flex gap-1">
                         <button
-                          onClick={() =>
+                          onClick={() => {
+                            setEditandoDesdeHistorico(false)
                             setEditandoLugar({
                               ...l,
                               tiene_banos: tieneBanos(l),
@@ -498,7 +583,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                               fecha_cotizacion: l.fecha_cotizacion || hoyISO(),
                               fotos: [...(l.fotos || [])]
                             })
-                          }
+                          }}
                           className="p-1.5 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-pclr7 dark:text-pdclr7 text-[0.9em]"
                           title="Editar"
                         >
@@ -790,21 +875,44 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                         {l.cercania_carabineros_km !== undefined ? `${l.cercania_carabineros_km} km` : '—'}
                       </td>
                       <td className="px-3 py-2 text-right whitespace-nowrap">
-                        {yaIncluido ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.9em]">
-                            ✓ En este campamento
-                          </span>
-                        ) : puedeCrearCotizacion ? (
-                          <button
-                            type="button"
-                            onClick={() => incluirDesdeHistorico(l)}
-                            className="px-2.5 py-1 rounded-lg bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-semibold text-[0.9em] transition shadow-2xs"
-                          >
-                            + Incluir
-                          </button>
-                        ) : (
-                          <span className="text-pclr7 dark:text-pdclr7">—</span>
-                        )}
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {yaIncluido ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-semibold text-[0.9em]">
+                              ✓ En este campamento
+                            </span>
+                          ) : puedeCrearCotizacion ? (
+                            <button
+                              type="button"
+                              onClick={() => incluirDesdeHistorico(l)}
+                              className="px-2.5 py-1 rounded-lg bg-clr4 dark:bg-dclr4 text-white hover:brightness-110 font-semibold text-[0.9em] transition shadow-2xs"
+                            >
+                              + Incluir
+                            </button>
+                          ) : (
+                            <span className="text-pclr7 dark:text-pdclr7">—</span>
+                          )}
+
+                          {puedeGestionarCotizacion(l) && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => abrirEditarHistorico(l)}
+                                className="p-1 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-pclr7 dark:text-pdclr7 transition"
+                                title="Editar lugar histórico"
+                              >
+                                ✏️
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => eliminarHistorico(l)}
+                                className="p-1 hover:bg-red-50 dark:hover:bg-red-950/30 rounded text-red-500 transition"
+                                title="Eliminar del histórico"
+                              >
+                                🗑️
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   )
@@ -828,9 +936,17 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
           <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl w-full max-w-xl max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
             <div className="px-6 py-4 border-b border-pclr13 dark:border-pdclr13 flex justify-between items-center bg-pclr2 dark:bg-pdclr2 shrink-0">
               <h3 className="font-bold text-[1.2em] text-pclr4 dark:text-pdclr4">
-                {cotizaciones.some(c => c.id === editandoLugar.id) ? 'Editar Terreno' : 'Nueva Cotización de Terreno'}
+                {editandoDesdeHistorico || cotizaciones.some(c => c.id === editandoLugar.id)
+                  ? 'Editar Terreno'
+                  : 'Nueva Cotización de Terreno'}
               </h3>
-              <button onClick={() => setEditandoLugar(null)} className="text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4">
+              <button
+                onClick={() => {
+                  setEditandoLugar(null)
+                  setEditandoDesdeHistorico(false)
+                }}
+                className="text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4"
+              >
                 ✕
               </button>
             </div>
@@ -1155,7 +1271,10 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
               <div className="flex justify-end gap-2 pt-3 border-t border-pclr13 dark:border-pdclr13">
                 <button
                   type="button"
-                  onClick={() => setEditandoLugar(null)}
+                  onClick={() => {
+                    setEditandoLugar(null)
+                    setEditandoDesdeHistorico(false)
+                  }}
                   className="px-4 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg text-pclr4 dark:text-pdclr4 text-[0.9em]"
                 >
                   Cancelar
