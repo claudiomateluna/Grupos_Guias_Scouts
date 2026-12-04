@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
+import dynamic from 'next/dynamic'
 import type {
   CampamentoMenu,
   CampamentoReceta,
@@ -24,9 +25,19 @@ import { db, type ActividadProgramadaOffline } from '@/lib/db'
 import { CampamentoCronogramaMenu } from './CampamentoCronogramaMenu'
 import { CampamentoListaCompras } from './CampamentoListaCompras'
 import { CampamentoPresupuestoResumen } from './CampamentoPresupuestoResumen'
-import { CampamentoRecetasModal } from './CampamentoRecetasModal'
-import { CampamentoPlantillasModal } from './CampamentoPlantillasModal'
-import { CampamentoProveedoresModal } from './CampamentoProveedoresModal'
+
+const CampamentoRecetasModal = dynamic(
+  () => import('./CampamentoRecetasModal').then(m => m.CampamentoRecetasModal),
+  { ssr: false }
+)
+const CampamentoPlantillasModal = dynamic(
+  () => import('./CampamentoPlantillasModal').then(m => m.CampamentoPlantillasModal),
+  { ssr: false }
+)
+const CampamentoProveedoresModal = dynamic(
+  () => import('./CampamentoProveedoresModal').then(m => m.CampamentoProveedoresModal),
+  { ssr: false }
+)
 
 interface Props {
   actividadIdInicial?: string | null
@@ -667,37 +678,43 @@ export const DashCampamentoMenuManager: React.FC<Props> = ({
         />
       )}
 
-      {/* Modal de Proveedores y Comercios (CRUD) */}
-      <CampamentoProveedoresModal
-        isOpen={isProveedoresModalOpen}
-        onClose={() => setIsProveedoresModalOpen(false)}
-        proveedores={proveedoresDisponibles}
-        proveedoresUrls={menu.proveedores_urls || DEFAULT_PROVEEDORES_URLS}
-        conteoPorProveedor={conteoPorProveedor}
-        onCrearProveedor={handleCrearProveedor}
-        onEditarProveedor={handleEditarProveedor}
-        onEliminarProveedor={handleEliminarProveedor}
-        onRestaurarProveedoresPorDefecto={handleRestaurarProveedoresPorDefecto}
-      />
+      {/* Modal de Proveedores y Comercios (CRUD) — cargado bajo demanda */}
+      {isProveedoresModalOpen && (
+        <CampamentoProveedoresModal
+          isOpen={isProveedoresModalOpen}
+          onClose={() => setIsProveedoresModalOpen(false)}
+          proveedores={proveedoresDisponibles}
+          proveedoresUrls={menu.proveedores_urls || DEFAULT_PROVEEDORES_URLS}
+          conteoPorProveedor={conteoPorProveedor}
+          onCrearProveedor={handleCrearProveedor}
+          onEditarProveedor={handleEditarProveedor}
+          onEliminarProveedor={handleEliminarProveedor}
+          onRestaurarProveedoresPorDefecto={handleRestaurarProveedoresPorDefecto}
+        />
+      )}
 
-      {/* Modal de Plantillas de Menú (Nivel 2) */}
-      <CampamentoPlantillasModal
-        plantillas={plantillas}
-        recetas={recetas}
-        isOpen={isPlantillasModalOpen}
-        onClose={() => setIsPlantillasModalOpen(false)}
-        onSavePlantilla={handleSavePlantilla}
-        onDeletePlantilla={handleDeletePlantilla}
-      />
+      {/* Modal de Plantillas de Menú (Nivel 2) — cargado bajo demanda */}
+      {isPlantillasModalOpen && (
+        <CampamentoPlantillasModal
+          plantillas={plantillas}
+          recetas={recetas}
+          isOpen={isPlantillasModalOpen}
+          onClose={() => setIsPlantillasModalOpen(false)}
+          onSavePlantilla={handleSavePlantilla}
+          onDeletePlantilla={handleDeletePlantilla}
+        />
+      )}
 
-      {/* Modal de Recetas Atómicas (Nivel 1) */}
-      <CampamentoRecetasModal
-        recetas={recetas}
-        isOpen={isRecetasModalOpen}
-        onClose={() => setIsRecetasModalOpen(false)}
-        onSaveReceta={handleSaveReceta}
-        onDeleteReceta={handleDeleteReceta}
-      />
+      {/* Modal de Recetas Atómicas (Nivel 1) — cargado bajo demanda */}
+      {isRecetasModalOpen && (
+        <CampamentoRecetasModal
+          recetas={recetas}
+          isOpen={isRecetasModalOpen}
+          onClose={() => setIsRecetasModalOpen(false)}
+          onSaveReceta={handleSaveReceta}
+          onDeleteReceta={handleDeleteReceta}
+        />
+      )}
     </div>
   )
 }

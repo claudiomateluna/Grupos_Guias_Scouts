@@ -4,6 +4,11 @@ import React, { useState, useEffect, useMemo } from 'react'
 import type { CotizacionLugarItem, FotoCotizacionLugar } from '@/types/campamento-preparacion'
 import { db } from '@/lib/db'
 import { formatearFechaDDMMYYYY } from '@/utils/campamento-presupuesto-global'
+import {
+  guardarArchivoCampamento,
+  obtenerDataUrlArchivo,
+  obtenerDataUrlsBatch
+} from '@/utils/campamento-archivos'
 
 const hoyISO = () => new Date().toISOString().split('T')[0]
 
@@ -63,6 +68,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     !readOnly || (puedeAportarCotizaciones && !!currentUserId && lugar.creado_por_id === currentUserId)
 
   const [editandoLugar, setEditandoLugar] = useState<CotizacionLugarItem | null>(null)
+  const [fotosCache, setFotosCache] = useState<Record<string, string>>({})
   const [lugaresHistoricos, setLugaresHistoricos] = useState<CotizacionLugarItem[]>([])
   const [filtroHistorico, setFiltroHistorico] = useState('')
   const [ordenColumna, setOrdenColumna] = useState<'fecha_cotizacion' | 'nombre_lugar' | 'comuna_region' | 'valor_unitario_clp'>('fecha_cotizacion')
@@ -171,6 +177,35 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     onUpdateCotizaciones([...cotizaciones, copia], lugarAdjudicadoId)
   }
 
+  // Cargar miniaturas de fotos almacenadas en `campamento_archivos` solo para las tarjetas visibles y el modal
+  useEffect(() => {
+    const idsFaltantes = new Set<string>()
+    const revisarFotos = (fotos?: FotoCotizacionLugar[]) => {
+      ;(fotos || []).forEach(f => {
+        if (!f.data_url && !fotosCache[f.id]) {
+          idsFaltantes.add(f.id)
+        }
+      })
+    }
+    cotizaciones.forEach(c => revisarFotos(c.fotos))
+    if (editandoLugar) revisarFotos(editandoLugar.fotos)
+
+    if (idsFaltantes.size === 0) return
+
+    let cancelado = false
+    obtenerDataUrlsBatch(Array.from(idsFaltantes))
+      .then(nuevas => {
+        if (!cancelado && Object.keys(nuevas).length > 0) {
+          setFotosCache(prev => ({ ...prev, ...nuevas }))
+        }
+      })
+      .catch(err => console.warn('Error cargando miniaturas de fotos:', err))
+
+    return () => {
+      cancelado = true
+    }
+  }, [cotizaciones, editandoLugar, fotosCache])
+
   const handleAdjuntarFotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || [])
     e.target.value = ''
@@ -178,6 +213,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
 
     const MAX_BYTES = 10 * 1024 * 1024 // 10 MB por imagen
     const nuevasFotos: FotoCotizacionLugar[] = []
+    const nuevasCache: Record<string, string> = {}
 
     for (const file of files) {
       if (!file.type.startsWith('image/')) {
@@ -194,17 +230,27 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
         reader.onerror = () => reject(reader.error)
         reader.readAsDataURL(file)
       })
-      nuevasFotos.push({
-        id: `foto-lug-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      const fotoId = `foto-lug-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+      const mime = file.type || 'image/jpeg'
+      await guardarArchivoCampamento({
+        id: fotoId,
         nombre: file.name,
-        tipo_mime: file.type || 'image/jpeg',
+        tipo_mime: mime,
         tamano_bytes: file.size,
-        data_url: dataUrl,
+        data_url: dataUrl
+      })
+      nuevasCache[fotoId] = dataUrl
+      nuevasFotos.push({
+        id: fotoId,
+        nombre: file.name,
+        tipo_mime: mime,
+        tamano_bytes: file.size,
         fecha_subida: new Date().toISOString()
       })
     }
 
     if (nuevasFotos.length > 0) {
+      setFotosCache(prev => ({ ...prev, ...nuevasCache }))
       setEditandoLugar(prev =>
         prev
           ? { ...prev, fotos: [...(prev.fotos || []), ...nuevasFotos] }
@@ -221,9 +267,14 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     )
   }
 
-  const handleAbrirFoto = (foto: FotoCotizacionLugar) => {
+  const handleAbrirFoto = async (foto: FotoCotizacionLugar) => {
     try {
-      const [header, base64] = foto.data_url.split(',')
+      const dataUrl = await obtenerDataUrlArchivo(foto.id, foto.data_url || fotosCache[foto.id])
+      if (!dataUrl) {
+        alert('No se encontró la fotografía.')
+        return
+      }
+      const [header, base64] = dataUrl.split(',')
       const mimeMatch = header?.match(/:(.*?);/)
       const mime = foto.tipo_mime || mimeMatch?.[1] || 'image/jpeg'
       const binary = atob(base64 || '')
@@ -574,7 +625,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                             title={`Ver ${foto.nombre}`}
                           >
                             <img
-                              src={foto.data_url}
+                              src={foto.data_url || fotosCache[foto.id] || ''}
                               alt={foto.nombre}
                               className="w-full h-full object-cover"
                             />
@@ -1027,7 +1078,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                           title={`Ver ${foto.nombre}`}
                         >
                           <img
-                            src={foto.data_url}
+                            src={foto.data_url || fotosCache[foto.id] || ''}
                             alt={foto.nombre}
                             className="w-full h-full object-cover"
                           />

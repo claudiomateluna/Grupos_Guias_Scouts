@@ -171,6 +171,15 @@ export interface ProgresionAreaOffline {
   icono?: string;
 }
 
+export interface CampamentoArchivoOffline {
+  id: string;
+  nombre: string;
+  tipo_mime: string;
+  tamano_bytes: number;
+  data_url: string;
+  created_at: string;
+}
+
 class NuaManaOfflineDB extends Dexie {
   perfiles!: Table<PerfilOffline, string>;
   perfiles_unidades!: Table<PerfilUnidadOffline, string>;
@@ -190,6 +199,7 @@ class NuaManaOfflineDB extends Dexie {
   campamento_plantillas!: Table<CampamentoPlantillaComida, string>;
   campamento_preparaciones!: Table<CampamentoPreparacion, string>;
   campamento_lugares_historico!: Table<CotizacionLugarItem, string>;
+  campamento_archivos!: Table<CampamentoArchivoOffline, string>;
   outbox_queue!: Table<OutboxItem, number>;
 
   constructor() {
@@ -307,6 +317,29 @@ class NuaManaOfflineDB extends Dexie {
       campamento_plantillas: 'id, tipo_comida, updated_at',
       campamento_preparaciones: 'id, fecha_inicio, updated_at',
       campamento_lugares_historico: 'id, nombre_lugar, fecha_cotizacion',
+      outbox_queue: '++id, tabla, timestamp'
+    });
+
+    this.version(9).stores({
+      perfiles: 'id, rut, unidad_id',
+      perfiles_unidades: 'id, perfil_id, unidad_id',
+      fichas_medicas: 'perfil_id',
+      contactos_emergencia: 'id, perfil_id',
+      autorizaciones: 'id, perfil_id, actividad_id',
+      actividades_programadas: 'id, fecha_inicio, fecha_fin, unidad_id',
+      progresion_avance: 'id, perfil_id, objetivo_id',
+      progresion_objetivos: 'id, unidad_id',
+      progresion_etapas: 'id, unidad_id',
+      progresion_areas: 'id',
+      ciclo_activo: 'id, unidad_id',
+      propuestas: 'id, ciclo_id, seleccionada',
+      articulos_actividades: 'id, slug',
+      campamento_menus: 'id, actividad_id, updated_at',
+      campamento_recetas: 'id, nombre, categoria',
+      campamento_plantillas: 'id, tipo_comida, updated_at',
+      campamento_preparaciones: 'id, fecha_inicio, updated_at',
+      campamento_lugares_historico: 'id, nombre_lugar, fecha_cotizacion',
+      campamento_archivos: 'id, created_at',
       outbox_queue: '++id, tabla, timestamp'
     });
   }

@@ -1,4 +1,3 @@
-import { PDFDocument } from 'pdf-lib'
 import type { InspeccionBusData, PuntoInspeccionBusItem } from '@/types/campamento-preparacion'
 
 export interface PuntoConfig {
@@ -216,6 +215,7 @@ export async function rellenarPdfChecklistBus(
   templateBytes: Uint8Array | ArrayBuffer | Buffer,
   data: InspeccionBusData
 ): Promise<Uint8Array> {
+  const { PDFDocument } = await import('pdf-lib')
   const bytes = templateBytes instanceof Uint8Array
     ? templateBytes
     : new Uint8Array(templateBytes as ArrayBuffer)

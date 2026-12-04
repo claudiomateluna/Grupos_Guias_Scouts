@@ -5,7 +5,7 @@ export interface AdjuntoCotizacionBus {
   nombre: string
   tipo_mime: string
   tamano_bytes: number
-  data_url: string
+  data_url?: string
   fecha_subida: string
 }
 
@@ -78,7 +78,7 @@ export interface FotoCotizacionLugar {
   nombre: string
   tipo_mime: string
   tamano_bytes: number
-  data_url: string
+  data_url?: string
   fecha_subida: string
 }
 
