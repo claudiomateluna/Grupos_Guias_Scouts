@@ -73,6 +73,15 @@ export interface InspeccionBusData {
   observaciones_generales?: string
 }
 
+export interface FotoCotizacionLugar {
+  id: string
+  nombre: string
+  tipo_mime: string
+  tamano_bytes: number
+  data_url: string
+  fecha_subida: string
+}
+
 export interface CotizacionLugarItem {
   id: string
   nombre_lugar: string
@@ -85,8 +94,12 @@ export interface CotizacionLugarItem {
   tiene_agua_potable: boolean
   tiene_banos_letrinas: boolean
   tiene_luz_electrica: boolean
+  es_uso_exclusivo?: boolean
   cercania_posta_km?: number
   observaciones?: string
+  fotos?: FotoCotizacionLugar[]
+  redes_sociales?: string
+  sitio_web?: string
   creado_por_id?: string
   creado_por_nombre?: string
   adjudicada: boolean

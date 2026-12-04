@@ -1,7 +1,29 @@
 'use client'
 
 import React, { useState } from 'react'
-import type { CotizacionLugarItem } from '@/types/campamento-preparacion'
+import type { CotizacionLugarItem, FotoCotizacionLugar } from '@/types/campamento-preparacion'
+
+const aplicarMascaraTelefono = (val: string) => {
+  let d = val.replace(/\D/g, '')
+  if (d.startsWith('56')) d = d.slice(2)
+  d = d.slice(0, 9)
+  if (d.length > 0) {
+    let f = '+56 ' + d.substring(0, 1)
+    if (d.length > 1) f += ' ' + d.substring(1, 5)
+    if (d.length > 5) f += ' ' + d.substring(5, 9)
+    return f
+  }
+  return ''
+}
+
+const normalizarUrl = (valor: string) => {
+  const limpio = valor.trim()
+  if (!limpio) return ''
+  if (/^https?:\/\//i.test(limpio)) return limpio
+  return `https://${limpio}`
+}
+
+const pareceUrl = (valor: string) => /^(https?:\/\/|www\.|[a-z0-9-]+\.[a-z]{2,})/i.test(valor.trim())
 
 interface Props {
   cotizaciones: CotizacionLugarItem[]
@@ -31,6 +53,76 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
     !readOnly || (puedeAportarCotizaciones && !!currentUserId && lugar.creado_por_id === currentUserId)
 
   const [editandoLugar, setEditandoLugar] = useState<CotizacionLugarItem | null>(null)
+
+  const handleAdjuntarFotos = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!editandoLugar || files.length === 0) return
+
+    const MAX_BYTES = 10 * 1024 * 1024 // 10 MB por imagen
+    const nuevasFotos: FotoCotizacionLugar[] = []
+
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) {
+        alert(`El archivo "${file.name}" no es una imagen válida.`)
+        continue
+      }
+      if (file.size > MAX_BYTES) {
+        alert(`La foto "${file.name}" supera el límite de 10 MB y no fue adjuntada.`)
+        continue
+      }
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(String(reader.result || ''))
+        reader.onerror = () => reject(reader.error)
+        reader.readAsDataURL(file)
+      })
+      nuevasFotos.push({
+        id: `foto-lug-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        nombre: file.name,
+        tipo_mime: file.type || 'image/jpeg',
+        tamano_bytes: file.size,
+        data_url: dataUrl,
+        fecha_subida: new Date().toISOString()
+      })
+    }
+
+    if (nuevasFotos.length > 0) {
+      setEditandoLugar(prev =>
+        prev
+          ? { ...prev, fotos: [...(prev.fotos || []), ...nuevasFotos] }
+          : prev
+      )
+    }
+  }
+
+  const handleEliminarFoto = (fotoId: string) => {
+    setEditandoLugar(prev =>
+      prev
+        ? { ...prev, fotos: (prev.fotos || []).filter(f => f.id !== fotoId) }
+        : prev
+    )
+  }
+
+  const handleAbrirFoto = (foto: FotoCotizacionLugar) => {
+    try {
+      const [header, base64] = foto.data_url.split(',')
+      const mimeMatch = header?.match(/:(.*?);/)
+      const mime = foto.tipo_mime || mimeMatch?.[1] || 'image/jpeg'
+      const binary = atob(base64 || '')
+      const bytes = new Uint8Array(binary.length)
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i)
+      }
+      const blob = new Blob([bytes], { type: mime })
+      const objectUrl = URL.createObjectURL(blob)
+      window.open(objectUrl, '_blank', 'noopener,noreferrer')
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000)
+    } catch (err) {
+      console.error('Error abriendo foto:', err)
+      alert('No se pudo abrir la fotografía.')
+    }
+  }
 
   const adjudicarLugar = (id: string) => {
     if (readOnly) return
@@ -122,7 +214,11 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                 tiene_agua_potable: true,
                 tiene_banos_letrinas: true,
                 tiene_luz_electrica: false,
+                es_uso_exclusivo: false,
                 cercania_posta_km: 5,
+                fotos: [],
+                redes_sociales: '',
+                sitio_web: '',
                 creado_por_id: currentUserId,
                 creado_por_nombre: currentUserNombre,
                 adjudicada: !readOnly && cotizaciones.length === 0
@@ -194,7 +290,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     {puedeGestionarCotizacion(l) && (
                       <div className="flex gap-1">
                         <button
-                          onClick={() => setEditandoLugar(l)}
+                          onClick={() => setEditandoLugar({ ...l, fotos: [...(l.fotos || [])] })}
                           className="p-1.5 hover:bg-pclr3 dark:hover:bg-pdclr3 rounded text-pclr7 dark:text-pdclr7 text-[0.9em]"
                           title="Editar"
                         >
@@ -242,12 +338,75 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     <span className={`px-2 py-0.5 rounded-full ${l.tiene_luz_electrica ? 'bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300' : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7'}`}>
                       {l.tiene_luz_electrica ? '⚡ Luz Eléctrica' : 'Sin Luz (Rústico)'}
                     </span>
+                    {l.es_uso_exclusivo && (
+                      <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-semibold">
+                        🔒 Uso Exclusivo
+                      </span>
+                    )}
                     {l.cercania_posta_km !== undefined && (
                       <span className="px-2 py-0.5 rounded-full bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7">
                         🏥 Posta a {l.cercania_posta_km} km
                       </span>
                     )}
                   </div>
+
+                  {/* Sitio web y redes sociales */}
+                  {(l.sitio_web || l.redes_sociales) && (
+                    <div className="flex flex-wrap gap-2 text-[0.8em]">
+                      {l.sitio_web && (
+                        <a
+                          href={normalizarUrl(l.sitio_web)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:underline flex items-center gap-1"
+                        >
+                          <span>🌐</span> Sitio web <span>↗</span>
+                        </a>
+                      )}
+                      {l.redes_sociales && (
+                        pareceUrl(l.redes_sociales) ? (
+                          <a
+                            href={normalizarUrl(l.redes_sociales)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded-lg bg-pink-50 dark:bg-pink-950/30 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800 hover:underline flex items-center gap-1"
+                          >
+                            <span>📱</span> Redes sociales <span>↗</span>
+                          </a>
+                        ) : (
+                          <span className="px-2.5 py-1 rounded-lg bg-pink-50 dark:bg-pink-950/30 text-pink-700 dark:text-pink-300 border border-pink-200 dark:border-pink-800 flex items-center gap-1">
+                            <span>📱</span> {l.redes_sociales}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  )}
+
+                  {/* Fotos del lugar */}
+                  {l.fotos && l.fotos.length > 0 && (
+                    <div className="pt-2 border-t border-pclr13 dark:border-pdclr13 space-y-1.5">
+                      <p className="text-[0.8em] font-semibold text-pclr7 dark:text-pdclr7">
+                        📷 Fotos del lugar ({l.fotos.length})
+                      </p>
+                      <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        {l.fotos.map(foto => (
+                          <button
+                            key={foto.id}
+                            type="button"
+                            onClick={() => handleAbrirFoto(foto)}
+                            className="relative aspect-square rounded-lg overflow-hidden border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2 hover:opacity-90 transition"
+                            title={`Ver ${foto.nombre}`}
+                          >
+                            <img
+                              src={foto.data_url}
+                              alt={foto.nombre}
+                              className="w-full h-full object-cover"
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {l.observaciones && (
                     <p className="text-[0.8em] text-pclr7 dark:text-pdclr7 italic">"{l.observaciones}"</p>
@@ -280,17 +439,17 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
       {/* Modal de Edición de Terreno */}
       {editandoLugar && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-pclr13 dark:border-pdclr13 flex justify-between items-center bg-pclr2 dark:bg-pdclr2">
+          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl w-full max-w-xl max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
+            <div className="px-6 py-4 border-b border-pclr13 dark:border-pdclr13 flex justify-between items-center bg-pclr2 dark:bg-pdclr2 shrink-0">
               <h3 className="font-bold text-[1.2em] text-pclr4 dark:text-pdclr4">
-                {editandoLugar.id.includes('lug-') ? 'Nueva Cotización de Terreno' : 'Editar Terreno'}
+                {cotizaciones.some(c => c.id === editandoLugar.id) ? 'Editar Terreno' : 'Nueva Cotización de Terreno'}
               </h3>
               <button onClick={() => setEditandoLugar(null)} className="text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4">
                 ✕
               </button>
             </div>
 
-            <form onSubmit={guardarLugar} className="p-6 space-y-4">
+            <form onSubmit={guardarLugar} className="p-6 space-y-4 overflow-y-auto">
               <div>
                 <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
                   Nombre del Recinto / Fundo / Camping
@@ -365,9 +524,37 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                     Teléfono
                   </label>
                   <input
-                    type="text"
+                    type="tel"
+                    placeholder="+56 9 8765 4321"
                     value={editandoLugar.telefono || ''}
-                    onChange={e => setEditandoLugar({ ...editandoLugar, telefono: e.target.value })}
+                    onChange={e => setEditandoLugar({ ...editandoLugar, telefono: aplicarMascaraTelefono(e.target.value) })}
+                    className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
+                    Sitio Web <span className="text-[0.85em] text-pclr7 dark:text-pdclr7 font-normal">(opcional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="https://www.ejemplo.cl"
+                    value={editandoLugar.sitio_web || ''}
+                    onChange={e => setEditandoLugar({ ...editandoLugar, sitio_web: e.target.value })}
+                    className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
+                    Redes Sociales <span className="text-[0.85em] text-pclr7 dark:text-pdclr7 font-normal">(opcional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="Ej: @campingloscoigues o URL Instagram"
+                    value={editandoLugar.redes_sociales || ''}
+                    onChange={e => setEditandoLugar({ ...editandoLugar, redes_sociales: e.target.value })}
                     className="w-full px-3 py-2 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
                   />
                 </div>
@@ -401,6 +588,76 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
                   />
                   <span>Tiene electricidad o generador</span>
                 </label>
+                <div className="pt-1">
+                  <label className="flex items-start gap-2 cursor-pointer text-[0.9em] text-pclr4 dark:text-pdclr4">
+                    <input
+                      type="checkbox"
+                      checked={!!editandoLugar.es_uso_exclusivo}
+                      onChange={e => setEditandoLugar({ ...editandoLugar, es_uso_exclusivo: e.target.checked })}
+                      className="rounded text-[#001558] mt-0.5"
+                    />
+                    <span className="flex flex-col">
+                      <span className="font-medium">Es de uso Exclusivo</span>
+                      <span className="text-[0.85em] text-pclr7 dark:text-pdclr7">
+                        Marque esta opción si en el lugar sólo se encontrará nuestro grupo.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Fotos del lugar (opcional) */}
+              <div className="space-y-2 pt-2 border-t border-pclr13 dark:border-pdclr13">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4">
+                    Fotos del Lugar <span className="text-[0.85em] text-pclr7 dark:text-pdclr7 font-normal">(opcional)</span>
+                  </label>
+                  <label className="px-3 py-1.5 rounded-lg border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2 hover:bg-pclr3 dark:hover:bg-pdclr3 text-[0.85em] font-semibold text-pclr4 dark:text-pdclr4 cursor-pointer transition">
+                    <span>📷 Agregar fotos</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleAdjuntarFotos}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                <p className="text-[0.8em] text-pclr7 dark:text-pdclr7">
+                  Sube fotografías del recinto, zona de carpas, baños o accesos (máx. 10 MB por foto).
+                </p>
+
+                {editandoLugar.fotos && editandoLugar.fotos.length > 0 && (
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1">
+                    {editandoLugar.fotos.map(foto => (
+                      <div
+                        key={foto.id}
+                        className="relative group aspect-square rounded-lg overflow-hidden border border-pclr13 dark:border-pdclr13 bg-pclr2 dark:bg-pdclr2"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleAbrirFoto(foto)}
+                          className="w-full h-full block"
+                          title={`Ver ${foto.nombre}`}
+                        >
+                          <img
+                            src={foto.data_url}
+                            alt={foto.nombre}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleEliminarFoto(foto.id)}
+                          className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 text-white text-[0.8em] flex items-center justify-center transition"
+                          title="Quitar foto"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-pclr13 dark:border-pdclr13">
