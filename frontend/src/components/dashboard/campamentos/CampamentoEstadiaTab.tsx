@@ -821,7 +821,7 @@ export const CampamentoEstadiaTab: React.FC<Props> = ({
               </button>
             </div>
 
-            <form onSubmit={guardarLugar} className="p-6 space-y-4 overflow-y-auto">
+            <form onSubmit={guardarLugar} className="p-2 space-y-2 overflow-y-auto">
               <div>
                 <label className="block text-[0.9em] font-medium text-pclr4 dark:text-pdclr4 mb-1">
                   Nombre del Recinto / Fundo / Camping
