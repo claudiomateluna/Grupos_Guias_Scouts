@@ -5,8 +5,11 @@
 
 [Basada en la PWA del Grupo Guías y Scouts Nua Mana](https://nuamana.cl)
 
-> 📘 **¿Ya tienes la plataforma instalada o quieres conocer en detalle cómo opera cada módulo?**  
-> Consulta el **[Manual de Uso Completo de la Plataforma](MANUAL_DE_USO.md)** para una explicación detallada paso a paso de cada una de las 12 pestañas del `/panel` (Dirigentes, Guiadoras y Apoderados) y las 8 zonas de personalización de `/administracion`.
+[![Manual de Uso](https://img.shields.io/badge/📘_Manual_de_Uso-MANUAL__DE__USO.md-1d4ed8?style=for-the-badge)](MANUAL_DE_USO.md)
+
+> [!TIP]
+> **📘 Manual de Uso Completo ([MANUAL_DE_USO.md](MANUAL_DE_USO.md))**  
+> Guía paso a paso con capturas de pantalla para cada módulo de `/panel` y `/administracion` (configuración inicial `/setup`, fichas médicas, autorizaciones, actas, tesorería, ciclo de programa, blog educativo, bitácoras, progresión, especialidades, inventario y campamentos).
 
 ---
 
