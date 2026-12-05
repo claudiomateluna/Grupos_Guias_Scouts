@@ -132,9 +132,9 @@ const SidebarDrawer = ({ isOpen, onClose }: SidebarDrawerProps) => {
   const router = useRouter();
   const config = useSiteConfigSafe();
   const pretitulo = config?.branding.pretitulo ?? 'Guías y Scouts';
-  const nombreCorto = config?.branding.nombre_corto ?? 'Nua Mana';
-  const slogan = config?.branding.slogan ?? 'una nueva aventura';
-  const logoSidebar = config?.branding.logo_sidebar ?? '/images/logos/LogoColor.svg';
+  const nombreCorto = config?.branding.nombre_corto ?? 'Mi Grupo';
+  const slogan = config?.branding.slogan ?? 'Siempre Guia - Siempre Scout';
+  const logoSidebar = config?.branding.logo_sidebar ?? '/agsch.svg';
 
   const socialLinks = (config?.social_list?.items ?? [])
     .filter(item => item.enabled && (item.placement || '').split(',').includes('menu'))

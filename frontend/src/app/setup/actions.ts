@@ -176,12 +176,16 @@ export async function completeSetupAction(data: SetupFormData): Promise<{
     const brandingEntries = [
       { categoria: 'branding', clave: 'nombre_grupo', valor: data.nombreGrupo.trim(), descripcion: 'Nombre oficial del Grupo Scout' },
       { categoria: 'branding', clave: 'nombre_corto', valor: data.nombreCorto.trim(), descripcion: 'Nombre corto para encabezados' },
+      { categoria: 'branding', clave: 'copyright', valor: data.nombreGrupo.trim(), descripcion: 'Nombre de la entidad para copyright' },
       { categoria: 'branding', clave: 'pretitulo', valor: (data.pretitulo || 'Guías y Scouts').trim(), descripcion: 'Texto pre-título' },
       { categoria: 'branding', clave: 'slogan', valor: sloganVal, descripcion: 'Slogan del encabezado' },
       { categoria: 'branding', clave: 'mision', valor: misionVal, descripcion: 'Misión del Grupo' },
       { categoria: 'branding', clave: 'lema', valor: sloganVal, descripcion: 'Lema del Grupo' },
       { categoria: 'branding', clave: 'zona', valor: (data.zona || 'Zona').trim(), descripcion: 'Zona scout oficial' },
       { categoria: 'branding', clave: 'distrito', valor: (data.distrito || 'Distrito').trim(), descripcion: 'Distrito scout oficial' },
+      ...(data.comuna?.trim()
+        ? [{ categoria: 'contact', clave: 'ciudad', valor: data.comuna.trim(), descripcion: 'Comuna / Ciudad del Grupo' }]
+        : []),
       { categoria: 'seguridad', clave: 'clave_registro', valor: (data.claveRegistro || '2005').trim(), descripcion: 'Clave de registro de miembros' },
       { categoria: 'seo', clave: 'title', valor: `${data.nombreGrupo.trim()} - ${sloganVal}`, descripcion: 'Título SEO del sitio' },
       { categoria: 'seo', clave: 'description', valor: `Portal oficial del ${data.nombreGrupo.trim()}. ${misionVal}`, descripcion: 'Descripción SEO' },
@@ -200,15 +204,19 @@ export async function completeSetupAction(data: SetupFormData): Promise<{
       );
     }
 
-    // 6. Actualizar nombres propios de las unidades activas
+    // 6. Actualizar estado activo y nombres propios de las unidades
     if (data.unidades && data.unidades.length > 0) {
       for (const u of data.unidades) {
+        const updatePayload: { activa: boolean; nombre_unidad?: string } = {
+          activa: u.activa,
+        };
         if (u.nombreUnidad?.trim()) {
-          await supabase
-            .from('unidades')
-            .update({ nombre_unidad: u.nombreUnidad.trim() })
-            .eq('id', u.id);
+          updatePayload.nombre_unidad = u.nombreUnidad.trim();
         }
+        await supabase
+          .from('unidades')
+          .update(updatePayload)
+          .eq('id', u.id);
       }
     }
 

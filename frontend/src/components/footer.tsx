@@ -39,9 +39,9 @@ const FALLBACK = {
     { href: 'mailto:contacto@migruposcout.cl', key: 'email' },
     { href: '', key: 'whatsapp' },
   ] as const,
-  sede_nombre: 'Sede San José',
-  direccion: 'San José de la Estrella 1004<br/>La Granja, Santiago, Chile',
-  maps_embed: 'https://maps.google.com/maps?q=Guias%20y%20Scouts%20Nua%20Mana&t=&z=17&ie=UTF8&iwloc=&output=embed',
+  sede_nombre: 'Sede del Grupo',
+  direccion: 'Dirección por configurar',
+  maps_embed: 'https://maps.google.com/maps?q=Chile&t=&z=5&ie=UTF8&iwloc=&output=embed',
 };
 
 const NuaManaFooter = () => {
@@ -77,7 +77,7 @@ const NuaManaFooter = () => {
             <div className="flex justify-center md:justify-start">
               <img
                 src={logoFooter}
-                alt="Logo Nua Mana"
+                alt="Logo del Grupo"
                 className="h-20 w-auto object-contain"
               />
             </div>
