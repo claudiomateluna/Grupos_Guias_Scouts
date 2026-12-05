@@ -19,13 +19,13 @@ Esta aplicación es una **PWA (Progressive Web App)**: una página web moderna q
 
 ### ¿Qué puede hacer tu grupo con ella?
 - 📋 **Fichas Personales Digitales:** Información de apoderados, guiadoras, dirigentes, niños, niñas y jóvenes al alcance de la mano.
-- 🩺 **Fichas Médicas en el Bolsillo:** El apoderado llena la ficha médica una sola vez. En campamentos y salidas, la jefatura tiene los grupos sanguíneos, alergias, enfermedades y contactos de emergencia sin carpetas de papel.
+- 🩺 **Fichas Médicas en el Bolsillo:** El apoderado llena la ficha médica una sola vez. En campamentos y salidas, el equipo dirigente tiene los grupos sanguíneos, alergias, enfermedades y contactos de emergencia sin carpetas de papel.
 - ✍️ **Autorizaciones de Salida Oficiales (PDF):** Generación automática de autorizaciones en formato PDF con firma digital, lista de participantes y constancia oficial para Carabineros y el Distrito Scout.
 - 📖 **Sistema de Actas:** Registro ordenado de reuniones de unidades, consejos de grupo y asambleas de apoderados, con confirmación de lectura y seguimiento de acuerdos.
 - 💰 **Tesorería y Libro de Caja:** Cobro de cuotas, seguimiento de pagos por campamento, subida de comprobantes de transferencia por los apoderados y rendición de cuentas según los estándares de la Asociación de Guías y Scouts de Chile (AGSCh).
 - ⚜️ **Seguimiento de la Progresión:** Cobertura de las 6 ramas (Bandada, Manada, Compañía, Tropa, Avanzada y Clan) en las 6 áreas de desarrollo, con hitos, ceremonias y registro de especialidades.
 - 🏕️ **Menús y Logística de Campamentos:** Cálculo automático de kilos de ingredientes para compras según el número de asistentes, cotización de buses y cronograma de cocina.
-- 🧙‍♂️ **Asistente de Configuración Inicial (`/setup`):** Configura la identidad de tu grupo, ramas activas y crea la cuenta de Jefatura en 4 pasos visuales en tu navegador, sin escribir comandos de base de datos.
+- 🧙‍♂️ **Asistente de Configuración Inicial (`/setup`):** Configura la identidad de tu grupo, ramas activas y crea la cuenta del Responsable de Grupo en 4 pasos visuales en tu navegador, sin escribir comandos de base de datos.
 
 ---
 
@@ -57,7 +57,7 @@ Esta aplicación es una **PWA (Progressive Web App)**: una página web moderna q
    - [Paso 7: Completar el Asistente de Configuración Inicial (`/setup`)](#paso-7-completar-el-asistente-de-configuración-inicial-setup)
 2. [☁️ Opción Alternativa: Despliegue Gratuito en la Nube (GitHub + Supabase Cloud + Vercel)](#️-opción-alternativa-despliegue-gratuito-en-la-nube)
 3. [📱 Cómo instalar la PWA en celulares Android y iPhone](#-cómo-instalar-la-pwa-en-celulares-android-y-iphone)
-4. [⚜️ Consejos para la Jefatura de Grupo](#️-consejos-para-la-jefatura-de-grupo)
+4. [⚜️ Consejos para los Responsables de Grupo](#️-consejos-para-los-responsables-de-grupo)
 5. [🔄 Actualizaciones y Ciclo de Vida: ¿Cómo mantener tu plataforma al día?](#-actualizaciones-y-ciclo-de-vida-cómo-mantener-tu-plataforma-al-día)
 
 ---
@@ -104,7 +104,7 @@ Cloudflare protegerá tu servidor contra ataques, acelerará la carga de la pág
    - Ve a la pestaña **Email Routing** en Cloudflare y presiona **Get Started**.
    - Cloudflare añadirá automáticamente los registros MX necesarios a tu DNS.
    - En la sección **Routing Rules**, crea las casillas que tu grupo necesite y vincúlalas a correos personales reales:
-     - `contacto@migrupoguiascout.cl` ➔ `jefedegrupo@gmail.com`
+     - `contacto@migrupoguiascout.cl` ➔ `responsabledegrupo@gmail.com`
      - `tesoreria@migrupoguiascout.cl` ➔ `tesoreriascout@gmail.com`
    - ¡Listo! Ahora cualquier persona puede escribir a los correos oficiales de tu grupo y los mensajes llegarán directamente al Gmail o Outlook de los dirigentes.
 
@@ -203,12 +203,12 @@ Una vez desplegada la web, **no necesitas ejecutar comandos de base de datos**:
    ```
    https://migrupoguiascout.cl/setup
    ```
-   *(Si entras a `/login`, la web detectará automáticamente que el sitio no tiene jefatura y te mostrará el botón hacia el asistente).*
+   *(Si entras a `/login`, la web detectará automáticamente que el sitio no tiene administrador configurado y te mostrará el botón hacia el asistente).*
 
 2. **Completa los 4 pasos del Asistente:**
    - **Paso 1: Identidad Institucional:** Escribe el nombre completo de tu grupo, nombre corto, lema, zona y distrito scout.
    - **Paso 2: Unidades y Ramas:** Marca qué ramas tiene tu grupo (Bandada, Manada, Compañía, Tropa, Avanzada, Clan) y personaliza el nombre de cada una (ej: *Manada Seeonee*).
-   - **Paso 3: Cuenta de Jefatura:** Ingresa tu nombre, tu R.U.T. personal, tu correo electrónico y tu contraseña. Esta cuenta se convertirá automáticamente en el **Administrador Maestro** del sistema.
+   - **Paso 3: Cuenta del Responsable de Grupo:** Ingresa tu nombre, tu R.U.T. personal, tu correo electrónico y tu contraseña. Esta cuenta se convertirá automáticamente en el **Administrador Maestro** del sistema.
    - **Paso 4: Clave de Registro:** Define la clave secreta que compartirás con tus dirigentes y apoderados para que puedan registrarse en la aplicación (ej: `scout2026`).
 
 3. Haz clic en **¡Completar y Comenzar! ⚜️**.
@@ -255,10 +255,10 @@ La aplicación es una PWA instalable, por lo que apoderados y dirigentes no tien
 
 ---
 
-## ⚜️ Consejos para la Jefatura de Grupo
+## ⚜️ Consejos para los Responsables de Grupo
 
 1. **Comparte la Clave de Registro con prudencia:** Entrega la clave secreta definida en el asistente solo en reuniones de apoderados o por los canales oficiales del grupo para evitar registros no autorizados.
-2. **Validación de Dirigentes y Guiadoras:** Cuando un dirigente se registre en `/registro`, su cuenta quedará inicialmente en estado *"Pendiente"*. Entra a `/panel/usuarios` con tu cuenta de Jefatura y cámbiale el estado a *"Aprobado"* para habilitarle el acceso a las fichas y actas.
+2. **Validación de Dirigentes y Guiadoras:** Cuando un dirigente se registre en `/registro`, su cuenta quedará inicialmente en estado *"Pendiente"*. Entra a `/panel` (pestaña **UNIDAD** o **GRUPO**) con tu cuenta de Responsable / Administrador y cámbiale el estado a *"Activo"* para habilitarle el acceso a las fichas y actas.
 3. **Fichas Médicas Siempre Vigentes:** Pide a los apoderados que actualicen su ficha médica al inicio de cada ronda anual o antes de los campamentos de verano e invierno.
 
 ---
