@@ -826,8 +826,8 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
 
       {/* MODAL: EDITAR / CREAR MOMENTO GRUPAL */}
       {editandoMomento && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-3">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 overflow-y-auto">
+          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl p-2 space-y-2">
             <div className="flex justify-between items-center border-b border-pclr13 dark:border-pdclr13 pb-3">
               <h3 className="font-bold text-[1.2em] text-pclr4 dark:text-pdclr4">
                 {!(programa.momentos_grupales || []).some(m => m.id === editandoMomento.id)
@@ -837,9 +837,9 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
               <button onClick={() => setEditandoMomento(null)} className="text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 transition">✕</button>
             </div>
 
-            <form onSubmit={handleGuardarMomento} className="space-y-3.5">
+            <form onSubmit={handleGuardarMomento} className="space-y-2">
               {/* Selector de Días / Frecuencia */}
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <div className="flex items-center justify-between flex-wrap gap-1">
                   <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4">
                     Días en que se realizará:
@@ -852,11 +852,11 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 </div>
 
                 {/* Atajos de frecuencia */}
-                <div className="flex gap-1.5 flex-wrap">
+                <div className="flex gap-1 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosMomento([...diasArray])}
-                    className={`px-2.5 py-1 rounded-lg text-[0.75em] font-bold transition border ${
+                    className={`px-1 py-0.5 rounded-lg text-[0.75em] font-bold transition border ${
                       diasSeleccionadosMomento.length === diasTotales
                         ? 'bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 border-transparent shadow-xs'
                         : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3'
@@ -867,28 +867,28 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosMomento(diasArray.filter(d => d % 2 !== 0))}
-                    className="px-2.5 py-1 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
+                    className="px-1 py-0.5 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
                   >
-                    ⚡ Día por medio (Impares)
+                    ⚡ Día por medio (Impar)
                   </button>
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosMomento(diasArray.filter(d => d % 2 === 0))}
-                    className="px-2.5 py-1 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
+                    className="px-1 py-0.5 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
                   >
-                    ⚡ Día por medio (Pares)
+                    ⚡ Día por medio (Par)
                   </button>
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosMomento([editandoMomento.dia_numero])}
-                    className="px-2.5 py-1 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
+                    className="px-1 py-0.5 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
                   >
                     🎯 Solo Día {editandoMomento.dia_numero}
                   </button>
                 </div>
 
                 {/* Badges de selección de días específicos */}
-                <div className="flex gap-1.5 flex-wrap p-2.5 bg-pclr2 dark:bg-pdclr2 rounded-xl border border-pclr13 dark:border-pdclr13/80">
+                <div className="flex gap-1 flex-wrap p-1 bg-pclr2 dark:bg-pdclr2 rounded-xl border border-pclr13 dark:border-pdclr13/80">
                   {diasArray.map(d => {
                     const marcado = diasSeleccionadosMomento.includes(d)
                     return (
@@ -904,7 +904,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                             setDiasSeleccionadosMomento([...diasSeleccionadosMomento, d].sort((a, b) => a - b))
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-[0.8em] font-bold transition flex items-center gap-1.5 border ${
+                        className={`px-1 py-0.5 rounded-lg text-[0.8em] font-bold transition flex items-center gap-1.5 border ${
                           marcado
                             ? 'bg-clr4 dark:bg-dclr4 text-white border-clr4 dark:border-dclr4 shadow-xs'
                             : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 border-pclr13 dark:border-pdclr13 hover:border-pclr13 dark:border-pdclr13'
@@ -966,26 +966,27 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 </div>
               )}
 
-              <div>
-                <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Responsable</label>
-                <input
-                  type="text"
-                  placeholder="Ej: Responsable de Grupo, Tropa, Clan"
-                  value={editandoMomento.responsable}
-                  onChange={e => setEditandoMomento({ ...editandoMomento, responsable: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Lugar en el Recinto</label>
-                <input
-                  type="text"
-                  placeholder="Ej: Explanada de honor, Círculo de fuego"
-                  value={editandoMomento.lugar_recinto || ''}
-                  onChange={e => setEditandoMomento({ ...editandoMomento, lugar_recinto: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Responsable</label>
+                  <input
+                    type="text"
+                    placeholder="Ej: Responsable de Grupo, Tropa, Clan"
+                    value={editandoMomento.responsable}
+                    onChange={e => setEditandoMomento({ ...editandoMomento, responsable: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Lugar en el Recinto</label>
+                  <input
+                    type="text"
+                    placeholder="Ej: Explanada de honor, Círculo de fuego"
+                    value={editandoMomento.lugar_recinto || ''}
+                    onChange={e => setEditandoMomento({ ...editandoMomento, lugar_recinto: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
               </div>
 
               <div>
@@ -999,7 +1000,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
               </div>
 
               {/* Vincular con Artículo del Blog o Actividad Programada (opcional) */}
-              <div className="p-3 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-2.5">
+              <div className="p-1 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-2.5">
                 <p className="text-[0.85em] font-bold text-pclr4 dark:text-pdclr4 flex items-center gap-1.5">
                   <span>🔗</span> Vincular con Artículo o Actividad <span className="font-normal text-pclr7 dark:text-pdclr7">(opcional)</span>
                 </p>
@@ -1144,8 +1145,8 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
 
       {/* MODAL: EDITAR / CREAR ACTIVIDAD DE UNIDAD */}
       {editandoActividad && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-5 space-y-3">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 overflow-y-auto">
+          <div className="bg-pclr1 dark:bg-pdclr1 border border-pclr13 dark:border-pdclr13 rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl p-2 space-y-2">
             <div className="flex justify-between items-center border-b border-pclr13 dark:border-pdclr13 pb-3">
               <h3 className="font-bold text-[1.2em] text-pclr4 dark:text-pdclr4">
                 {!(programa.actividades_unidades || []).some(a => a.id === editandoActividad.id)
@@ -1155,7 +1156,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
               <button onClick={() => setEditandoActividad(null)} className="text-pclr7 dark:text-pdclr7 hover:text-pclr4 dark:hover:text-pdclr4 transition">✕</button>
             </div>
 
-            <form onSubmit={handleGuardarActividad} className="space-y-3.5">
+            <form onSubmit={handleGuardarActividad} className="space-y-2">
               {/* Selector de Rama */}
               <div>
                 <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Rama / Sección</label>
@@ -1171,7 +1172,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
               </div>
 
               {/* Selector de Días / Frecuencia para Actividad */}
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <div className="flex items-center justify-between flex-wrap gap-1">
                   <label className="block text-[0.9em] font-semibold text-pclr4 dark:text-pdclr4">
                     Días en que se realizará:
@@ -1184,11 +1185,11 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 </div>
 
                 {/* Atajos de frecuencia */}
-                <div className="flex gap-1.5 flex-wrap">
+                <div className="flex gap-1 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosActividad([...diasArray])}
-                    className={`px-2.5 py-1 rounded-lg text-[0.75em] font-bold transition border ${
+                    className={`px-1 py-0.5 rounded-lg text-[0.75em] font-bold transition border ${
                       diasSeleccionadosActividad.length === diasTotales
                         ? 'bg-pclr10 dark:bg-pdclr10 text-pclr12 dark:text-pdclr12 border-transparent shadow-xs'
                         : 'bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3'
@@ -1199,28 +1200,28 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosActividad(diasArray.filter(d => d % 2 !== 0))}
-                    className="px-2.5 py-1 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
+                    className="px-1 py-0.5 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
                   >
-                    ⚡ Día por medio (Impares)
+                    ⚡ Día por medio (Impar)
                   </button>
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosActividad(diasArray.filter(d => d % 2 === 0))}
-                    className="px-2.5 py-1 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
+                    className="px-1 py-0.5 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
                   >
-                    ⚡ Día por medio (Pares)
+                    ⚡ Día por medio (Par)
                   </button>
                   <button
                     type="button"
                     onClick={() => setDiasSeleccionadosActividad([editandoActividad.dia_numero])}
-                    className="px-2.5 py-1 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
+                    className="px-1 py-0.5 rounded-lg text-[0.75em] font-bold bg-pclr3 dark:bg-pdclr3 text-pclr4 dark:text-pdclr4 border border-pclr13 dark:border-pdclr13 hover:bg-pclr3 dark:hover:bg-pdclr3 transition"
                   >
                     🎯 Solo Día {editandoActividad.dia_numero}
                   </button>
                 </div>
 
                 {/* Badges de selección de días específicos */}
-                <div className="flex gap-1.5 flex-wrap p-2.5 bg-pclr2 dark:bg-pdclr2 rounded-xl border border-pclr13 dark:border-pdclr13/80">
+                <div className="flex gap-1 flex-wrap p-1 bg-pclr2 dark:bg-pdclr2 rounded-xl border border-pclr13 dark:border-pdclr13/80">
                   {diasArray.map(d => {
                     const marcado = diasSeleccionadosActividad.includes(d)
                     return (
@@ -1236,7 +1237,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                             setDiasSeleccionadosActividad([...diasSeleccionadosActividad, d].sort((a, b) => a - b))
                           }
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-[0.8em] font-bold transition flex items-center gap-1.5 border ${
+                        className={`px-1 py-0.5 rounded-lg text-[0.8em] font-bold transition flex items-center gap-1.5 border ${
                           marcado
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
                             : 'bg-pclr3 dark:bg-pdclr3 text-pclr7 dark:text-pdclr7 border-pclr13 dark:border-pdclr13 hover:border-pclr13 dark:border-pdclr13'
@@ -1283,26 +1284,27 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Objetivo / Área de Progresión</label>
-                <input
-                  type="text"
-                  placeholder="Ej: Corporalidad, Creatividad, Carácter, Afectividad"
-                  value={editandoActividad.objetivo_progresion || ''}
-                  onChange={e => setEditandoActividad({ ...editandoActividad, objetivo_progresion: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Responsable</label>
-                <input
-                  type="text"
-                  placeholder={`Ej: Responsable de ${editandoActividad.unidad_nombre}`}
-                  value={editandoActividad.responsable}
-                  onChange={e => setEditandoActividad({ ...editandoActividad, responsable: e.target.value })}
-                  className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Responsable</label>
+                  <input
+                    type="text"
+                    placeholder={`Ej: Responsable de ${editandoActividad.unidad_nombre}`}
+                    value={editandoActividad.responsable}
+                    onChange={e => setEditandoActividad({ ...editandoActividad, responsable: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[0.9em] font-semibold text-pclr7 dark:text-pdclr7 mb-1">Objetivo / Área de Progresión</label>
+                  <input
+                    type="text"
+                    placeholder="Ej: Corporalidad, Creatividad, Carácter"
+                    value={editandoActividad.objetivo_progresion || ''}
+                    onChange={e => setEditandoActividad({ ...editandoActividad, objetivo_progresion: e.target.value })}
+                    className="w-full px-3 py-1.5 border border-pclr13 dark:border-pdclr13 rounded-lg bg-pclr3 dark:bg-pdclr3 text-[0.9em]"
+                  />
+                </div>
               </div>
 
               <div>
@@ -1327,7 +1329,7 @@ export const CampamentoProgramaTab: React.FC<Props> = ({
               </div>
 
               {/* Vincular con Artículo del Blog o Actividad Programada (opcional) */}
-              <div className="p-3 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-2.5">
+              <div className="p-1 rounded-xl bg-pclr2 dark:bg-pdclr2 border border-pclr13 dark:border-pdclr13 space-y-2.5">
                 <p className="text-[0.85em] font-bold text-pclr4 dark:text-pdclr4 flex items-center gap-1.5">
                   <span>🔗</span> Vincular con Artículo o Actividad <span className="font-normal text-pclr7 dark:text-pdclr7">(opcional)</span>
                 </p>
