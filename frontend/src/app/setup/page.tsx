@@ -232,7 +232,7 @@ export default function SetupWizardPage() {
     return (
       <div className="min-h-screen bg-clr1 dark:bg-dclr1 font-body text-clr2 dark:text-dclr2">
         <SecondaryHeader />
-        <main className="max-w-[700px] mx-auto px-4 pt-32 pb-16 text-center">
+        <main className="max-w-[700px] mx-auto px-4 pt-36 md:pt-32 pb-16 text-center">
           <div className="bg-white dark:bg-dclr2/10 p-8 rounded-2xl border border-clr3/20 shadow-sm">
             <div className="text-4xl mb-4">🔒</div>
             <h1 className="text-xl font-bold uppercase tracking-wide mb-2 text-clr4 dark:text-dclr4">
@@ -257,7 +257,7 @@ export default function SetupWizardPage() {
     <div className="min-h-screen bg-clr1 dark:bg-dclr1 font-body text-clr2 dark:text-dclr2 transition-colors">
       <SecondaryHeader />
 
-      <main className="max-w-[760px] mx-auto px-4 pt-28 pb-16">
+      <main className="max-w-[760px] mx-auto px-4 pt-36 md:pt-32 pb-16">
         {/* Título de bienvenida */}
         <div className="text-center mb-8">
           <div className="inline-block px-3 py-1 rounded-full bg-clr4/10 text-clr4 text-[0.8em] font-bold uppercase tracking-wider mb-2">
