@@ -29,15 +29,13 @@ export default function DashCicloHistorial({ perfil, unidadId }: DashCicloHistor
         .eq('estado', 'cerrado')
 
       const targetUnidadId = unidadId ?? perfil.unidad_id
-      if (!isAdmin(perfil)) {
-        if (targetUnidadId) {
-          query = query.eq('unidad_id', targetUnidadId)
-        } else {
-          // Si no tiene unidad y no es admin, no ve nada
-          setCiclos([])
-          setLoading(false)
-          return
-        }
+      if (targetUnidadId) {
+        query = query.eq('unidad_id', targetUnidadId)
+      } else if (!isAdmin(perfil)) {
+        // Si no tiene unidad y no es admin, no ve nada
+        setCiclos([])
+        setLoading(false)
+        return
       }
 
       const { data, error } = await query.order('fecha_fin', { ascending: false })

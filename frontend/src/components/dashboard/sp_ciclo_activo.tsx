@@ -320,7 +320,7 @@ const DashCiclo = React.memo(function DashCiclo({ perfil, unidadId, cicloIdOverr
 
   useEffect(() => {
     fetchCiclo()
-  }, [perfil?.unidad_id, cicloIdOverride])
+  }, [fetchCiclo])
 
   const togglePreseleccion = async (propId: string, valor: boolean) => {
     try {
