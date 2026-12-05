@@ -707,7 +707,7 @@ export default function SetupWizardPage() {
                   type="text"
                   value={formData.claveRegistro}
                   onChange={(e) => setFormData({ ...formData, claveRegistro: e.target.value })}
-                  placeholder="Ej: 2005 o scout2026"
+                  placeholder="Ej: 2026 o grupo2026"
                   className="w-full sm:w-[320px] px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-white dark:bg-dclr1 text-[1em] font-mono tracking-wider focus:outline-none focus:border-clr4"
                   required
                 />

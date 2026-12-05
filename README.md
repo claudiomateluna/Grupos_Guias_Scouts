@@ -309,4 +309,4 @@ Si deseas probar la plataforma en tu equipo antes de contratar un VPS:
 
 Este proyecto es software libre bajo la licencia **MIT**. Puedes usarlo, compartirlo, adaptarlo y mejorarlo con total libertad para el beneficio de tu Grupo Guía y Scout y del Escultismo en general.
 
-*¡Buena Caza y Siempre Listos para Servir!* ⚜️
+*¡Buena Caza, Buena Aventura y Buen Remar!* ⚜️
