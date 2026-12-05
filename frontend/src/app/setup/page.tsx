@@ -48,7 +48,7 @@ export default function SetupWizardPage() {
     adminReligion: 'Laica / No profesa',
     adminSexo: 'No especifica',
     adminFechaNacimiento: '1990-01-01',
-    claveRegistro: '2005',
+    claveRegistro: '',
   });
 
   const isRutValid = validarRut(formData.adminRut);
