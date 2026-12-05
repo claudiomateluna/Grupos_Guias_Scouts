@@ -354,7 +354,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     mclr8: '#001558',
     mclr9: '#1d1d1d',
     mclr10: '#e9ecef',
-    mclr11: '#001558',
+    mclr11: '#FFFFFF',
     // Menú dark (11)
     mdclr1: '#33506f',
     mdclr2: '#ef4b3a',
@@ -366,7 +366,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     mdclr8: '#ef4b3a',
     mdclr9: '#ffcf33',
     mdclr10: '#3c3c3c',
-    mdclr11: '#ef4b3a',
+    mdclr11: '#FFFFFF',
     // Menú opacity (22)
     mclr1_opacity: 100, mclr2_opacity: 100, mclr3_opacity: 100, mclr4_opacity: 100, mclr5_opacity: 100,
     mclr6_opacity: 100, mclr7_opacity: 100, mclr8_opacity: 100, mclr9_opacity: 100, mclr10_opacity: 100, mclr11_opacity: 100,
@@ -540,7 +540,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     shclr8: '#333333', shdclr8: '#b0b0b0',
     shclr8_opacity: 100, shdclr8_opacity: 100,
     // 9. Texto Botones Hover
-    shclr9: '#001558', shdclr9: '#ef4b3a',
+    shclr9: '#FFFFFF', shdclr9: '#121212',
     shclr9_opacity: 100, shdclr9_opacity: 100,
     // 10. Texto Header
     shclr10: '#2c3e50', shdclr10: '#b0b0b0',

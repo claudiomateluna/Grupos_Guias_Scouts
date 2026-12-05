@@ -122,7 +122,7 @@ function MenuIcon({ icono }: { icono: string | null }) {
   }
   const Icon = (icono ? SPECIAL_ICONS[icono] ?? ICON_MAP[icono] : null) ?? DefaultIcon;
   return (
-    <span data-icon-name={icono ?? 'default'} className="w-8 h-8 mr-4 flex items-center justify-center text-mclr4">
+    <span data-icon-name={icono ?? 'default'} className="w-8 h-8 mr-4 flex items-center justify-center text-mclr4 dark:text-mdclr4 group-hover:text-mclr11 dark:group-hover:text-mdclr11 transition-colors">
       <Icon className="w-8 h-8" />
     </span>
   );
@@ -251,8 +251,8 @@ const SidebarDrawer = ({ isOpen, onClose }: SidebarDrawerProps) => {
             <div className="flex justify-between items-center">
               <div className="flex items-center">
                 {currentView !== null && (
-                  <button onClick={() => setCurrentView(null)} aria-label="Volver al menú principal" className="mr-1 p-1 rounded-full hover:bg-mclr6 transition-colors">
-                    <ArrowLeftIcon className="w-5 h-5 text-mclr3 dark:text-mdclr3" />
+                  <button onClick={() => setCurrentView(null)} aria-label="Volver al menú principal" className="mr-1 p-1 rounded-full text-mclr3 dark:text-mdclr3 hover:bg-mclr6 dark:hover:bg-mdclr6 hover:text-mclr11 dark:hover:text-mdclr11 transition-colors">
+                    <ArrowLeftIcon className="w-5 h-5" />
                   </button>
                 )}
                 <div className="flex items-center">
@@ -270,7 +270,7 @@ const SidebarDrawer = ({ isOpen, onClose }: SidebarDrawerProps) => {
                   </Link>
                 </div>
               </div>
-              <button onClick={onClose} className="p-1 text-mclr4 hover:bg-mclr6 rounded-full transition-colors">
+              <button onClick={onClose} className="p-1 text-mclr4 dark:text-mdclr4 hover:bg-mclr6 dark:hover:bg-mdclr6 hover:text-mclr11 dark:hover:text-mdclr11 rounded-full transition-colors">
                 <IconoCerrar className="h-6 w-6" />
               </button>
             </div>
@@ -280,7 +280,7 @@ const SidebarDrawer = ({ isOpen, onClose }: SidebarDrawerProps) => {
             {currentView === null ? (
               <nav className="space-y-2" aria-label="Menú principal">
                 {menuItems.map((item) => (
-                  <button key={item.id} onClick={() => handleRootClick(item)} className="flex items-center w-full p-3 rounded-2xl hover:bg-mclr6 hover:text-mclr11 dark:hover:text-mdclr11 transition-all group">
+                  <button key={item.id} onClick={() => handleRootClick(item)} className="flex items-center w-full p-3 rounded-2xl hover:bg-mclr6 dark:hover:bg-mdclr6 hover:text-mclr11 dark:hover:text-mdclr11 transition-all group">
                     <MenuIcon icono={item.icono} />
                     <span className="font-bold text-mclr3 dark:text-mdclr3 group-hover:text-mclr11 dark:group-hover:text-mdclr11">{item.titulo}</span>
                   </button>
@@ -288,9 +288,9 @@ const SidebarDrawer = ({ isOpen, onClose }: SidebarDrawerProps) => {
               </nav>
             ) : (
               <nav className="space-y-1" aria-label={currentView.titulo}>
-                <h3 className="px-3 mb-4 text-[0.8em] font-black uppercase tracking-widest text-mclr3">{currentView.titulo}</h3>
+                <h3 className="px-3 mb-4 text-[0.8em] font-black uppercase tracking-widest text-mclr3 dark:text-mdclr3">{currentView.titulo}</h3>
                 {currentView.children.map((item) => (
-                  <button key={item.id} onClick={() => { router.push(item.href ?? '/'); onClose(); }} className="flex items-center w-full p-3 rounded-2xl hover:bg-mclr6 hover:text-mclr11 dark:hover:text-mdclr11 transition-all group">
+                  <button key={item.id} onClick={() => { router.push(item.href ?? '/'); onClose(); }} className="flex items-center w-full p-3 rounded-2xl hover:bg-mclr6 dark:hover:bg-mdclr6 hover:text-mclr11 dark:hover:text-mdclr11 transition-all group">
                     <MenuIcon icono={item.icono} />
                     <span className="font-bold text-mclr3 dark:text-mdclr3 group-hover:text-mclr11 dark:group-hover:text-mdclr11">{item.titulo}</span>
                   </button>
@@ -329,7 +329,7 @@ const SidebarDrawer = ({ isOpen, onClose }: SidebarDrawerProps) => {
             {socialLinks.length > 0 && (
               <div className="flex justify-between px-2">
                 {socialLinks.map((social) => (
-                  <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" className="text-mclr3 dark:text-mdclr3 hover:text-mclr11 dark:hover:text-mdclr11 transition-colors">
+                  <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" className="text-mclr3 dark:text-mdclr3 hover:text-mclr4 dark:hover:text-mdclr4 transition-colors">
                     <social.icon className="w-5 h-5" />
                   </a>
                 ))}

@@ -153,7 +153,7 @@ const SecondaryHeader = () => {
             <div className="border-r-2 border-shclr2 dark:border-shdclr2 pr-2 md:pr-4">
               <button
                 onClick={() => setIsMenuOpen(true)}
-                className="p-2 text-shclr1 dark:text-shdclr1 hover:bg-shclr6 rounded-xl transition-colors focus:outline-none"
+                className="p-2 text-shclr1 dark:text-shdclr1 hover:bg-shclr6 dark:hover:bg-shdclr6 rounded-xl transition-colors focus:outline-none"
               >
                 <IconoMenu className="h-7 w-7" />
               </button>
