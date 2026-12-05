@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inika, Quicksand, Roboto_Slab } from "next/font/google";
+import { Lato, Quicksand } from "next/font/google";
 import { Toaster } from 'sonner';
 import "./globals.css";
 import { ThemeProvider } from "@/contexts/theme-context";
@@ -9,22 +9,16 @@ import { generateThemeCSS, generateHeaderColorsCSS, generateMenuColorsCSS, gener
 import { JsonLd } from "@/components/json-ld";
 import Footer from "@/components/footer";
 
-const inika = Inika({
-  variable: "--font-inika",
+const lato = Lato({
+  variable: "--font-lato",
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["300", "400", "700", "900"],
 });
 
 const quicksand = Quicksand({
   variable: "--font-quicksand",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-});
-
-const robotoSlab = Roboto_Slab({
-  variable: "--font-roboto-slab",
-  subsets: ["latin"],
-  weight: ["300", "400", "700", "900"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -124,7 +118,7 @@ export default async function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <body
-        className={`${inika.variable} ${quicksand.variable} ${robotoSlab.variable} antialiased bg-clr1 dark:bg-dclr1 text-clr2 dark:text-dclr2`}
+        className={`${lato.variable} ${quicksand.variable} antialiased bg-clr1 dark:bg-dclr1 text-clr2 dark:text-dclr2`}
       >
         <JsonLd data={{
           '@context': 'https://schema.org',

@@ -82,7 +82,7 @@ const NuaManaFooter = () => {
               />
             </div>
             <div className="text-center md:text-left">
-              <h4 className="text-xl text-center font-black uppercase font-(--inika) leading-none text-foclr4 dark:text-fodclr4">{nombreGrupo}</h4>
+              <h4 className="text-xl text-center font-black uppercase font-display leading-none text-foclr4 dark:text-fodclr4">{nombreGrupo}</h4>
               <h5 className="text-lg text-center italic font-body text-foclr5 dark:text-fodclr5 font-bold mt-1">{slogan}</h5>
             </div>
             <p className="text-sm text-foclr6 dark:text-fodclr6 text-justify leading-relaxed font-body">
