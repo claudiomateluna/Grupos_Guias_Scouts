@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { useSiteConfigSafe } from '@/contexts/site-config-context';
 import { validarClaveRegistroAction } from './actions';
 import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh, COMUNAS_CHILE } from '@/lib/territorio-agsch';
+import { CONFESIONES_RELIGIOSAS } from '@/lib/catalogos';
 
 // --- FUNCIONES DE AYUDA ---
 const aplicarMascaraTelefono = (val: string) => {
@@ -186,7 +187,7 @@ function RegistroContent() {
 
   // Listas
   const comunas = COMUNAS_CHILE
-  const religiones = ['No Conocido', 'No Específica', 'No Tiene', 'Agnostico', 'Catolico', 'Evangelico', 'Protestante', 'Bautista', 'Últimos Dias', 'Testigo Jehova', 'Budista', 'Cristiana', 'Luterana', 'Creyente', 'Anglicana', 'Adventista', 'Metodista', 'Ortodoxo', 'Are Krishna', 'Musulman', 'Islam', 'Sunita', 'Chiita', 'Bahai', 'Rastafari', 'Deista', 'Hinduista', 'Sijes', 'Taoista', 'Sintoista', 'Jainista', 'Confusiano', 'Zoroastriano', 'Vedista', 'Brahmanista', 'Wicca', 'Druida', 'Asatru', 'Judio', 'Otra']
+  const religiones = CONFESIONES_RELIGIOSAS
   const colegios = ['No Conocido', 'Colegio Los Navíos', 'Colegio Alma Mater', 'Colegio Arzobispo Crescente Errázuriz', 'Colegio Bahía Darwin', 'Colegio Christian Garden', 'Colegio Cardenal José María Caro', 'Colegio Los Pensamientos', 'Colegio Maria Elena', 'Colegio Poeta Neruda', 'Colegio Polivalente Jorge Huneeus Zegers', 'Colegio San Alberto Magno', 'Colegio San Marcelo', 'Colegio Santo Tomás', 'Colegio Técnico Profesional Aprender', 'Escuela Básica Profesora Aurelia Rojas Burgos', 'Escuela Benjamín Subercaseaux', 'Liceo Bicentenario Nuestra Señora de Guadalupe', 'Liceo Técnico Profesional Patricio Aylwin Azócar', 'Saint Christian College', 'Otro']
   const relaciones = ['No Aplica', 'Madre', 'Padre', 'Hermana (o)', 'Tía (o)', 'Abuela (o)', 'Sobrina (o)', 'Hija (o)', 'Otra']
   const unidades = ['No Aplica', 'Bandada', 'Manada', 'Compañía', 'Tropa', 'Avanzada', 'Clan', 'Sin Unidad']

@@ -152,7 +152,7 @@ export async function completeSetupAction(data: SetupFormData): Promise<{
       rut: cleanRut,
       email: data.adminEmail.trim().toLowerCase(),
       telefono: data.adminTelefono?.trim() || '+56900000000',
-      religion: data.adminReligion || 'Laica / No profesa',
+      religion: data.adminReligion || 'No Específica',
       sexo: data.adminSexo || 'No especifica',
       fecha_nacimiento: data.adminFechaNacimiento || '1990-01-01',
       direccion: 'Local del Grupo',

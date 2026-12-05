@@ -8,6 +8,7 @@ import { checkIsFirstRun, completeSetupAction, type SetupFormData, type SetupUni
 import { validarRut, validarEmail, aplicarMascaraTelefono, validarTelefonoChileno } from '@/lib/validation-utils';
 import { supabase } from '@/lib/supabase';
 import { ZONAS_AGSCH, ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh, COMUNAS_CHILE } from '@/lib/territorio-agsch';
+import { CONFESIONES_RELIGIOSAS } from '@/lib/catalogos';
 
 const DEFAULT_UNIDADES: SetupUnitInput[] = [
   { id: 6, activa: true, nombreUnidad: 'Bandada de Golondrinas' },
@@ -45,7 +46,7 @@ export default function SetupWizardPage() {
     adminEmail: '',
     adminPassword: '',
     adminTelefono: '+56 9 ',
-    adminReligion: 'Laica / No profesa',
+    adminReligion: '',
     adminSexo: 'No especifica',
     adminFechaNacimiento: '1990-01-01',
     claveRegistro: '',
@@ -521,7 +522,7 @@ export default function SetupWizardPage() {
                     type="text"
                     value={formData.adminNombres}
                     onChange={(e) => setFormData({ ...formData, adminNombres: e.target.value })}
-                    placeholder="Ej: Claudio Andrés"
+                    placeholder="Ej: Primer Nombre Segundo Nombre"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4"
                     required
                   />
@@ -534,7 +535,7 @@ export default function SetupWizardPage() {
                     type="text"
                     value={formData.adminApellidos}
                     onChange={(e) => setFormData({ ...formData, adminApellidos: e.target.value })}
-                    placeholder="Ej: Mateluna González"
+                    placeholder="Ej: Primer Apellido Segundo Apellido"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-transparent text-[0.9em] focus:outline-none focus:border-clr4"
                     required
                   />
@@ -578,7 +579,7 @@ export default function SetupWizardPage() {
                     type="email"
                     value={formData.adminEmail}
                     onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value.trim() })}
-                    placeholder="responsable@correo.cl"
+                    placeholder="responsable@migrupo.cl"
                     className={`w-full px-3.5 py-2.5 rounded-xl border bg-transparent text-[0.9em] outline-none transition-colors ${
                       formData.adminEmail.length >= 3
                         ? isAdminEmailValid
@@ -679,13 +680,10 @@ export default function SetupWizardPage() {
                   onChange={(e) => setFormData({ ...formData, adminReligion: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-clr3/30 bg-white dark:bg-dclr1 text-[0.9em] focus:outline-none focus:border-clr4"
                 >
-                  <option value="Católica">Católica</option>
-                  <option value="Evangélica / Protestante">Evangélica / Protestante</option>
-                  <option value="Judía">Judía</option>
-                  <option value="Musulmana">Musulmana</option>
-                  <option value="Budista">Budista</option>
-                  <option value="Laica / No profesa">Laica / No profesa</option>
-                  <option value="Otra">Otra</option>
+                  <option value="">Selecciona una confesión...</option>
+                  {CONFESIONES_RELIGIOSAS.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
                 </select>
               </div>
             </div>
