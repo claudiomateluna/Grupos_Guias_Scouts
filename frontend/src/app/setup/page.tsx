@@ -92,8 +92,8 @@ export default function SetupWizardPage() {
           }
 
           setFormData((prev) => {
-            const zNorm = normalizarZonaAGSCh(bZona || prev.zona || 'Santiago Sur');
-            const dists = ZONAS_DISTRITOS_AGSCH[zNorm] || [];
+            const zNorm = bZona.trim() ? normalizarZonaAGSCh(bZona) : prev.zona;
+            const dists = zNorm ? (ZONAS_DISTRITOS_AGSCH[zNorm] || []) : [];
             return {
               ...prev,
               nombreGrupo: bNombre || prev.nombreGrupo,
@@ -101,8 +101,8 @@ export default function SetupWizardPage() {
               slogan: bSlogan || prev.slogan,
               mision: bMision || prev.mision,
               zona: zNorm,
-              distrito: bDistrito && dists.includes(bDistrito) ? bDistrito : (dists[0] || prev.distrito),
-              comuna: cCiudad || prev.comuna || 'San Miguel',
+              distrito: bDistrito && dists.includes(bDistrito) ? bDistrito : prev.distrito,
+              comuna: cCiudad.trim() || prev.comuna,
             };
           });
         }
