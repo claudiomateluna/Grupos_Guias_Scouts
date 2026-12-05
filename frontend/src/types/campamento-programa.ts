@@ -11,6 +11,11 @@ export interface MomentoGrupalItem {
   responsable: string // Ej: "Jefatura de Grupo", "Tropa", "Clan"
   lugar_recinto?: string // Ej: "Explanada central", "Playa"
   materiales?: string
+  articulo_id?: string
+  articulo_titulo?: string
+  articulo_slug?: string
+  actividad_id?: string
+  actividad_nombre?: string
 }
 
 export interface ActividadUnidadItem {
@@ -24,6 +29,11 @@ export interface ActividadUnidadItem {
   objetivo_progresion?: string // Ej: "Corporalidad - Cabuyería", "Carácter"
   responsable: string // Ej: "Jefe de Tropa", "Akela"
   materiales?: string
+  articulo_id?: string
+  articulo_titulo?: string
+  articulo_slug?: string
+  actividad_id?: string
+  actividad_nombre?: string
 }
 
 export interface CampamentoProgramaData {

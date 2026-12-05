@@ -18,6 +18,11 @@ export interface BloqueCronogramaUnidad {
   lugar_recinto?: string
   materiales?: string
   objetivo_progresion?: string
+  articulo_id?: string
+  articulo_titulo?: string
+  articulo_slug?: string
+  actividad_id?: string
+  actividad_nombre?: string
 }
 
 /**
@@ -167,7 +172,12 @@ export function obtenerCronogramaCombinadoUnidad(
       descripcion: mg.descripcion,
       responsable: mg.responsable,
       lugar_recinto: mg.lugar_recinto,
-      materiales: mg.materiales
+      materiales: mg.materiales,
+      articulo_id: mg.articulo_id,
+      articulo_titulo: mg.articulo_titulo,
+      articulo_slug: mg.articulo_slug,
+      actividad_id: mg.actividad_id,
+      actividad_nombre: mg.actividad_nombre
     })
   }
 
@@ -186,7 +196,12 @@ export function obtenerCronogramaCombinadoUnidad(
       descripcion: act.descripcion,
       responsable: act.responsable,
       materiales: act.materiales,
-      objetivo_progresion: act.objetivo_progresion
+      objetivo_progresion: act.objetivo_progresion,
+      articulo_id: act.articulo_id,
+      articulo_titulo: act.articulo_titulo,
+      articulo_slug: act.articulo_slug,
+      actividad_id: act.actividad_id,
+      actividad_nombre: act.actividad_nombre
     })
   }
 
