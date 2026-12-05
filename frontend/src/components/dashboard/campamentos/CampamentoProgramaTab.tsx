@@ -26,8 +26,8 @@ const RAMAS_DISPONIBLES: { id: RamaUnidadTipo; label: string; emoji: string }[] 
   { id: 'Manada', label: 'Manada (Lobatos y Golondrinas)', emoji: '🐺' },
   { id: 'Compañía', label: 'Compañía (Guías)', emoji: '🌸' },
   { id: 'Tropa', label: 'Tropa (Scouts)', emoji: '⚜️' },
-  { id: 'Avanzada', label: 'Avanzada (Pioneros)', emoji: '🔥' },
-  { id: 'Clan', label: 'Clan (Caminantes)', emoji: '🏔️' }
+  { id: 'Avanzada', label: 'Avanzada (Pioneros)', emoji: '🏔️' },
+  { id: 'Clan', label: 'Clan (Caminantes)', emoji: '🔥' }
 ]
 
 export const CampamentoProgramaTab: React.FC<Props> = ({
