@@ -267,7 +267,7 @@ export default function SetupWizardPage() {
             Bienvenido a tu Grupo Scout
           </h1>
           <p className="text-[0.9em] text-clr3 dark:text-dclr3 max-w-[500px] mx-auto mt-1">
-            Configura la identidad de tu grupo y tu cuenta de Jefatura en 4 sencillos pasos.
+            Configura la identidad de tu grupo y tu cuenta de Responsable de Grupo en 4 sencillos pasos.
           </p>
         </div>
 
@@ -276,7 +276,7 @@ export default function SetupWizardPage() {
           {[
             { num: 1, label: 'Identidad' },
             { num: 2, label: 'Unidades' },
-            { num: 3, label: 'Jefatura' },
+            { num: 3, label: 'Responsable' },
             { num: 4, label: 'Seguridad' },
           ].map((s) => (
             <div key={s.num} className="flex flex-col items-center flex-1">
@@ -502,11 +502,11 @@ export default function SetupWizardPage() {
             </div>
           )}
 
-          {/* PASO 3: CUENTA DE JEFATURA (ADMIN) */}
+          {/* PASO 3: CUENTA DE RESPONSABLE DE GRUPO (ADMIN) */}
           {step === 3 && (
             <div className="space-y-4">
               <h2 className="text-lg font-bold uppercase tracking-wide border-b border-clr3/15 pb-2 text-clr4">
-                Paso 3: Cuenta del Jefe de Grupo (Administrador)
+                Paso 3: Cuenta del Responsable de Grupo (Administrador)
               </h2>
               <p className="text-[0.85em] text-clr3 dark:text-dclr3 mb-4">
                 Esta cuenta tendrá permisos completos para gestionar usuarios, validar dirigentes, configurar cuotas y supervisar todas las unidades.
@@ -578,7 +578,7 @@ export default function SetupWizardPage() {
                     type="email"
                     value={formData.adminEmail}
                     onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value.trim() })}
-                    placeholder="jefe@correo.cl"
+                    placeholder="responsable@correo.cl"
                     className={`w-full px-3.5 py-2.5 rounded-xl border bg-transparent text-[0.9em] outline-none transition-colors ${
                       formData.adminEmail.length >= 3
                         ? isAdminEmailValid
@@ -722,7 +722,7 @@ export default function SetupWizardPage() {
               <div className="p-4 rounded-xl bg-gray-50 dark:bg-dclr2/5 border border-clr3/15 text-[0.85em] space-y-1">
                 <p className="font-bold text-clr2 dark:text-dclr2">Resumen de la Instalación:</p>
                 <p>• <strong>Grupo:</strong> {formData.nombreGrupo} ({formData.nombreCorto})</p>
-                <p>• <strong>Jefe de Grupo:</strong> {formData.adminNombres} {formData.adminApellidos}</p>
+                <p>• <strong>Responsable de Grupo:</strong> {formData.adminNombres} {formData.adminApellidos}</p>
                 <p>• <strong>RUT de Administrador:</strong> {formData.adminRut}</p>
                 <p>• <strong>Unidades Activas:</strong> {formData.unidades.filter((u) => u.activa).length} seleccionadas</p>
               </div>
