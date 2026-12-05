@@ -28,7 +28,8 @@ export type SiteConfigCategory =
   | 'panel_colors'
   | 'blog_colors'
   | 'section_visibility'
-  | 'social_list';
+  | 'social_list'
+  | 'seguridad';
 
 export interface ConfigEntry {
   id: string;
@@ -1040,6 +1041,10 @@ export interface SectionVisibilityConfig {
   faq: boolean;
 }
 
+export interface SeguridadConfig {
+  clave_registro: string;
+}
+
 export interface SiteConfigRecord {
   branding: BrandingConfig;
   social: SocialConfig;
@@ -1066,4 +1071,5 @@ export interface SiteConfigRecord {
   blog_colors: BlogColorsConfig;
   section_visibility: SectionVisibilityConfig;
   social_list: SocialListConfig;
+  seguridad: SeguridadConfig;
 }

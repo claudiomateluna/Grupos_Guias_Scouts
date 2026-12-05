@@ -871,6 +871,10 @@ export type SocialListFormData = z.infer<typeof socialListSchema>;
 
 import type { SiteConfigCategory } from '@/lib/site-config.types';
 
+export const seguridadSchema = z.object({
+  clave_registro: nonEmpty,
+});
+
 export const categorySchemaMap: Record<SiteConfigCategory, z.ZodType> = {
   branding: brandingSchema,
   social: socialSchema,
@@ -897,6 +901,7 @@ export const categorySchemaMap: Record<SiteConfigCategory, z.ZodType> = {
   blog_colors: blogColorsSchema,
   section_visibility: sectionVisibilitySchema,
   social_list: socialListSchema,
+  seguridad: seguridadSchema,
 };
 
 // ---------------------------------------------------------------------------
@@ -943,4 +948,5 @@ export const schemaResolver: Record<SchemaId, { category: SiteConfigCategory; sc
   theme_colors: { category: 'theme_colors', schema: themeColorsSchema },
   section_visibility: { category: 'section_visibility', schema: sectionVisibilitySchema },
   social_list: { category: 'social_list', schema: socialListSchema },
+  seguridad: { category: 'seguridad', schema: seguridadSchema },
 };

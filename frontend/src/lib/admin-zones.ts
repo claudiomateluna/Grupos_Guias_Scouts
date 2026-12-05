@@ -638,6 +638,20 @@ fields: [
         ],
       },
       {
+        id: 'seguridad',
+        title: 'Seguridad y Registro',
+        category: 'seguridad',
+        schemaId: 'seguridad',
+        fields: [
+          {
+            key: 'clave_registro',
+            label: 'Clave de Registro para Miembros',
+            type: 'text',
+            tooltip: 'Clave secreta que deben ingresar los nuevos miembros al registrarse en el formulario /registro',
+          },
+        ],
+      },
+      {
         id: 'tipografia',
         title: 'Tipografía',
         category: 'branding',

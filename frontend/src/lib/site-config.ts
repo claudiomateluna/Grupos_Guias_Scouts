@@ -724,6 +724,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
       { icon: 'email', label: 'Email', url: 'mailto:contacto@tugrupo.cl', enabled: true, order: 7, placement: 'footer' },
     ],
   },
+  seguridad: {
+    clave_registro: '',
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -837,6 +840,7 @@ export async function loadSiteConfig(): Promise<SiteConfigRecord> {
     blog_colors: getCat('blog_colors', defaults.blog_colors ?? {}),
     section_visibility: getCat('section_visibility', defaults.section_visibility),
     social_list: getCat('social_list', defaults.social_list),
+    seguridad: getCat('seguridad', defaults.seguridad),
   };
 }
 

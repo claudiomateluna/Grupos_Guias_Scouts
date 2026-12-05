@@ -11,6 +11,24 @@ function getAdminClient() {
   });
 }
 
+function unwrapConfigString(val: unknown): string {
+  if (val === null || val === undefined) return '';
+  let str = typeof val === 'string' ? val.trim() : String(val).trim();
+  while (str.length >= 2 && str.startsWith('"') && str.endsWith('"')) {
+    try {
+      const parsed = JSON.parse(str);
+      if (typeof parsed === 'string') {
+        str = parsed.trim();
+      } else {
+        break;
+      }
+    } catch {
+      break;
+    }
+  }
+  return str;
+}
+
 export interface ValidarClaveResult {
   valid: boolean;
   error?: string;
@@ -40,10 +58,12 @@ export async function validarClaveRegistroAction(
       .eq('clave', 'clave_registro')
       .maybeSingle();
 
-    if (configEntry?.valor && typeof configEntry.valor === 'string') {
-      if (cleanClave === configEntry.valor.trim()) {
+    const storedClave = unwrapConfigString(configEntry?.valor);
+    if (storedClave) {
+      if (cleanClave === storedClave) {
         return { valid: true };
       }
+      return { valid: false, error: 'Clave incorrecta. Consulta con los dirigentes de tu grupo.' };
     }
 
     // 2. Fallback a variable de entorno o clave por defecto '2005'
