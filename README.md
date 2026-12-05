@@ -27,6 +27,16 @@ Esta aplicación es una **PWA (Progressive Web App)**: una página web moderna q
 - 🏕️ **Menús y Logística de Campamentos:** Cálculo automático de kilos de ingredientes para compras según el número de asistentes, cotización de buses y cronograma de cocina.
 - 🧙‍♂️ **Asistente de Configuración Inicial (`/setup`):** Configura la identidad de tu grupo, ramas activas y crea la cuenta del Responsable de Grupo en 4 pasos visuales en tu navegador, sin escribir comandos de base de datos.
 
+### 🏛️ Arquitectura del Sistema
+
+```mermaid
+flowchart TD
+    DNS["Cloudflare DNS (migrupoguiascout.cl / api.migrupoguiascout.cl)"] --> Traefik["Traefik Proxy (Dokploy VPS)"]
+    Traefik -->|migrupoguiascout.cl| NextApp["Contenedor Next.js PWA (Puerto 3000)"]
+    Traefik -->|api.migrupoguiascout.cl| SupaDB[("Supabase / PostgreSQL + Storage (Puerto 8000)")]
+    NextApp -->|RLS + Auth| SupaDB
+```
+
 ---
 
 ## 💰 Comparativa de Costos: ¿VPS o Nube Gratuita?
@@ -58,7 +68,8 @@ Esta aplicación es una **PWA (Progressive Web App)**: una página web moderna q
 2. [☁️ Opción Alternativa: Despliegue Gratuito en la Nube (GitHub + Supabase Cloud + Vercel)](#️-opción-alternativa-despliegue-gratuito-en-la-nube)
 3. [📱 Cómo instalar la PWA en celulares Android y iPhone](#-cómo-instalar-la-pwa-en-celulares-android-y-iphone)
 4. [⚜️ Consejos para los Responsables de Grupo](#️-consejos-para-los-responsables-de-grupo)
-5. [🔄 Actualizaciones y Ciclo de Vida: ¿Cómo mantener tu plataforma al día?](#-actualizaciones-y-ciclo-de-vida-cómo-mantener-tu-plataforma-al-día)
+5. [🧪 Pruebas Locales en tu Computadora (Desarrollo)](#-pruebas-locales-en-tu-computadora-desarrollo)
+6. [🔄 Actualizaciones y Ciclo de Vida: ¿Cómo mantener tu plataforma al día?](#-actualizaciones-y-ciclo-de-vida-cómo-mantener-tu-plataforma-al-día)
 
 ---
 
@@ -184,8 +195,8 @@ Dokploy es un panel de control web moderno para servidores que instala y gestion
    NEXT_PUBLIC_SITE_URL=https://migrupoguiascout.cl
    RESEND_API_KEY=re_tu_clave_de_resend
    RESEND_FROM_EMAIL=Mi Grupo Guia Scout <contacto@migrupoguiascout.cl>
-   NEXT_PUBLIC_REGISTRATION_KEY=2005
    ```
+   *(La **Clave de Registro para Miembros** ya no requiere variable de entorno: se configura visualmente en el Paso 4 de `/setup` y puede editarse en cualquier momento desde `/administracion` → **Global**).*
 6. En la pestaña **Domains**:
    - Agrega tu dominio principal: `migrupoguiascout.cl` (y opcionalmente `www.migrupoguiascout.cl`).
    - Apunta al puerto `3000`.
@@ -260,6 +271,21 @@ La aplicación es una PWA instalable, por lo que apoderados y dirigentes no tien
 1. **Comparte la Clave de Registro con prudencia:** Entrega la clave secreta definida en el asistente solo en reuniones de apoderados o por los canales oficiales del grupo para evitar registros no autorizados.
 2. **Validación de Dirigentes y Guiadoras:** Cuando un dirigente se registre en `/registro`, su cuenta quedará inicialmente en estado *"Pendiente"*. Entra a `/panel` (pestaña **UNIDAD** o **GRUPO**) con tu cuenta de Responsable / Administrador y cámbiale el estado a *"Activo"* para habilitarle el acceso a las fichas y actas.
 3. **Fichas Médicas Siempre Vigentes:** Pide a los apoderados que actualicen su ficha médica al inicio de cada ronda anual o antes de los campamentos de verano e invierno.
+
+---
+
+## 🧪 Pruebas Locales en tu Computadora (Desarrollo)
+
+Si deseas probar la plataforma en tu equipo antes de contratar un VPS:
+
+1. Instala las dependencias e inicia el servidor de desarrollo:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+2. Configura tus variables locales en `frontend/.env.local` apuntando a tu instancia local de Supabase (`supabase start`) o a un proyecto de prueba en Supabase Cloud.
+3. Abre `http://localhost:3000/setup` en tu navegador para completar el asistente inicial.
 
 ---
 
