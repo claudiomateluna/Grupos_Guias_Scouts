@@ -25,6 +25,7 @@ import { schemaResolver } from '@/lib/site-config.validation';
 import { saveSiteConfig } from '@/app/(admin)/actions/save-site-config';
 import type { SiteConfigRecord } from '@/lib/site-config.types';
 import { ZONAS_DISTRITOS_AGSCH, normalizarZonaAGSCh } from '@/lib/territorio-agsch';
+import { getFontCssFamily, DEFAULT_FONT_DISPLAY, DEFAULT_FONT_BODY } from '@/lib/fonts-catalog';
 
 interface ZoneConfigFormProps {
   config: SiteConfigRecord;
@@ -286,6 +287,9 @@ function SectionCard({ section, config }: SectionCardProps) {
           opts = distritosDeZona;
         }
       }
+      const isFontField = field.key === 'font_display' || field.key === 'font_body';
+      const watchedFont = isFontField ? watch(field.key) : undefined;
+      const selectedFont = typeof watchedFont === 'string' ? watchedFont : undefined;
       return (
         <div key={field.key} className="space-y-2">
           {labelRow}
@@ -300,6 +304,21 @@ function SectionCard({ section, config }: SectionCardProps) {
               return <option key={val} value={val}>{lbl}</option>;
             })}
           </select>
+          {isFontField && (
+            <div
+              className="px-3.5 py-2.5 rounded-xl bg-clr7/40 dark:bg-dclr7/30 border border-clr7 dark:border-dclr7 text-clr2 dark:text-dclr2 text-[0.95em]"
+              style={{
+                fontFamily: getFontCssFamily(
+                  selectedFont,
+                  field.key === 'font_display' ? DEFAULT_FONT_DISPLAY : DEFAULT_FONT_BODY
+                ),
+              }}
+            >
+              {field.key === 'font_display'
+                ? 'Vista previa: Siempre Listos para Servir — 1234567890'
+                : 'Vista previa: Educación para la vida, vida al aire libre y trabajo en equipo.'}
+            </div>
+          )}
           {errorText}
         </div>
       );

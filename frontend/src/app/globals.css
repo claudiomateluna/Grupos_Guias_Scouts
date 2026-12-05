@@ -310,34 +310,34 @@
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-quicksand), sans-serif;
+  font-family: var(--font-body, var(--font-quicksand)), sans-serif;
   line-height: 1.6;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 h1, h2, h3, h4, h5, h6, .font-display {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-display, var(--font-lato)), sans-serif;
 }
 
 .font-body {
-  font-family: var(--font-quicksand), sans-serif;
+  font-family: var(--font-body, var(--font-quicksand)), sans-serif;
 }
 
 .font-slab {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-slab, var(--font-display, var(--font-lato))), sans-serif;
 }
 
 .font-inika {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-display, var(--font-lato)), sans-serif;
 }
 
 .blog-content {
-  font-family: var(--font-quicksand), sans-serif;
+  font-family: var(--font-body, var(--font-quicksand)), sans-serif;
   line-height: 2;
 }
 
 .blog-content h1, .blog-content h2, .blog-content h3, .blog-content h4, .blog-content h5, .blog-content h6 {
-  font-family: var(--font-lato), sans-serif;
+  font-family: var(--font-display, var(--font-lato)), sans-serif;
   margin-bottom: 1em;
   color: var(--blclr11);
 }

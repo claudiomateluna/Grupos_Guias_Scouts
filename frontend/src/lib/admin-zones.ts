@@ -12,6 +12,7 @@
 
 import type { SiteConfigCategory } from '@/lib/site-config.types';
 import { ZONAS_AGSCH, DISTRITOS_AGSCH } from '@/lib/territorio-agsch';
+import { FONT_OPTIONS } from '@/lib/fonts-catalog';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -21,6 +22,7 @@ export type SchemaId =
   | SiteConfigCategory
   | 'branding.header'
   | 'branding.footer'
+  | 'branding.typography'
   | 'social.header'
   | 'social.footer'
   | 'contact.visit'
@@ -633,6 +635,28 @@ fields: [
           { key: 'icon_192', label: 'Icon 192 (path)', type: 'text', tooltip: 'Ruta del icono 192x192 para PWA' },
           { key: 'icon_512', label: 'Icon 512 (path)', type: 'text', tooltip: 'Ruta del icono 512x512 para PWA' },
           { key: 'icon_1024', label: 'Icon 1024 (path)', type: 'text', tooltip: 'Ruta del icono 1024x1024 para PWA' },
+        ],
+      },
+      {
+        id: 'tipografia',
+        title: 'Tipografía',
+        category: 'branding',
+        schemaId: 'branding.typography',
+        fields: [
+          {
+            key: 'font_display',
+            label: 'Fuente de Títulos y Encabezados',
+            type: 'select',
+            options: [...FONT_OPTIONS],
+            tooltip: 'Tipografía principal para títulos, encabezados y pestañas (auto-hospedada offline)',
+          },
+          {
+            key: 'font_body',
+            label: 'Fuente de Textos y Párrafos',
+            type: 'select',
+            options: [...FONT_OPTIONS],
+            tooltip: 'Tipografía principal para párrafos, formularios y contenido del blog (auto-hospedada offline)',
+          },
         ],
       },
       {

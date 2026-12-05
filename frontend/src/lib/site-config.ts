@@ -84,6 +84,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfigRecord = {
     osi_name: 'Organización Scout Interamericana',
     wagggs_name: 'World Association of Girl Guides and Girl Scouts',
     wagggs_url: 'https://www.wagggs.org/',
+    font_display: 'Lato',
+    font_body: 'Quicksand',
   },
   social: {
     instagram: 'https://instagram.com/guiasyscoutsdechile/',

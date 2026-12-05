@@ -67,6 +67,8 @@ export interface BrandingConfig {
   osi_name?: string;
   wagggs_name?: string;
   wagggs_url?: string;
+  font_display?: string;
+  font_body?: string;
 }
 
 export interface SocialConfig {

@@ -59,6 +59,8 @@ export const brandingSchema = z.object({
   osi_name: z.string().optional(),
   wagggs_name: z.string().optional(),
   wagggs_url: z.string().url('URL inválida').or(z.string().length(0)).optional(),
+  font_display: z.string().optional(),
+  font_body: z.string().optional(),
 });
 
 export type BrandingFormData = z.infer<typeof brandingSchema>;
@@ -763,6 +765,13 @@ export const brandingHeaderSchema = z
   })
   .partial();
 
+export const brandingTypographySchema = z
+  .object({
+    font_display: z.string().optional(),
+    font_body: z.string().optional(),
+  })
+  .partial();
+
 export const brandingFooterSchema = z
   .object({
     logo_footer: nonEmpty,
@@ -903,6 +912,7 @@ import type { SchemaId } from '@/lib/admin-zones';
 export const schemaResolver: Record<SchemaId, { category: SiteConfigCategory; schema: z.ZodType }> = {
   'branding.header': { category: 'branding', schema: brandingHeaderSchema },
   'branding.footer': { category: 'branding', schema: brandingFooterSchema },
+  'branding.typography': { category: 'branding', schema: brandingTypographySchema },
   'social.header': { category: 'social', schema: socialHeaderSchema },
   'social.footer': { category: 'social', schema: socialFooterSchema },
   'contact.visit': { category: 'contact', schema: contactVisitSchema },

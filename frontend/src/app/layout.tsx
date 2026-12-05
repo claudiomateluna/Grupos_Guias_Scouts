@@ -1,11 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Lato, Quicksand } from "next/font/google";
+import {
+  Lato,
+  Quicksand,
+  Montserrat,
+  Poppins,
+  Inter,
+  Nunito,
+  Open_Sans,
+  Merriweather,
+  Playfair_Display,
+  Roboto_Slab,
+} from "next/font/google";
 import { Toaster } from 'sonner';
 import "./globals.css";
 import { ThemeProvider } from "@/contexts/theme-context";
 import { SiteConfigProvider } from "@/contexts/site-config-context";
 import { loadSiteConfig } from "@/lib/site-config";
 import { generateThemeCSS, generateHeaderColorsCSS, generateMenuColorsCSS, generatePromoColorsCSS, generateSlideshowColorsCSS, generateTestimonialsColorsCSS, generateVisitColorsCSS, generateFAQColorsCSS, generateSecondaryHeaderColorsCSS, generateFooterColorsCSS, generatePanelColorsCSS, generateBlogColorsCSS } from "@/lib/theme-css";
+import { generateTypographyCSS } from "@/lib/fonts-catalog";
 import { JsonLd } from "@/components/json-ld";
 import Footer from "@/components/footer";
 
@@ -13,13 +25,84 @@ const lato = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
   weight: ["300", "400", "700", "900"],
+  display: "swap",
 });
 
 const quicksand = Quicksand({
   variable: "--font-quicksand",
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
 });
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "900"],
+  display: "swap",
+});
+
+const poppins = Poppins({
+  variable: "--font-poppins",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "900"],
+  display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "900"],
+  display: "swap",
+});
+
+const nunito = Nunito({
+  variable: "--font-nunito",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "900"],
+  display: "swap",
+});
+
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+const merriweather = Merriweather({
+  variable: "--font-merriweather",
+  subsets: ["latin"],
+  weight: ["300", "400", "700", "900"],
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  variable: "--font-playfair-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "900"],
+  display: "swap",
+});
+
+const robotoSlab = Roboto_Slab({
+  variable: "--font-roboto-slab",
+  subsets: ["latin"],
+  weight: ["300", "400", "700", "900"],
+  display: "swap",
+});
+
+const FONT_VARIABLES = [
+  lato.variable,
+  quicksand.variable,
+  montserrat.variable,
+  poppins.variable,
+  inter.variable,
+  nunito.variable,
+  openSans.variable,
+  merriweather.variable,
+  playfairDisplay.variable,
+  robotoSlab.variable,
+].join(" ");
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await loadSiteConfig();
@@ -118,7 +201,7 @@ export default async function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <body
-        className={`${lato.variable} ${quicksand.variable} antialiased bg-clr1 dark:bg-dclr1 text-clr2 dark:text-dclr2`}
+        className={`${FONT_VARIABLES} antialiased bg-clr1 dark:bg-dclr1 text-clr2 dark:text-dclr2`}
       >
         <JsonLd data={{
           '@context': 'https://schema.org',
@@ -220,6 +303,7 @@ export default async function RootLayout({
             globals.css :root palette vars are overridden on first paint (zero
             FOUC). Re-rendered on save via revalidatePath('/', 'layout') in saveSiteConfig. */}
         <style dangerouslySetInnerHTML={{ __html: generateThemeCSS(config.theme_colors) }} />
+        <style dangerouslySetInnerHTML={{ __html: generateTypographyCSS(config.branding?.font_display, config.branding?.font_body) }} />
         <style dangerouslySetInnerHTML={{ __html: generateHeaderColorsCSS(config.header_colors || {}) }} />
         <style dangerouslySetInnerHTML={{ __html: generateMenuColorsCSS(config.menu_colors || {}) }} />
         <style dangerouslySetInnerHTML={{ __html: generatePromoColorsCSS(config.promo_colors) }} />
