@@ -5413,4 +5413,451 @@ FOR DELETE USING (
   ((SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) <= 5)
 );
 
+-- ============================================================================
+-- Consolidated from: 20261118223500_perfiles_ficha_medica_apoderado_rls.sql
+-- ============================================================================
+
+-- ==============================================================================
+-- MIGRATION: Permitir a apoderados y dirigentes gestionar ficha médica de pupilos
+-- ==============================================================================
+
+DROP POLICY IF EXISTS "Los usuarios pueden actualizar su propia ficha médica" ON public.perfiles_ficha_medica;
+DROP POLICY IF EXISTS "Los usuarios y apoderados pueden gestionar ficha médica" ON public.perfiles_ficha_medica;
+
+CREATE POLICY "Los usuarios y apoderados pueden gestionar ficha médica" ON public.perfiles_ficha_medica
+TO authenticated
+USING (
+  (auth.uid() = perfil_id) 
+  OR EXISTS (
+    SELECT 1 FROM public.perfiles 
+    WHERE perfiles.id = perfiles_ficha_medica.perfil_id 
+      AND perfiles.apoderado_id = auth.uid()
+  )
+  OR EXISTS (
+    SELECT 1 FROM public.perfiles 
+    WHERE perfiles.id = auth.uid() 
+      AND perfiles.rol_id <= 3
+  )
+)
+WITH CHECK (
+  (auth.uid() = perfil_id) 
+  OR EXISTS (
+    SELECT 1 FROM public.perfiles 
+    WHERE perfiles.id = perfiles_ficha_medica.perfil_id 
+      AND perfiles.apoderado_id = auth.uid()
+  )
+  OR EXISTS (
+    SELECT 1 FROM public.perfiles 
+    WHERE perfiles.id = auth.uid() 
+      AND perfiles.rol_id <= 3
+  )
+);
+
+-- ============================================================================
+-- Consolidated from: 20261120185500_fix_actas_rls_and_recursion.sql
+-- ============================================================================
+
+-- ==============================================================================
+-- Migración: Fix RLS para INSERT/UPDATE y eliminación de recursión infinita en actas
+-- Proyecto: Grupos_Guias_Scouts
+-- ==============================================================================
+-- 1. Eliminar políticas redundantes y circulares en las tablas hijas
+DROP POLICY IF EXISTS "Participantes visibility" ON public.acta_participantes;
+DROP POLICY IF EXISTS "Acuerdos visibility" ON public.acta_acuerdos;
+DROP POLICY IF EXISTS "Temas visibility" ON public.acta_temas;
+DROP POLICY IF EXISTS "Firmas visibility" ON public.acta_firmas;
+
+-- 2. Crear función helper SECURITY DEFINER para verificar rol Tomador de Notas
+CREATE OR REPLACE FUNCTION public.es_tomador_de_notas(p_acta_id uuid, p_user_id uuid)
+RETURNS boolean
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.acta_participantes 
+    WHERE acta_id = p_acta_id 
+      AND perfil_id = p_user_id 
+      AND rol_en_reunion = 'Tomador de Notas'
+  );
+$$;
+
+-- 3. Política SELECT con bypass directo para autor y admin (evita bloqueo en INSERT RETURNING)
+DROP POLICY IF EXISTS "Actas select policy" ON public.actas;
+
+CREATE POLICY "Actas select policy" ON public.actas
+FOR SELECT TO public
+USING (
+  ingresado_por = auth.uid()
+  OR (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) = 1
+  OR puede_ver_acta_v2(id)
+);
+
+-- 4. Consolidar políticas UPDATE para actas sin recursión
+DROP POLICY IF EXISTS "Actas update management" ON public.actas;
+DROP POLICY IF EXISTS "Actas update policy" ON public.actas;
+DROP POLICY IF EXISTS "Actas update staff" ON public.actas;
+DROP POLICY IF EXISTS "Actas update policy v2" ON public.actas;
+
+CREATE POLICY "Actas update policy v2" ON public.actas
+FOR UPDATE TO authenticated
+USING (
+  (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) = 1
+  OR ingresado_por = auth.uid()
+  OR (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) IN (2, 3)
+  OR public.es_tomador_de_notas(id, auth.uid())
+)
+WITH CHECK (
+  (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) = 1
+  OR ingresado_por = auth.uid()
+  OR (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) IN (2, 3)
+  OR public.es_tomador_de_notas(id, auth.uid())
+);
+
+-- ============================================================================
+-- Consolidated from: 20261120191500_add_acta_acuerdos_update_policy.sql
+-- ============================================================================
+
+-- ==============================================================================
+-- Migración: Habilitar política de UPDATE en acta_acuerdos
+-- Proyecto: Grupos_Guias_Scouts
+-- Permite que el responsable asignado, el creador del acta y los dirigentes
+-- puedan actualizar el estado de los acuerdos y registrar evidencia de cumplimiento.
+-- ==============================================================================
+DROP POLICY IF EXISTS "Acuerdos update policy" ON public.acta_acuerdos;
+
+CREATE POLICY "Acuerdos update policy" ON public.acta_acuerdos
+FOR UPDATE TO authenticated
+USING (
+  responsable_id = auth.uid()
+  OR (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) = 1
+  OR (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) IN (2, 3)
+  OR EXISTS (
+    SELECT 1 FROM public.actas 
+    WHERE actas.id = acta_acuerdos.acta_id 
+      AND actas.ingresado_por = auth.uid()
+  )
+)
+WITH CHECK (
+  responsable_id = auth.uid()
+  OR (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) = 1
+  OR (SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) IN (2, 3)
+  OR EXISTS (
+    SELECT 1 FROM public.actas 
+    WHERE actas.id = acta_acuerdos.acta_id 
+      AND actas.ingresado_por = auth.uid()
+  )
+);
+
+-- ============================================================================
+-- Consolidated from: 20261121000001_tesoreria_permissions_rls.sql
+-- ============================================================================
+
+-- Actualizar permisos y RLS para tesoreria_movimientos y tesoreria_comprobantes
+-- Regla: solo pueden editar/eliminar el usuario autor que generó el registro, tesorero/a (rol 5) y admin (rol 1)
+
+-- 1. tesoreria_movimientos
+DROP POLICY IF EXISTS "Movimientos staff access final" ON tesoreria_movimientos;
+DROP POLICY IF EXISTS "tesoreria_movimientos_select" ON tesoreria_movimientos;
+DROP POLICY IF EXISTS "tesoreria_movimientos_insert" ON tesoreria_movimientos;
+DROP POLICY IF EXISTS "tesoreria_movimientos_update" ON tesoreria_movimientos;
+DROP POLICY IF EXISTS "tesoreria_movimientos_delete" ON tesoreria_movimientos;
+
+ALTER TABLE tesoreria_movimientos ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "tesoreria_movimientos_select" ON tesoreria_movimientos
+FOR SELECT USING (
+  EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND (perfiles.rol_id IN (1, 2, 3, 4, 5, 6, 7, 8) OR perfiles.rol_id IS NULL)
+  )
+);
+
+CREATE POLICY "tesoreria_movimientos_insert" ON tesoreria_movimientos
+FOR INSERT WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND perfiles.rol_id IN (1, 2, 3, 5)
+  )
+);
+
+CREATE POLICY "tesoreria_movimientos_update" ON tesoreria_movimientos
+FOR UPDATE USING (
+  registrado_por = auth.uid()
+  OR EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND perfiles.rol_id IN (1, 5)
+  )
+);
+
+CREATE POLICY "tesoreria_movimientos_delete" ON tesoreria_movimientos
+FOR DELETE USING (
+  registrado_por = auth.uid()
+  OR EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND perfiles.rol_id IN (1, 5)
+  )
+);
+
+-- 2. tesoreria_comprobantes
+DROP POLICY IF EXISTS "Comprobantes staff access" ON tesoreria_comprobantes;
+DROP POLICY IF EXISTS "tesoreria_comprobantes_select" ON tesoreria_comprobantes;
+DROP POLICY IF EXISTS "tesoreria_comprobantes_insert" ON tesoreria_comprobantes;
+DROP POLICY IF EXISTS "tesoreria_comprobantes_update" ON tesoreria_comprobantes;
+DROP POLICY IF EXISTS "tesoreria_comprobantes_delete" ON tesoreria_comprobantes;
+
+ALTER TABLE tesoreria_comprobantes ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "tesoreria_comprobantes_select" ON tesoreria_comprobantes
+FOR SELECT USING (
+  EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND (perfiles.rol_id IN (1, 2, 3, 4, 5, 6, 7, 8) OR perfiles.rol_id IS NULL)
+  )
+);
+
+CREATE POLICY "tesoreria_comprobantes_insert" ON tesoreria_comprobantes
+FOR INSERT WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND perfiles.rol_id IN (1, 2, 3, 5)
+  )
+);
+
+CREATE POLICY "tesoreria_comprobantes_update" ON tesoreria_comprobantes
+FOR UPDATE USING (
+  hecho_por = auth.uid()
+  OR EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND perfiles.rol_id IN (1, 5)
+  )
+);
+
+CREATE POLICY "tesoreria_comprobantes_delete" ON tesoreria_comprobantes
+FOR DELETE USING (
+  hecho_por = auth.uid()
+  OR EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND perfiles.rol_id IN (1, 5)
+  )
+);
+
+-- 3. tesoreria_comprobante_detalles
+DROP POLICY IF EXISTS "Comprobante detalles staff access" ON tesoreria_comprobante_detalles;
+DROP POLICY IF EXISTS "tesoreria_comprobante_detalles_select" ON tesoreria_comprobante_detalles;
+DROP POLICY IF EXISTS "tesoreria_comprobante_detalles_insert" ON tesoreria_comprobante_detalles;
+DROP POLICY IF EXISTS "tesoreria_comprobante_detalles_modify" ON tesoreria_comprobante_detalles;
+
+ALTER TABLE tesoreria_comprobante_detalles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "tesoreria_comprobante_detalles_select" ON tesoreria_comprobante_detalles
+FOR SELECT USING (
+  EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND (perfiles.rol_id IN (1, 2, 3, 4, 5, 6, 7, 8) OR perfiles.rol_id IS NULL)
+  )
+);
+
+CREATE POLICY "tesoreria_comprobante_detalles_insert" ON tesoreria_comprobante_detalles
+FOR INSERT WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM perfiles
+    WHERE perfiles.id = auth.uid()
+    AND perfiles.rol_id IN (1, 2, 3, 5)
+  )
+);
+
+CREATE POLICY "tesoreria_comprobante_detalles_modify" ON tesoreria_comprobante_detalles
+FOR ALL USING (
+  EXISTS (
+    SELECT 1 FROM tesoreria_comprobantes tc
+    WHERE tc.id = tesoreria_comprobante_detalles.comprobante_id
+    AND (
+      tc.hecho_por = auth.uid()
+      OR EXISTS (
+        SELECT 1 FROM perfiles
+        WHERE perfiles.id = auth.uid()
+        AND perfiles.rol_id IN (1, 5)
+      )
+    )
+  )
+);
+
+-- ============================================================================
+-- Consolidated from: 20261121100000_storage_buckets_setup.sql
+-- ============================================================================
+
+-- =========================================================================
+-- STORAGE BUCKETS AND RLS POLICIES SEEDING
+-- =========================================================================
+
+-- 1. Create storage buckets
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('tesoreria', 'tesoreria', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('articulos', 'articulos', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('bitacoras', 'bitacoras', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('inventario', 'inventario', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('ceremonias', 'ceremonias', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('publicidad', 'publicidad', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('comprobantes_recaudacion', 'comprobantes_recaudacion', false)
+ON CONFLICT (id) DO NOTHING;
+
+-- 2. Storage security policies
+DROP POLICY IF EXISTS "Tesoreria storage access" ON storage.objects;
+CREATE POLICY "Tesoreria storage access" ON storage.objects
+FOR ALL USING (
+  bucket_id = 'tesoreria' 
+  AND (SELECT rol_id FROM public.perfiles WHERE id = auth.uid()) IN (1, 2, 3, 5)
+);
+
+DROP POLICY IF EXISTS "Allow public select on public buckets" ON storage.objects;
+CREATE POLICY "Allow public select on public buckets" ON storage.objects
+FOR SELECT USING (bucket_id IN ('articulos', 'bitacoras', 'inventario', 'ceremonias', 'publicidad'));
+
+DROP POLICY IF EXISTS "Allow authenticated manage on public buckets" ON storage.objects;
+CREATE POLICY "Allow authenticated manage on public buckets" ON storage.objects
+FOR ALL TO authenticated USING (bucket_id IN ('articulos', 'bitacoras', 'inventario', 'ceremonias', 'publicidad')) 
+WITH CHECK (bucket_id IN ('articulos', 'bitacoras', 'inventario', 'ceremonias', 'publicidad'));
+
+DROP POLICY IF EXISTS "Acceso de subida de comprobantes" ON storage.objects;
+CREATE POLICY "Acceso de subida de comprobantes" ON storage.objects
+FOR INSERT WITH CHECK (bucket_id = 'comprobantes_recaudacion' AND auth.role() = 'authenticated');
+
+DROP POLICY IF EXISTS "Lectura de comprobantes para dueños y administración" ON storage.objects;
+CREATE POLICY "Lectura de comprobantes para dueños y administración" ON storage.objects
+FOR SELECT USING (
+  bucket_id = 'comprobantes_recaudacion' AND (
+    owner = auth.uid() OR 
+    ((SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) <= 5)
+  )
+);
+
+DROP POLICY IF EXISTS "Eliminación de comprobantes por administración" ON storage.objects;
+CREATE POLICY "Eliminación de comprobantes por administración" ON storage.objects
+FOR DELETE USING (
+  bucket_id = 'comprobantes_recaudacion' AND 
+  ((SELECT perfiles.rol_id FROM public.perfiles WHERE perfiles.id = auth.uid()) <= 5)
+);
+
+-- ============================================================================
+-- Consolidated from: 20261129225500_fix_trigger_and_insert_bandada_stages.sql
+-- ============================================================================
+
+-- 1. Arreglar función de clonación para evitar error 'column rama does not exist'
+CREATE OR REPLACE FUNCTION public.clonar_progresion_nueva_unidad()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_base_unidad_id integer;
+BEGIN
+  SELECT id INTO v_base_unidad_id
+  FROM public.unidades
+  WHERE LOWER(nombre) = LOWER(NEW.nombre) AND id <= 6
+  ORDER BY id ASC
+  LIMIT 1;
+
+  IF v_base_unidad_id IS NOT NULL AND NEW.id != v_base_unidad_id THEN
+    INSERT INTO public.progresion_etapas (unidad_id, nombre, orden, rango_edad, color_etapa, descripcion, imagen_url)
+    SELECT NEW.id, nombre, orden, rango_edad, color_etapa, descripcion, imagen_url
+    FROM public.progresion_etapas
+    WHERE unidad_id = v_base_unidad_id
+    ON CONFLICT (unidad_id, nombre) DO NOTHING;
+
+    INSERT INTO public.progresion_objetivos (area_id, unidad_id, etapa_id, rango_edad, texto_infantil, texto_terminal)
+    SELECT area_id, NEW.id, NULL, rango_edad, texto_infantil, texto_terminal
+    FROM public.progresion_objetivos
+    WHERE unidad_id = v_base_unidad_id;
+  END IF;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 2. Insertar Unidad Bandada canónica (id: 6) si no existe
+INSERT INTO public.unidades (
+  id, nombre, nombre_unidad, descripcion, rango_edad, lema, marco_simbolico, colores, logo_unidad_url, logo_rama_url, bandera_url
+) VALUES (
+  6,
+  'Bandada',
+  'Kotahi Rangi',
+  'Las Golondrinas son la unidad de niñas de 7 a 11 años.',
+  '7 a 11 años',
+  '¡Siempre Mejor!',
+  'Antu y los secretos del bosque',
+  '{"primario": "#2b2c77", "secundario": "#ffffff", "textoDark": "#1b1b1b", "textoLight": "#ffffff"}'::jsonb,
+  '/images/logos/iconos_UnidadesBandada.webp',
+  '/images/logos/iconos_golondrinas.svg',
+  '/images/unidades/bandera_bandada.webp'
+)
+ON CONFLICT (id) DO UPDATE SET
+  nombre = EXCLUDED.nombre,
+  colores = EXCLUDED.colores;
+
+-- 3. Insertar las 4 Etapas oficiales de Bandada en progresion_etapas
+INSERT INTO public.progresion_etapas (id, unidad_id, nombre, orden, rango_edad, imagen_url)
+VALUES 
+  (50, 6, 'Pichón', 1, 'Infancia Media', '/images/progresion/bandada/etapa_pichon.png'),
+  (51, 6, 'Aprendiz', 2, 'Infancia Media', '/images/progresion/bandada/etapa_aprendiz.png'),
+  (52, 6, 'Viajera', 3, 'Infancia Tardía', '/images/progresion/bandada/etapa_viajera.png'),
+  (53, 6, 'Guía de Vuelo', 4, 'Infancia Tardía', '/images/progresion/bandada/etapa_guiaDeVuelo.png')
+ON CONFLICT (id) DO UPDATE SET
+  imagen_url = EXCLUDED.imagen_url,
+  nombre = EXCLUDED.nombre,
+  rango_edad = EXCLUDED.rango_edad;
+
+-- 4. Actualizar la secuencia de progresion_etapas
+SELECT pg_catalog.setval('public.progresion_etapas_id_seq', 53, true);
+
+-- 5. Poblar objetivos educativos para Bandada si no existen (mismos objetivos pedagógicos de Infancia Media e Infancia Tardía de la Rama)
+INSERT INTO public.progresion_objetivos (area_id, unidad_id, etapa_id, rango_edad, texto_infantil, texto_terminal)
+SELECT area_id, 6, NULL, rango_edad, texto_infantil, texto_terminal
+FROM public.progresion_objetivos
+WHERE unidad_id = 1
+  AND NOT EXISTS (SELECT 1 FROM public.progresion_objetivos WHERE unidad_id = 6);
+
+-- ============================================================================
+-- Consolidated from: 20261201205000_add_boleta_garantia_to_inventario.sql
+-- ============================================================================
+
+-- Agregar columna para adjuntar la boleta/comprobante de compra en artículos con garantía
+ALTER TABLE public.inventario
+ADD COLUMN IF NOT EXISTS boleta_garantia_url text;
+
+-- ============================================================================
+-- Consolidated from: 20261201210800_add_tracking_fields_to_inventario.sql
+-- ============================================================================
+
+-- Agregar campos opcionales de identificación técnica al inventario
+ALTER TABLE public.inventario
+ADD COLUMN IF NOT EXISTS marca text,
+ADD COLUMN IF NOT EXISTS modelo text,
+ADD COLUMN IF NOT EXISTS numero_serie text,
+ADD COLUMN IF NOT EXISTS etiqueta_inventario text;
 
