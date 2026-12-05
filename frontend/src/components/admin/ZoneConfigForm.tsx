@@ -314,9 +314,18 @@ function SectionCard({ section, config }: SectionCardProps) {
                 ),
               }}
             >
-              {field.key === 'font_display'
-                ? 'Vista previa: Siempre Listos para Servir — 1234567890'
-                : 'Vista previa: Educación para la vida, vida al aire libre y trabajo en equipo.'}
+              {field.key === 'font_display' ? (
+                <div className="space-y-1">
+                  <div className="font-black uppercase tracking-tight text-[1.05em]">
+                    SIEMPRE LISTOS PARA SERVIR — ENCABEZADO EN MAYÚSCULAS
+                  </div>
+                  <div className="font-bold">
+                    Vista previa: Siempre Listos para Servir — 1234567890
+                  </div>
+                </div>
+              ) : (
+                'Vista previa: Educación para la vida, vida al aire libre y trabajo en equipo.'
+              )}
             </div>
           )}
           {errorText}
