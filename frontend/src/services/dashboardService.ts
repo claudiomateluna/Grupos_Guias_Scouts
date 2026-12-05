@@ -90,9 +90,8 @@ export async function fetchDashboardData(userId: string): Promise<DashboardData>
       throw new Error('No profile found')
     }
   } else if (profile.estado === 'pendiente') {
-    toast.info('Tu cuenta aun no ha sido activada.')
     await supabase.auth.signOut()
-    window.location.href = '/login'
+    window.location.href = '/login?reason=pendiente'
     throw new Error('Account pending activation')
   }
 

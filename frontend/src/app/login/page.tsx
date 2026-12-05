@@ -32,6 +32,9 @@ export default function LoginPage() {
         setSetupSuccess(true)
         isSuccess = true
       }
+      if (params.get('reason') === 'pendiente') {
+        setError('La directiva aún no valida su cuenta.')
+      }
     }
 
     if (!isSuccess) {
@@ -74,24 +77,37 @@ export default function LoginPage() {
       const uniqueEmails = Array.from(new Set(allCandidates))
 
       let lastError: any = null
-      let authenticated = false
+      let authenticatedUserId: string | null = null
 
       for (const email of uniqueEmails) {
-        const { error: authError } = await supabase.auth.signInWithPassword({
+        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
           email,
           password: data.password,
         })
 
-        if (!authError) {
-          authenticated = true
+        if (!authError && authData?.user) {
+          authenticatedUserId = authData.user.id
           break
         } else {
           lastError = authError
         }
       }
 
-      if (!authenticated) {
+      if (!authenticatedUserId) {
         throw lastError
+      }
+
+      // Verificar si la cuenta está pendiente de validación por la directiva
+      const { data: perfilEstado } = await supabase
+        .from('perfiles')
+        .select('estado')
+        .eq('id', authenticatedUserId)
+        .maybeSingle()
+
+      if (perfilEstado?.estado === 'pendiente') {
+        await supabase.auth.signOut()
+        setError('La directiva aún no valida su cuenta.')
+        return
       }
 
       window.location.href = '/panel' 
@@ -157,7 +173,7 @@ export default function LoginPage() {
             </div>
 
             {error && (
-              <div className="p-4 bg-clr7/20 dark:bg-dclr7/20 border-2 border-clr7 dark:border-dclr7 rounded-2xl text-clr7 dark:text-dclr7 text-[0.8em] font-black text-center uppercase tracking-wide">
+              <div className="p-4 bg-red-50 dark:bg-red-950/40 border-2 border-red-400 dark:border-red-700 rounded-2xl text-red-700 dark:text-red-300 text-[0.85em] font-bold text-center">
                 {error}
               </div>
             )}
